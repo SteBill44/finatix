@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
+import DoubleHelix from "./DoubleHelix";
 
 /** April 2026 design language: warm atmospheric hero, bold caps headline. Content is visible on first paint. */
 const Hero = () => (
@@ -12,8 +13,8 @@ const Hero = () => (
     <div className="gradient-orb gradient-orb-primary pointer-events-none -left-20 -top-20 h-[250px] w-[250px] sm:h-[400px] sm:w-[400px]" aria-hidden="true" />
     <div className="gradient-orb gradient-orb-accent pointer-events-none -right-20 top-1/4 h-[200px] w-[200px] sm:h-[300px] sm:w-[300px]" aria-hidden="true" />
 
-    <div className="container relative z-10 mx-auto px-4 py-20">
-      <div className="max-w-4xl">
+    <div className="container relative z-10 mx-auto grid items-center gap-10 px-4 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:py-20">
+      <div className="min-w-0 max-w-4xl">
         <h1 className="mb-6 text-4xl font-extrabold uppercase leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
           <Link to="/cima-journey" className="rounded hover:opacity-90">
             <span className="block text-foreground">Launch your career</span>
@@ -32,6 +33,7 @@ const Hero = () => (
           </Button>
         </div>
       </div>
+      <DoubleHelix />
     </div>
   </section>
 );

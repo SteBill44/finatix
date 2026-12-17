@@ -317,6 +317,11 @@
   }
 
 
+  .finatix-helix { height: 250px; }
+  @media (min-width: 1024px) {
+    .finatix-helix { height: 500px; }
+  }
+
   .stat-card {
     @apply bg-card rounded-xl border border-border p-8 text-center transition-all duration-300 shadow-sm;
   }
