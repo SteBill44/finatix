@@ -38,41 +38,14 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  /** Marketing CTAs only: draws a perimeter stroke clockwise on pointer hover (see .btn-trace in index.css). */
+  /** Retained for existing callers; decorative perimeter tracing is disabled. */
   trace?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, trace = false, children, ...props }, ref) => {
-    const elementRef = React.useRef<HTMLButtonElement | null>(null);
-    const [bounds, setBounds] = React.useState({ width: 0, height: 0, radius: 6 });
-    const setRef = React.useCallback((node: HTMLButtonElement | null) => {
-      elementRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    }, [ref]);
-    React.useEffect(() => {
-      const node = elementRef.current;
-      if (!trace || !node) return;
-      const measure = () => {
-        const box = node.getBoundingClientRect();
-        setBounds({ width: box.width, height: box.height, radius: parseFloat(getComputedStyle(node).borderRadius) || 0 });
-      };
-      measure();
-      if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
-      observer.observe(node);
-      return () => observer.disconnect();
-    }, [trace]);
-    const inset = variant === "outline" ? 1 : 3;
-    const perimeter = trace && bounds.width > 0 && <svg className="button-perimeter" aria-hidden="true" focusable="false" viewBox={`0 0 ${bounds.width} ${bounds.height}`}>
-      <rect x={inset} y={inset} width={Math.max(0, bounds.width - inset * 2)} height={Math.max(0, bounds.height - inset * 2)} rx={Math.max(0, bounds.radius - inset)} pathLength="1" />
-    </svg>;
     const Comp = asChild ? Slot : "button";
-    const content = asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
-      ? React.cloneElement(children, {}, <>{children.props.children}{perimeter}</>)
-      : <>{children}{perimeter}</>;
-    return <Comp className={cn(buttonVariants({ variant, size, className }), trace && "btn-trace", trace && variant === "outline" && "btn-trace-outline")} ref={setRef} {...props}>{content}</Comp>;
+    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>{children}</Comp>;
   }
 );
 Button.displayName = "Button";
