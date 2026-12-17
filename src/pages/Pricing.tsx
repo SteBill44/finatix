@@ -5,6 +5,7 @@ import InterestRegistrationForm from "@/components/InterestRegistrationForm";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
+import FinalCTA from "@/components/home/FinalCTA";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, X, Zap, Shield } from "lucide-react";
@@ -303,6 +304,7 @@ const Pricing = () => {
           <InterestRegistrationForm courseId={interestFor?.courseId ?? null} courseName={interestFor?.name ?? "this option"} />
         </DialogContent>
       </Dialog>
+    <FinalCTA />
     </Layout>
   );
 };

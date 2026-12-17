@@ -7,6 +7,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { supabase } from "@/integrations/supabase/client";
 import ExamsMenu from "@/components/exams/ExamsMenu";
+import ResourcesMenu from "@/components/layout/ResourcesMenu";
+import { RESOURCE_LINKS } from "@/lib/siteStructure";
 import FinatixLogo from "@/components/FinatixLogo";
 import NotificationsBell from "@/components/notifications/NotificationsBell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -74,11 +76,15 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Exams", path: "/courses" },
-    { name: "Platform", path: "/#platform" },
+    { name: "Resources", path: "#resources" },
     { name: "Pricing", path: "/pricing" },
     { name: "About", path: "/about" },
+    { name: "Contact", path: "/contact" },
     ...(user ? [{ name: "Dashboard", path: "/dashboard" }] : []),
   ];
+  // Phones get the resource pages as plain links instead of a nested menu.
+  const mobileLinks = navLinks.flatMap((link) => (link.path === "#resources" ? RESOURCE_LINKS : [link]));
+  const resourcesActive = RESOURCE_LINKS.some((l) => !l.path.includes("#") && location.pathname.startsWith(l.path));
 
   const isActive = (path: string) => {
     const [p, q] = path.split("?");
@@ -107,7 +113,7 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-5 xl:gap-7">
-            {navLinks.map((link) => link.path === "/courses" ? <ExamsMenu key={link.path} active={location.pathname.startsWith("/courses") || location.pathname.startsWith("/papers")} /> : (
+            {navLinks.map((link) => link.path === "/courses" ? <ExamsMenu key={link.path} active={location.pathname.startsWith("/courses") || location.pathname.startsWith("/papers")} /> : link.path === "#resources" ? <ResourcesMenu key={link.path} active={resourcesActive} /> : (
               <Link
                 key={link.path}
                 to={link.path}
@@ -272,7 +278,7 @@ const Navbar = () => {
                     Admin Dashboard
                   </Link></Button>
               )}
-              {navLinks.map((link) => (
+              {mobileLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}

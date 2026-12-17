@@ -1,3 +1,5 @@
+import { LEVEL_SUMMARIES } from "@/lib/siteStructure";
+import FinalCTA from "@/components/home/FinalCTA";
 import { useState, useMemo, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -398,8 +400,8 @@ const Courses = () => {
             const Icon = cfg.icon;
 
             return (
-              <div key={level} className="mb-14 last:mb-0">
-                <div className="mb-6 flex items-end justify-between gap-3 border-t border-foreground pt-5"><div><h2 className="text-2xl font-medium text-foreground">{cfg.label}</h2><p className="mt-1 text-xs text-muted-foreground">{cfg.sub}</p></div><span className="text-xs text-muted-foreground">{levelCourses.length} exams</span></div>
+              <div key={level} id={level} className="mb-14 scroll-mt-24 last:mb-0">
+                <div className="mb-6 flex items-end justify-between gap-3 border-t border-foreground pt-5"><div><h2 className="text-2xl font-medium text-foreground">{cfg.label}</h2><p className="mt-1 text-xs text-muted-foreground">{cfg.sub}</p><p className="mt-3 max-w-2xl text-sm text-muted-foreground">{LEVEL_SUMMARIES[level]}</p></div><span className="shrink-0 text-xs text-muted-foreground">{levelCourses.length} exams</span></div>
 
                 {/* Mobile: always list view */}
                 <div className="space-y-2.5 sm:hidden">
@@ -480,6 +482,7 @@ const Courses = () => {
           )}
         </div>
       </section>
+      <FinalCTA />
     </Layout>
   );
 };

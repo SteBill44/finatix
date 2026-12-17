@@ -1,4 +1,5 @@
 import Layout from "@/components/layout/Layout";
+import FinalCTA from "@/components/home/FinalCTA";
 
 
 import SEOHead from "@/components/SEOHead";
@@ -113,6 +114,7 @@ const WhyCIMA = () => {
     <section className="section-space"><div className="container px-5 md:px-8"><div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">{benefits.map(({ icon: Icon, title, description, source }) => <div key={title} className="border-t border-border pt-6"><Icon className="mb-4 h-6 w-6 text-primary" strokeWidth={1.5} /><h2 className="text-xl font-medium">{title}</h2><p className="mt-3 text-sm text-muted-foreground">{description}</p>{source && <SourceLink source={source} className="mt-3" />}</div>)}</div></div></section>
     <ExamDirectory standalone />
     <section className="section-space border-t border-border bg-secondary/40"><div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-2"><div><p className="eyebrow">Beyond the exams</p><h2 className="section-title">Know the full picture.</h2><p className="mt-5 text-muted-foreground">The CGMA designation also requires at least three years of verified relevant practical experience. CIMA confirms exemptions and charges its own registration, subscription and exam fees.</p><SourceLink source={CIMA_CLAIMS.practicalExperience.source} className="mt-3" /></div><QualificationDisclosure /></div></section>
+  <FinalCTA />
   </Layout>;
 };
 export default WhyCIMA;

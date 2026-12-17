@@ -98,7 +98,7 @@ const SyllabusManagement = () => {
     const syllabusData = {
       course_id: selectedCourseId,
       objective,
-      syllabus_areas: syllabusAreas as unknown as Json,
+      syllabus_areas: syllabusAreas as unknown as NonNullable<Json>,
     };
 
     if (syllabus) {

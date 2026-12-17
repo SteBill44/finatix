@@ -4,6 +4,12 @@
 - [x] Adapt homepage ordering from the current ArcX reference without copying its design or claims.
 - [x] Preserve April styling, unified exam links and existing functionality; verify both themes and mobile (1440/390; 201 tests passed).
 
+## ArcX structure across the whole site (December 2026)
+- [x] Shared site map drives navbar (Exams, Resources, Pricing, About, Contact) and footer columns.
+- [x] Course list: level sections with anchors and introductions; closing CTA.
+- [x] About page in story / at a glance / principles order; closing CTA on Pricing and Why CIMA.
+- [ ] Course detail, Contact and Start pages keep their current layout (not restructured in this pass).
+
 ## Unified platform redesign (November 2026)
 - [ ] Audit public, account and learning interfaces and record findings.
 - [ ] Establish new typography, neutral surfaces and refined shared controls.
