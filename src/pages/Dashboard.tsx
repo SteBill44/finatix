@@ -14,7 +14,6 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import {
   useEnrollments,
-  useLessonProgress,
   useQuizAttempts,
   useLastAccessedLesson,
 } from "@/hooks/useStudentProgress";
@@ -72,27 +71,13 @@ const Dashboard = () => {
   const location = useLocation();
   const { user } = useAuth();
   const { data: enrollments, isLoading: enrollmentsLoading } = useEnrollments();
-  const { data: lessonProgress } = useLessonProgress();
   const { data: quizAttempts } = useQuizAttempts();
-  const { data: lastLesson } = useLastAccessedLesson();
+  const { data: lastLesson, isLoading: lastLessonLoading } = useLastAccessedLesson();
   const { showOnboarding, completeOnboarding } = useOnboarding();
   const { isFirstSignIn, isLoading: firstSignInLoading } = useFirstSignIn();
   const forceFirst = (location.state as { firstSignIn?: boolean } | null)?.firstSignIn === true;
 
   const enrolledCount = enrollments?.length || 0;
-  const completedLessonsCount = useMemo(
-    () => lessonProgress?.filter((p) => p.completed).length ?? 0,
-    [lessonProgress]
-  );
-  const { totalQuizzes, averageScore } = useMemo(() => {
-    const total = quizAttempts?.length || 0;
-    const avg =
-      total > 0
-        ? Math.round(quizAttempts!.reduce((sum, a) => sum + (a.score / a.max_score) * 100, 0) / total)
-        : 0;
-    return { totalQuizzes: total, averageScore: avg };
-  }, [quizAttempts]);
-
   // A real first name only: an email prefix is not a name worth greeting someone by.
   const userName: string | undefined =
     user?.user_metadata?.first_name || user?.user_metadata?.full_name?.split(" ")[0] || undefined;
@@ -114,7 +99,7 @@ const Dashboard = () => {
 
   const recentQuizAttempts = useMemo(() => quizAttempts?.slice(0, 3) ?? [], [quizAttempts]);
 
-  if (enrollmentsLoading || firstSignInLoading) {
+  if (enrollmentsLoading || firstSignInLoading || lastLessonLoading) {
     return (
       <Layout>
         <SEOHead title="Dashboard" noIndex />

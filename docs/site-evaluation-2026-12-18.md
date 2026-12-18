@@ -53,7 +53,7 @@ Button borders: the travelling hover border stays off, as confirmed on 18 Decemb
 
 ## 4. Checks run
 
-- 201 automated tests pass.
+- 207 automated tests pass (including six regression checks added after the independent review).
 - No sideways scrolling and exactly one main heading on 11 public pages at 390, 1024 and 1920 px, light and dark, including reduced motion at 390.
 - Old addresses redirect: `/start`, `/start/paper?level=management`, `/start/new`, `/start/case-study`.
 - Keyboard focus outline present on text links and buttons.
@@ -75,3 +75,13 @@ Button borders: the travelling hover border stays off, as confirmed on 18 Decemb
 4. **Readiness estimate** is calculated from lessons, quiz and mock results by existing logic and now labelled as an estimate. Whether it belongs on the dashboard is a product choice.
 5. **Achievements, leaderboard and referrals** were kept but placed after study tools. Whether a leaderboard suits a professional exam audience is worth deciding.
 6. **Legal pages** show "Last updated: January 2025".
+
+## 7. Independent review follow-up
+
+All three review findings were corrected:
+
+- The dashboard now waits for the last-lesson lookup before mounting its course accordion. Regression tests cover a delayed Management lesson and no previous lesson (first enrolled level opens).
+- Quiz, mock and exam results no longer unconditionally say the result is saved. A shared status message confirms success only after saving succeeds, shows saving while pending and explains failures without claiming persistence. Four rendered-component tests cover idle, pending, success and failure. No live result was submitted.
+- Help answers now name the actual “Create account” and “Your account” controls. Both answers were opened in the preview at 1280×1800. The machine-readable page list now links directly to the beginner guide instead of the retired /start address.
+
+Removed the dashboard's unused former statistics calculations. The final typecheck passed. The full production build passed after these corrections: 44 pages prerendered, zero fallback and zero errors.

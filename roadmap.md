@@ -18,6 +18,7 @@
 - [x] Catalogue cards, course page panel for enrolled students, dashboard hierarchy and "Resume lesson".
 - [x] Consistent headers on student tool pages; calmer quiz and mock result screens.
 - [x] Copy pass on public pages (plain headings, sentence case).
+- [x] Independent review corrections: dashboard async default, truthful save-status feedback, help labels; 207 tests pass.
 - [ ] Merge /papers/:code landing pages into course pages — waits on the owner's decision.
 - [ ] Confirm pricing feature lists and Corporate plan items are real services — waits on the owner.
 - [ ] Checkout, payment return, sign-up and quiz submission not exercised (no real payments or live data writes).

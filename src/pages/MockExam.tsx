@@ -1,3 +1,4 @@
+import ResultSaveStatus from "@/components/quiz/ResultSaveStatus";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -359,8 +360,9 @@ const MockExam = () => {
             <p className="text-muted-foreground mb-4">
               {score === questions.length
                 ? "Every answer was correct. The explanations are below if you want to check your reasoning."
-                : `Your result is saved. Review the ${questions.length - score} ${questions.length - score === 1 ? "question" : "questions"} you missed below; each one shows the correct answer and why.`}
+                : `Review the ${questions.length - score} ${questions.length - score === 1 ? "question" : "questions"} you missed below; each one shows the correct answer and why.`}
             </p>
+              <ResultSaveStatus status={submitQuiz.status} />
 
             {/* Focus Violations Summary */}
             {focusViolations > 0 && (

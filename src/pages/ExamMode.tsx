@@ -1,3 +1,4 @@
+import ResultSaveStatus from "@/components/quiz/ResultSaveStatus";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -277,8 +278,9 @@ const ExamMode = () => {
             <p className="text-muted-foreground mb-6">
               {score === questions.length
                 ? "Every answer was correct. The explanations are below if you want to check your reasoning."
-                : `Your result is saved. Review the ${questions.length - score} ${questions.length - score === 1 ? "question" : "questions"} you missed below; each one shows the correct answer and why.`}
+                : `Review the ${questions.length - score} ${questions.length - score === 1 ? "question" : "questions"} you missed below; each one shows the correct answer and why.`}
             </p>
+              <ResultSaveStatus status={submitQuiz.status} />
             <div className="flex gap-4 justify-center">
               <Button variant="outline" onClick={handleRetry} className="gap-2">
                 <RotateCcw className="w-4 h-4" />

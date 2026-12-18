@@ -21,7 +21,7 @@ const helpCategories = [
     faqs: [
       {
         question: "How do I create an account?",
-        answer: "Click the 'Get Started' button on the homepage or navigate to the sign-up page. Enter your email address and create a password. You'll receive a confirmation email to verify your account."
+        answer: "Click the 'Create account' button in the navigation or navigate to the sign-up page. Enter your email address and create a password. You'll receive a confirmation email to verify your account."
       },
       {
         question: "How do I enroll in a course?",
@@ -82,7 +82,7 @@ const helpCategories = [
     faqs: [
       {
         question: "How do I update my profile information?",
-        answer: "Go to your Dashboard and click on 'Manage Account'. From there, you can update your name, email, profile picture, and other details."
+        answer: "Open the 'Account' menu and select 'Your account'. From there, you can update your name, email, profile picture, and other details."
       },
       {
         question: "How do I change my password?",

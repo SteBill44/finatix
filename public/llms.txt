@@ -13,7 +13,7 @@ Finatix offers exam-style practice with instant marking and progress tracking. I
 - [About](/about): Mission, team and approach.
 - [Contact](/contact): Support, sales and FAQ.
 - [Help Centre](/help): Common questions and platform guides.
-- [Start here](/start): Choose a starting point.
+- [Where to start](/cima-journey): A beginner guide to CIMA and its entry points.
 
 ## Courses
 
