@@ -50,15 +50,12 @@ export default function Flashcards() {
     <Layout>
       <SEOHead title="Flashcards" description="Study with spaced-repetition flashcard decks" noIndex />
       <div className="py-10 lg:py-12">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-5 md:px-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="text-2xl font-medium flex items-center gap-2">
-                <Layers className="w-6 h-6 text-primary" />
-                <span className="text-gradient-brand">Flashcards</span>
-              </h1>
+              <h1>Flashcards</h1>
               <p className="text-muted-foreground text-sm mt-1">
-                Spaced repetition study system - review cards at the optimal time
+                Cards you find hard come back sooner; cards you know come back later.
               </p>
             </div>
             <Dialog open={open} onOpenChange={setOpen}>

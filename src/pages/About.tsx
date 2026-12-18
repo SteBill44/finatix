@@ -7,8 +7,6 @@ import InstructorProfiles from "@/components/credibility/InstructorProfiles";
 import PassRateEvidenceCard from "@/components/credibility/PassRateEvidence";
 import BusinessIdentity from "@/components/credibility/BusinessIdentity";
 import { QualificationDisclosure } from "@/components/credibility/QualificationDisclosure";
-import ExamDirectory from "@/components/exams/ExamDirectory";
-import QualificationFacts from "@/components/home/QualificationFacts";
 import FinalCTA from "@/components/home/FinalCTA";
 
 /** Facts a visitor can check on the site itself; no learner numbers or results. */
@@ -32,20 +30,16 @@ export default function About() {
 
       <section className="public-hero">
         <div className="container px-5 md:px-8">
-          <p className="eyebrow">About Finatix</p>
-          <h1 className="public-title">A better place<br /><span className="text-primary">to focus.</span></h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">Finatix brings the whole CIMA qualification into one connected study platform. Built for the exam you're working towards — and the person you're becoming.</p>
-          <Button asChild trace className="mt-7"><Link to="/courses">Explore the exams<ArrowUpRight /></Link></Button>
+          <h1 className="public-title">About Finatix</h1>
+          <p className="lede mt-5">Finatix is an independent online study provider for the CIMA qualification. We publish a course for each of the sixteen exams, and keep your lessons, practice and progress in one account.</p>
         </div>
       </section>
 
-      <QualificationFacts />
 
-      <section className="section-space border-b border-border">
+      <section className="section-space border-b border-border bg-background">
         <div className="container grid gap-12 px-5 md:px-8 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="eyebrow">Our story</p>
-            <h2 className="section-title max-w-md">Serious study.<br />Thoughtful technology.</h2>
+            <h2 className="section-title max-w-md">Why we built it</h2>
             <div className="mt-6 space-y-5 text-muted-foreground">
               <p>Studying for CIMA takes commitment. Finding your materials, remembering where you stopped and keeping track of results shouldn't make it harder.</p>
               <p>Our courses follow the qualification's four levels, from Certificate to Strategic. Lessons, practice, personal notes and saved progress live together, so your study stays organised.</p>
@@ -66,10 +60,9 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section-space border-b border-border bg-secondary/40">
+      <section className="section-space border-b border-border bg-secondary/50">
         <div className="container px-5 md:px-8">
-          <p className="eyebrow">What we stand for</p>
-          <h2 className="section-title max-w-xl">Study that respects your time.</h2>
+          <h2 className="section-title max-w-xl">How we work</h2>
           <div className="mt-10 grid gap-10 md:grid-cols-3">
             {PRINCIPLES.map(({ title, body }) => (
               <div key={title} className="border-t border-foreground pt-5">
@@ -81,16 +74,15 @@ export default function About() {
         </div>
       </section>
 
-      <ExamDirectory standalone />
       <InstructorProfiles intro="Meet the people behind the course material." />
       <PassRateEvidenceCard className="container mb-8" />
 
-      <section className="section-space border-t border-border bg-secondary/40">
+      <section className="section-space border-t border-border bg-secondary/50">
         <div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-2">
           <div>
-            <p className="eyebrow">Here to help</p>
-            <h2 className="section-title">Get to know<br />who you're studying with.</h2>
-            <Button asChild trace variant="outline" className="mt-7"><Link to="/contact">Contact Finatix<ArrowUpRight /></Link></Button>
+            <h2 className="section-title">Who runs Finatix</h2>
+            <p className="mt-4 text-muted-foreground">Our company details and how to reach us.</p>
+            <Button asChild variant="outline" className="mt-6"><Link to="/contact">Contact Finatix<ArrowUpRight /></Link></Button>
           </div>
           <div><BusinessIdentity /><div className="mt-6"><QualificationDisclosure /></div></div>
         </div>

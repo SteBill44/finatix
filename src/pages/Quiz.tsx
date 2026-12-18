@@ -196,39 +196,36 @@ const Quiz = () => {
       <Layout>
         <section className="py-10 lg:py-12">
           <div className="container mx-auto px-4 max-w-2xl">
-            <Card className="p-8 text-center mb-8 animate-scale-in">
-              <Trophy className="w-12 h-12 mx-auto text-primary mb-4" />
+            <Card className="p-8 text-center mb-8">
               <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1">
-                Quiz Complete!
+                Quiz complete
               </h1>
               <p className="text-muted-foreground mb-6">{quiz.title}</p>
 
-              <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-secondary flex items-center justify-center">
+              <div className="w-32 h-32 mx-auto mb-6 rounded-full border-2 border-border flex items-center justify-center">
                 <span className="text-4xl font-bold text-foreground">{percentage}%</span>
               </div>
               <h2 className="text-2xl font-bold text-foreground mb-2">
                 You scored {score} out of {questions.length}
               </h2>
               <p className="text-muted-foreground mb-6">
-                {percentage >= 80
-                  ? "Excellent work! You've mastered this material."
-                  : percentage >= 60
-                  ? "Good job! Review the questions you missed to improve."
-                  : "Keep studying! Review the material and try again."}
+                {score === questions.length
+                  ? "Every answer was correct. The explanations are below if you want to check your reasoning."
+                  : `Your result is saved. Review the ${questions.length - score} ${questions.length - score === 1 ? "question" : "questions"} you missed below; each one shows the correct answer and why.`}
               </p>
               <div className="flex gap-4 justify-center">
                 <Button variant="outline" onClick={handleRetry} className="gap-2">
                   <RotateCcw className="w-4 h-4" />
-                  Retry Quiz
+                  Retry quiz
                 </Button>
                 <Button onClick={() => navigate(exitPath)} className="gap-2">
                   <Home className="w-4 h-4" />
-                  {quiz.lesson_id ? "Back to Lesson" : "Dashboard"}
+                  {quiz.lesson_id ? "Back to lesson" : "Back to dashboard"}
                 </Button>
               </div>
             </Card>
 
-            <h3 className="text-xl font-semibold text-foreground mb-4">Review Answers</h3>
+            <h3 className="text-xl font-semibold text-foreground mb-4">Review your answers</h3>
             <div className="space-y-4">
               {questions.map((q, index) => renderQuestionResult(q, index))}
             </div>

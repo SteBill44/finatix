@@ -87,9 +87,9 @@ export default function Checkout() {
           <div className="mb-6">
             <Button asChild variant="ghost" size="sm" className="mb-4"><Link to="/pricing">
                 <ArrowLeft className="w-4 h-4 mr-1.5" />
-                Back to Pricing
+                Back to pricing
               </Link></Button>
-            <h1 className="text-2xl font-bold">Choose Your Plan</h1>
+            <h1 className="text-2xl font-bold">Choose your membership</h1>
             <p className="text-muted-foreground text-sm mt-1">
               Membership unlocks every course while it's active. Cancel any time - you keep access
               until the end of the period you've paid for.

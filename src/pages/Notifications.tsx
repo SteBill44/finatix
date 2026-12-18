@@ -31,12 +31,11 @@ export default function Notifications() {
   return (
     <Layout>
       <SEOHead title="Notifications" noIndex />
-      <div className="pt-24 lg:pt-28 pb-12">
+      <div className="py-10 lg:py-12">
         <div className="container mx-auto px-4 max-w-2xl">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <Bell className="w-6 h-6 text-primary" />
-              <h1 className="text-2xl font-bold uppercase"><span className="text-gradient-brand">Notifications</span></h1>
+                            <h1>Notifications</h1>
               {unread.length > 0 && (
                 <Badge variant="default" className="text-xs">
                   {unread.length} unread

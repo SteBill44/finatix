@@ -8,15 +8,19 @@
 - [x] Shared site map drives navbar (Exams, Resources, Pricing, About, Contact) and footer columns.
 - [x] Course list: level sections with anchors and introductions; closing CTA.
 - [x] About page in story / at a glance / principles order; closing CTA on Pricing and Why CIMA.
-- [ ] Course detail, Contact and Start pages keep their current layout (not restructured in this pass).
+- [x] Start pages retired (redirects); Contact and course detail restyled in the December evaluation pass.
 
-## Unified platform redesign (November 2026)
-- [ ] Audit public, account and learning interfaces and record findings.
-- [ ] Establish new typography, neutral surfaces and refined shared controls.
-- [ ] Rebuild homepage and navigation around the unified 16-exam catalogue.
-- [ ] Redesign catalogue, exam shells, pricing and supporting pages.
-- [ ] Carry identity through authentication, dashboard, practice and account screens without logic changes.
-- [ ] Verify routes, filters, themes, motion, responsive layouts and existing tests; document limitations.
+## Whole-site evaluation and redesign (December 2026) — see docs/site-evaluation-2026-12-18.md
+- [x] Audit public, account and learning screens; record findings.
+- [x] One stylesheet: tokens, type scale and surfaces without leftover overrides or decorative effects.
+- [x] Homepage rebuilt around direct exam discovery; duplicate sections removed.
+- [x] Entry pages consolidated: /start, /start/paper → /courses; /start/new → /cima-journey (beginner guide).
+- [x] Catalogue cards, course page panel for enrolled students, dashboard hierarchy and "Resume lesson".
+- [x] Consistent headers on student tool pages; calmer quiz and mock result screens.
+- [x] Copy pass on public pages (plain headings, sentence case).
+- [ ] Merge /papers/:code landing pages into course pages — waits on the owner's decision.
+- [ ] Confirm pricing feature lists and Corporate plan items are real services — waits on the owner.
+- [ ] Checkout, payment return, sign-up and quiz submission not exercised (no real payments or live data writes).
 
 1. **Polish empty states**
    - Create shared `EmptyState` component

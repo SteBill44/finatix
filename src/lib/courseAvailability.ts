@@ -25,8 +25,8 @@ export function availabilityLabel(s?: CourseContentStatus | null): { label: stri
 export const HOME_CTAS = {
   startPractising: "/courses/ba1-business-economics#curriculum",
   explore: "#platform",
-  newToCima: "/start/new",
-  paper: "/start/paper",
+  newToCima: "/cima-journey",
+  paper: "/courses",
   caseStudy: "/courses?case=1",
   courses: "/courses",
   pricing: "/pricing",

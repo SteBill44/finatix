@@ -145,24 +145,18 @@ const Navbar = () => {
                         {firstName?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-sm font-bold max-w-[120px] truncate">
-                      My account
+                    <span className="text-sm font-semibold max-w-[120px] truncate">
+                      Account
                     </span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" sideOffset={4} className="w-48 bg-popover border border-border">
-                  <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">Navigation</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">Study</DropdownMenuLabel>
                   <DropdownMenuGroup>
                     <DropdownMenuItem asChild>
                       <Link to="/dashboard" className="cursor-pointer flex items-center">
                         <LayoutDashboard className="w-4 h-4 mr-2" />
                         Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/achievements" className="cursor-pointer flex items-center">
-                        <Trophy className="w-4 h-4 mr-2" />
-                        Achievements
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
@@ -178,15 +172,21 @@ const Navbar = () => {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/referrals" className="cursor-pointer flex items-center">
-                        <Gift className="w-4 h-4 mr-2" />
-                        Referrals
+                      <Link to="/certificates" className="cursor-pointer flex items-center">
+                        <Award className="w-4 h-4 mr-2" />
+                        Certificates
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/certificates" className="cursor-pointer flex items-center">
-                        <Award className="w-4 h-4 mr-2" />
-                        My Certificates
+                      <Link to="/achievements" className="cursor-pointer flex items-center">
+                        <Trophy className="w-4 h-4 mr-2" />
+                        Achievements
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/referrals" className="cursor-pointer flex items-center">
+                        <Gift className="w-4 h-4 mr-2" />
+                        Referrals
                       </Link>
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
@@ -196,14 +196,14 @@ const Navbar = () => {
                     <DropdownMenuItem asChild>
                       <Link to="/account" className="cursor-pointer flex items-center">
                         <Settings className="w-4 h-4 mr-2" />
-                        Manage Account
+                        Your account
                       </Link>
                     </DropdownMenuItem>
                     {isAdmin && (
                       <DropdownMenuItem asChild>
                         <Link to="/admin" className="cursor-pointer flex items-center">
                           <Shield className="w-4 h-4 mr-2" />
-                          Admin Dashboard
+                          Admin
                         </Link>
                       </DropdownMenuItem>
                     )}
@@ -214,7 +214,7 @@ const Navbar = () => {
                     className="cursor-pointer text-destructive"
                   >
                     <LogOut className="w-4 h-4 mr-2" />
-                    Sign Out
+                    Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -223,7 +223,7 @@ const Navbar = () => {
                 <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                   Sign in
                 </Link>
-                <Button asChild size="sm" trace className="rounded-md"><Link to="/auth?mode=signup">Get Started</Link></Button>
+                <Button asChild size="sm" trace className="rounded-md"><Link to="/auth?mode=signup">Create account</Link></Button>
               </>
             )}
 
@@ -275,7 +275,7 @@ const Navbar = () => {
               {isAdmin && (
                 <Button asChild variant="destructive" className="w-full flex items-center gap-2"><Link to="/admin" onClick={() => setIsOpen(false)}>
                     <Shield className="w-4 h-4" />
-                    Admin Dashboard
+                    Admin
                   </Link></Button>
               )}
               {mobileLinks.map((link) => (
@@ -283,7 +283,7 @@ const Navbar = () => {
                   key={link.path}
                   to={link.path}
                   onClick={() => setIsOpen(false)}
-                  className={`px-4 py-3 text-xs tracking-wide transition-colors duration-200 underline-offset-4 decoration-2 ${
+                  className={`px-4 py-3 text-sm transition-colors duration-200 underline-offset-4 decoration-2 ${
                     isActive(link.path)
                       ? "font-bold text-primary underline decoration-primary bg-secondary"
                       : "font-medium text-muted-foreground hover:text-foreground"
@@ -317,16 +317,16 @@ const Navbar = () => {
                       </Link></Button>
                     <Button asChild variant="outline" className="w-full flex items-center gap-2"><Link to="/certificates" onClick={() => setIsOpen(false)}>
                         <Award className="w-4 h-4" />
-                        My Certificates
+                        Certificates
                       </Link></Button>
                     <Button asChild variant="outline" className="w-full flex items-center gap-2"><Link to="/account" onClick={() => setIsOpen(false)}>
                         <Settings className="w-4 h-4" />
-                        Manage Account
+                        Your account
                       </Link></Button>
                     {isAdmin && (
                       <Button asChild variant="outline" className="w-full flex items-center gap-2"><Link to="/admin" onClick={() => setIsOpen(false)}>
                           <Shield className="w-4 h-4" />
-                          Admin Dashboard
+                          Admin
                         </Link></Button>
                     )}
                     <Button
@@ -335,15 +335,15 @@ const Navbar = () => {
                       onClick={() => setShowSignOutDialog(true)}
                     >
                       <LogOut className="w-4 h-4 mr-2" />
-                      Sign Out
+                      Sign out
                     </Button>
                   </>
                 ) : (
                   <>
                     <Button asChild variant="outline" className="w-full"><Link to="/auth" onClick={() => setIsOpen(false)}>
-                        Sign In
+                        Sign in
                       </Link></Button>
-                    <Button asChild className="w-full"><Link to="/auth?mode=signup" onClick={() => setIsOpen(false)}>Get Started</Link></Button>
+                    <Button asChild className="w-full"><Link to="/auth?mode=signup" onClick={() => setIsOpen(false)}>Create account</Link></Button>
                   </>
                 )}
               </div>
@@ -351,7 +351,7 @@ const Navbar = () => {
           </div>
         )}
       </div>
-      {/* Sign Out Confirmation Dialog */}
+      {/* Sign out Confirmation Dialog */}
       <AlertDialog open={showSignOutDialog} onOpenChange={setShowSignOutDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -363,7 +363,7 @@ const Navbar = () => {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleSignOut} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Sign Out
+              Sign out
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

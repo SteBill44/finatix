@@ -1,5 +1,0 @@
-import Layout from "@/components/layout/Layout";
-import SEOHead from "@/components/SEOHead";
-import { Link } from "react-router-dom";
-import ExamDirectory from "@/components/exams/ExamDirectory";
-export default function Start() { return <Layout><SEOHead title="Find your CIMA exam" description="Find all sixteen CIMA exams by qualification level and go directly to your study resources." canonicalUrl="/start" /><section className="public-hero"><div className="container px-5 md:px-8"><p className="eyebrow">Start studying</p><h1 className="public-title">Your exam.<br /><span className="text-primary">Your starting point.</span></h1><p className="mt-5 max-w-xl text-lg text-muted-foreground">Go straight to the exam you're studying. The whole qualification, clearly organised by level.</p><p className="mt-4 text-sm text-muted-foreground">New to CIMA? <Link to="/start/new" className="font-semibold text-primary underline underline-offset-4">Understand the qualification</Link></p></div></section><ExamDirectory standalone /></Layout>; }

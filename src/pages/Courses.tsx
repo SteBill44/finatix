@@ -41,7 +41,6 @@ import { useAdminView } from "@/contexts/AdminViewContext";
 import { useQueryClient } from "@tanstack/react-query";
 import AdminImageDropZone from "@/components/admin/AdminImageDropZone";
 import { OptimizedImage } from "@/components/OptimizedImage";
-import CourseCover from "@/components/course/CourseCover";
 import { ContentStatusBadge } from "@/components/course/ContentStatusNotice";
 import { useCourseContentStatus, canPurchase } from "@/hooks/useCourseContentStatus";
 import { useEnrollments, useLessonProgress } from "@/hooks/useStudentProgress";
@@ -82,6 +81,8 @@ const getCourseOrder = (slug: string) => {
 };
 const getCourseCode = (slug: string) => slug.split("-")[0].toUpperCase();
 const isCaseStudy = (slug: string) => slug.includes("case-study");
+/** The exam code already has its own place on the card, so drop a leading "BA1 – " from the title. */
+const displayTitle = (title: string, code: string) => title.replace(new RegExp(`^${code}\\s*[–—-]\\s*`), "");
 
 // ── Card Components ───────────────────────────────────────────────
 
@@ -108,13 +109,14 @@ function CourseCard({
   const priceNode = course.price === 0 ? "Free" : unopened ? "View access options" : `£${course.price}`;
   return <AdminImageDropZone onImageUpdated={onImageUpdate}>
     <Link to={`/courses/${course.slug}`} className={`exam-card group ${view === "list" ? "exam-card-list" : ""}`}>
-      {view === "grid" ? <div className="aspect-[16/7] overflow-hidden border-b border-border">{course.image_url ? <OptimizedImage src={course.image_url} alt={course.title} className="h-full w-full object-cover" /> : <CourseCover level={course.level} code={code} className="h-full w-full" />}</div> : <span className="exam-code">{code}</span>}
-      <div className={`min-w-0 flex-1 ${view === "grid" ? "p-5" : ""}`}>
-        <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground"><span>{code}</span>{isCompleted ? <span className="flex items-center gap-1 text-success"><CheckCircle2 className="h-3 w-3" />Completed</span> : isEnrolled ? <span className="text-primary">Enrolled</span> : null}</div>
-        <h3 className="text-base font-medium leading-snug text-foreground">{course.title}</h3>
+      {view === "grid" && course.image_url && <div className="aspect-[16/7] overflow-hidden rounded-t-[inherit] border-b border-border"><OptimizedImage src={course.image_url} alt="" className="h-full w-full object-cover" /></div>}
+      {view === "list" && <span className="exam-code">{code}</span>}
+      <div className={`flex min-w-0 flex-1 flex-col ${view === "grid" ? "p-5" : ""}`}>
+        <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">{view === "grid" ? <span className="exam-code">{code}</span> : <span>{isCaseStudy(course.slug) ? "Case study" : "Objective test"}</span>}{isCompleted ? <span className="flex items-center gap-1 font-medium text-success"><CheckCircle2 className="h-3 w-3" />Completed</span> : isEnrolled ? <span className="font-medium text-primary">Enrolled</span> : view === "grid" ? <span>{isCaseStudy(course.slug) ? "Case study" : "Objective test"}</span> : null}</div>
+        <h3 className="text-base font-semibold leading-snug text-foreground group-hover:text-primary">{displayTitle(course.title, code)}</h3>
         {course.description && <p className={`mt-2 text-sm text-muted-foreground ${view === "grid" ? "line-clamp-2" : "line-clamp-1"}`}>{course.description}</p>}
         {isEnrolled && totalLessons > 0 && <div className="mt-4"><div className="mb-2 flex justify-between text-xs text-muted-foreground"><span>{completedLessons}/{totalLessons} lessons</span><span>{progressPct}%</span></div><Progress value={progressPct} className="h-1" /></div>}
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4"><span className={`text-xs font-semibold ${course.price === 0 ? "text-primary" : "text-muted-foreground"}`}>{priceNode}</span><ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-0.5" /></div>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5"><span className="text-sm font-semibold text-foreground">{isEnrolled ? "Continue" : priceNode}</span><ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary" aria-hidden="true" /></div>
       </div>
     </Link>
   </AdminImageDropZone>;
@@ -274,7 +276,7 @@ const Courses = () => {
         }}
       />
 
-      <section className="public-hero"><div className="container px-5 md:px-8"><p className="eyebrow">The exam catalogue</p><h1 className="public-title">Every CIMA exam.<br /><span className="text-primary">One place.</span></h1><p className="mt-5 max-w-xl text-lg text-muted-foreground">All sixteen exams across four qualification levels. Find the exam you're studying and open its learning resources.</p></div></section>
+      <section className="public-hero !pb-10"><div className="container px-5 md:px-8"><h1 className="public-title">CIMA exams</h1><p className="lede mt-4">Sixteen courses, one for each CIMA exam, grouped by level. Search by exam code or subject, or filter by level.</p></div></section>
       <section className="border-b border-border bg-card"><div className="container px-5 md:px-8"><div className="grid grid-cols-2 gap-2 py-5 sm:grid-cols-5">
         <Button variant={selectedLevel === "all" ? "secondary" : "ghost"} onClick={() => setSelectedLevel("all")} aria-pressed={selectedLevel === "all"}>All levels</Button>
         {levelOrder.map((level) => <Button key={level} variant={selectedLevel === level ? "secondary" : "ghost"} className={selectedLevel === level ? "text-primary" : "text-muted-foreground"} aria-pressed={selectedLevel === level} onClick={() => setSelectedLevel(selectedLevel === level ? "all" : level)}>{levelConfig[level].label}</Button>)}
@@ -284,7 +286,7 @@ const Courses = () => {
       <section className="py-8 lg:py-10">
         <div className="container mx-auto px-5 md:px-8">
           {hasMembership && (
-            <div className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4">
+            <div className="mb-6 border-l-2 border-primary bg-card p-4">
               <p className="text-sm font-semibold text-foreground">
                 Your membership includes every course
               </p>
@@ -401,7 +403,7 @@ const Courses = () => {
 
             return (
               <div key={level} id={level} className="mb-14 scroll-mt-24 last:mb-0">
-                <div className="mb-6 flex items-end justify-between gap-3 border-t border-foreground pt-5"><div><h2 className="text-2xl font-medium text-foreground">{cfg.label}</h2><p className="mt-1 text-xs text-muted-foreground">{cfg.sub}</p><p className="mt-3 max-w-2xl text-sm text-muted-foreground">{LEVEL_SUMMARIES[level]}</p></div><span className="shrink-0 text-xs text-muted-foreground">{levelCourses.length} exams</span></div>
+                <div className="mb-6 flex items-end justify-between gap-3 border-t border-foreground pt-5"><div><h2 className="text-2xl font-bold text-foreground">{cfg.label}</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">{LEVEL_SUMMARIES[level]}</p></div><span className="shrink-0 text-xs text-muted-foreground">{levelCourses.length} {levelCourses.length === 1 ? "exam" : "exams"}</span></div>
 
                 {/* Mobile: always list view */}
                 <div className="space-y-2.5 sm:hidden">
@@ -463,7 +465,7 @@ const Courses = () => {
           {filteredCourses.length === 0 && !isLoading && !isError && (
             <div className="text-center py-20">
               <BookOpen className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
-              <p className="text-muted-foreground text-lg">No courses match your filters.</p>
+              <p className="text-lg text-foreground">No exams match your search or filters.</p>
               <Button
                 variant="outline"
                 onClick={() => {
@@ -476,7 +478,7 @@ const Courses = () => {
                 }}
                 className="mt-4"
               >
-                Clear Filters
+                Clear filters
               </Button>
             </div>
           )}

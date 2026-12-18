@@ -166,12 +166,10 @@ const Certificates = () => {
   return (
     <Layout>
       <div className="container max-w-4xl py-10 lg:py-12">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-medium text-foreground mb-2">
-            My <span className="text-gradient-brand">Certificates</span>
-          </h1>
-          <p className="text-muted-foreground">
-            View, download and share your Finatix course completion certificates
+        <div className="page-header">
+          <h1 className="text-foreground">Your certificates</h1>
+          <p>
+            View, download and share the certificates for Finatix courses you have completed.
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-xs text-muted-foreground">
             {CERTIFICATE_MEANING.is} {CERTIFICATE_MEANING.isNot}

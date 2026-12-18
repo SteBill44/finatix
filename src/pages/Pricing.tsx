@@ -252,17 +252,17 @@ const Pricing = () => {
   return (
     <Layout>
       <SEOHead
-        title="Pricing | Affordable CIMA Training"
-        description="Affordable CIMA training packages. Choose individual modules, full level bundles, or unlimited lifetime access. Competitive pricing with flexible payment options."
-        keywords="CIMA pricing, CIMA course fees, CIMA training cost, affordable CIMA courses, CIMA subscription"
+        title="Pricing and access"
+        description="Finatix prices for single CIMA courses, level bundles and full access. Certificate courses are free; prices include VAT and exclude CIMA exam fees."
+        keywords="CIMA course prices, CIMA course fees, CIMA study cost, Finatix pricing"
         canonicalUrl="https://finatix.io/pricing"
       />
-      <section className="public-hero"><div className="container px-5 md:px-8"><p className="eyebrow">Access & pricing</p><h1 className="public-title">Study your way.<br /><span className="text-primary">Choose your access.</span></h1><p className="mt-5 max-w-xl text-lg text-muted-foreground">One exam, a level or the full qualification. Choose the option that fits your CIMA study.</p><p className="mt-3 text-sm text-muted-foreground">Certificate courses are free with an account. Prices include VAT; CIMA exam fees are separate.</p></div></section>
-      <section className="section-space"><div className="container px-5 md:px-8">
+      <section className="public-hero"><div className="container px-5 md:px-8"><h1 className="public-title">Pricing and access</h1><p className="lede mt-5">Buy one course, a whole level or access to everything. Each option is set out below with what it includes.</p><p className="mt-3 text-sm text-muted-foreground">Certificate courses are free with an account. Prices include VAT; CIMA exam fees are separate.</p></div></section>
+      <section className="section-space bg-background"><div className="container px-5 md:px-8">
         <div className="grid gap-5 lg:grid-cols-3">{plans.map(({ product, cta, periodLabel }) => {
           const open = product.id === "single_module" || itemOnSale({});
           return <div key={product.id} className="flex flex-col rounded-md border border-border bg-card p-7">
-            <p className="eyebrow">{product.billingType === "subscription" ? "Flexible access" : "Lifetime course access"}</p><h2 className="text-2xl font-medium">{product.name}</h2><p className="mt-3 text-sm text-muted-foreground">{product.description}</p>
+            <p className="eyebrow">{product.billingType === "subscription" ? "Subscription" : "One-off payment"}</p><h2 className="text-2xl font-medium">{product.name}</h2><p className="mt-3 text-sm text-muted-foreground">{product.description}</p>
             <div className="my-7"><span className="font-display text-4xl font-medium">{product.price != null ? formatPrice(product.price) : "—"}</span><span className="ml-2 text-sm text-muted-foreground">/{periodLabel}</span><p className="mt-2 text-xs text-muted-foreground">{open ? billingSummary(product) : "Indicative price. No charge when registering interest."}</p></div>
             <ul className="mb-8 flex-1 space-y-3">{product.features.map((feature, i) => <li key={i} className="flex items-start gap-3 text-sm">{feature.included ? <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}<span className={feature.included ? "text-foreground" : "text-muted-foreground"}>{feature.text}</span></li>)}</ul>
             <Button trace variant={product.id === "membership_monthly" ? "default" : "outline"} size="lg" onClick={() => handlePlanCta(product)}>{product.id === "single_module" ? "Choose an exam" : open ? cta : "Register interest"}</Button>
@@ -270,7 +270,7 @@ const Pricing = () => {
         })}</div>
         {contentStatusMap && !anyPaidOnSale && <p role="note" className="mt-6 border-l-2 border-primary pl-4 text-sm text-muted-foreground">Paid purchasing is currently unavailable. You can view access options and register interest without payment. Existing purchases keep their access.</p>}
       </div></section>
-      <section id="individual-courses" className="section-space scroll-mt-24 border-y border-border bg-secondary/30"><div className="container px-5 md:px-8"><div className="mb-10"><p className="eyebrow">Exam by exam</p><h2 className="section-title">Choose what you need.</h2><p className="mt-4 text-muted-foreground">Every exam follows the same qualification structure.</p></div>
+      <section id="individual-courses" className="section-space scroll-mt-24 border-y border-border bg-secondary/50"><div className="container px-5 md:px-8"><div className="mb-10"><h2 className="section-title">Prices for each course</h2><p className="mt-4 text-muted-foreground">Listed by level. Open a course to see what it covers.</p></div>
         {coursesByLevel && levelOrder.map((level) => {
           const levelCourses = coursesByLevel[level]; if (!levelCourses?.length) return null;
           const paid = level !== "certificate";
@@ -282,7 +282,7 @@ const Pricing = () => {
           </div>;
         })}
       </div></section>
-      <section className="section-space"><div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.3fr]"><div><p className="eyebrow">The details</p><h2 className="section-title">Clear from<br />the beginning.</h2><div className="mt-6"><QualificationDisclosure compact /></div></div><dl className="divide-y divide-border border-y border-border">{included.map((row) => <div key={row.feature} className="grid gap-2 py-5 sm:grid-cols-[140px_1fr]"><dt className="text-sm font-semibold">{row.feature}</dt><dd className="text-sm text-muted-foreground">{row.detail}</dd></div>)}</dl></div></section>
+      <section className="section-space bg-background"><div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.3fr]"><div><h2 className="section-title">Terms that apply to every purchase</h2><div className="mt-6"><QualificationDisclosure compact /></div></div><dl className="divide-y divide-border border-y border-border">{included.map((row) => <div key={row.feature} className="grid gap-2 py-5 sm:grid-cols-[140px_1fr]"><dt className="text-sm font-semibold">{row.feature}</dt><dd className="text-sm text-muted-foreground">{row.detail}</dd></div>)}</dl></div></section>
 
       <CIMAProfileModal
         open={showCIMAModal}

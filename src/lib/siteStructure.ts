@@ -2,9 +2,9 @@
 export interface SiteLink { name: string; path: string; description?: string }
 
 export const RESOURCE_LINKS: SiteLink[] = [
-  { name: "Why CIMA?", path: "/why-cima", description: "What the qualification is and where it leads" },
-  { name: "Where to start", path: "/start", description: "Find the right level for your background" },
-  { name: "How Finatix works", path: "/#platform", description: "Lessons, practice and saved progress" },
+  { name: "Where to start", path: "/cima-journey", description: "The four levels and which one to begin at" },
+  { name: "About the CIMA qualification", path: "/why-cima", description: "What it is, what it requires and where it leads" },
+  { name: "What a course includes", path: "/#platform", description: "Lessons, marked practice, flashcards and saved progress" },
   { name: "Help centre", path: "/help", description: "Answers on accounts, access and billing" },
   { name: "Verify a certificate", path: "/verify", description: "Check a Finatix course certificate" },
 ];
@@ -22,8 +22,8 @@ export const FOOTER_COLUMNS: { title: string; links: SiteLink[] }[] = [
     links: [
       { name: "All CIMA exams", path: "/courses" },
       { name: "Pricing", path: "/pricing" },
-      { name: "Student dashboard", path: "/dashboard" },
-      { name: "My certificates", path: "/certificates" },
+      { name: "Your dashboard", path: "/dashboard" },
+      { name: "Your certificates", path: "/certificates" },
     ],
   },
   {

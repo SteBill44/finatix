@@ -66,16 +66,16 @@ const Achievements = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-24 overflow-hidden">
+      <div className="container mx-auto px-5 md:px-8 py-10 lg:py-12 overflow-hidden">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-3 uppercase"><span className="text-gradient-brand">Achievements</span></h1>
-          <p className="text-muted-foreground text-lg">Track your progress and compete with fellow students</p>
+        <div className="page-header">
+          <h1>Achievements</h1>
+          <p>Your study streak, the badges you have earned and the streak leaderboard.</p>
         </div>
 
         {/* Streak Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <Card className="bg-gradient-to-br from-orange-500/10 to-red-500/10 border-orange-500/20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-orange-500/20 flex items-center justify-center">
@@ -83,13 +83,13 @@ const Achievements = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Current Streak</p>
-                  <p className="text-3xl font-bold">{streak?.current_streak || 0} days</p>
+                  <p className="text-3xl font-bold">{streak?.current_streak || 0} {(streak?.current_streak || 0) === 1 ? "day" : "days"}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
+          <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center">
@@ -97,13 +97,13 @@ const Achievements = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Longest Streak</p>
-                  <p className="text-3xl font-bold">{streak?.longest_streak || 0} days</p>
+                  <p className="text-3xl font-bold">{streak?.longest_streak || 0} {(streak?.longest_streak || 0) === 1 ? "day" : "days"}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-accent/10 to-purple-500/10 border-accent/20">
+          <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">

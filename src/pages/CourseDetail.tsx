@@ -659,18 +659,18 @@ const CourseDetail = () => {
       <JsonLd schema={courseSchema} id={`course-schema-${course.slug}`} />
       <section className="public-hero course-shell"><div className="container px-5 md:px-8">
         <Breadcrumb className="mb-8"><BreadcrumbList><BreadcrumbItem><BreadcrumbLink asChild><Link to="/courses">CIMA exams</Link></BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to={`/courses?level=${course.level}`} className="capitalize">{course.level}</Link></BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{course.slug?.split("-")[0].toUpperCase()}</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
-        <div className="grid items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20"><div><p className="eyebrow capitalize">{course.level} level / {course.slug?.split("-")[0].toUpperCase()}</p><h1 className="public-title">{course.title}</h1><p className="mt-5 max-w-xl text-lg text-muted-foreground">{course.description || "CIMA study resources, organised around your exam."}</p>
+        <div className="grid items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20"><div><p className="eyebrow"><span className="capitalize">{course.level}</span> level · {isCaseStudyCourse ? "case study exam" : "objective test"}</p><h1 className="public-title">{course.title}</h1><p className="lede mt-5">{course.description || "A Finatix study course for this CIMA exam."}</p>
           <div className="mt-7 flex flex-wrap gap-6 border-y border-border py-5 text-sm text-muted-foreground"><span className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" />{totalLessons} lessons</span>{Number(course.duration_hours) > 0 && <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" />About {course.duration_hours} study hours</span>}{(ratingData?.totalReviews ?? 0) > 0 && <span>{ratingData?.averageRating.toFixed(1)} / 5 · {ratingData?.totalReviews} reviews</span>}</div>
           {syllabusData && <Accordion type="single" collapsible className="mt-6 border-b border-border"><AccordionItem value="syllabus"><AccordionTrigger className="text-left">Exam objectives & syllabus</AccordionTrigger><AccordionContent><p className="mb-4 text-sm text-muted-foreground">{syllabusData.objective}</p><ul className="space-y-2">{parsedSyllabusAreas.map((area) => <li key={area.title} className="text-sm"><span className="font-medium">{area.title}</span>{area.weight && <span className="ml-2 text-muted-foreground">{area.weight}</span>}</li>)}</ul></AccordionContent></AccordionItem></Accordion>}
         </div>
-        <aside className="border-t-2 border-primary bg-card p-6 lg:p-8"><p className="eyebrow">Your access</p>
-          <div className="mb-6"><p className="font-display text-4xl font-medium">{requiresPayment ? `£${coursePrice.toFixed(0)}` : isPaidCourse && hasMembership ? "Included" : "Free"}</p><p className="mt-2 text-sm text-muted-foreground">{notOnSale ? "Indicative price. Purchasing is currently unavailable." : requiresPayment ? "One-time purchase · lifetime course access" : isPaidCourse && hasMembership ? "Covered by your membership" : "With a Finatix account. No payment needed."}</p></div>
-          <Button trace size="lg" className="w-full" onClick={isEnrolled ? handleStartLearning : handleEnroll} disabled={enrollMutation.isPending}>{enrollMutation.isPending ? "Please wait…" : isEnrolled ? "Continue learning" : notOnSale ? "Register interest" : requiresPayment ? "Buy this course" : "Start this course"}<ArrowRight className="h-4 w-4" /></Button>
+        <aside className="rounded-lg border border-border bg-card p-6 lg:p-8"><p className="eyebrow">{isEnrolled ? "Your course" : "Price and access"}</p>
+          {isEnrolled ? <div className="mb-6"><p className="text-2xl font-semibold">You are enrolled</p><p className="mt-2 text-sm text-muted-foreground">{completedLessonIds.size} of {totalLessons} lessons complete. Continue from your next lesson.</p></div> : <div className="mb-6"><p className="font-display text-4xl font-medium">{requiresPayment ? `£${coursePrice.toFixed(0)}` : isPaidCourse && hasMembership ? "Included" : "Free"}</p><p className="mt-2 text-sm text-muted-foreground">{notOnSale ? "Indicative price. Purchasing is currently unavailable." : requiresPayment ? "One-time purchase · lifetime course access" : isPaidCourse && hasMembership ? "Covered by your membership" : "With a Finatix account. No payment needed."}</p></div>}
+          <Button size="lg" className="w-full" onClick={isEnrolled ? handleStartLearning : handleEnroll} disabled={enrollMutation.isPending}>{enrollMutation.isPending ? "Please wait…" : isEnrolled ? "Continue learning" : notOnSale ? "Register interest" : requiresPayment ? "Buy this course" : "Start this course"}<ArrowRight className="h-4 w-4" /></Button>
           {notOnSale && <p className="mt-3 text-xs text-muted-foreground">No payment is taken when you register interest. Existing purchases keep their access.</p>}
           {requiresPayment && !notOnSale && <p className="mt-3 text-xs text-muted-foreground">VAT included. CIMA exam fees are separate.{!user && " You can create an account after payment."}</p>}
           {hasMembership && !isEnrolled && <p className="mt-3 text-xs text-muted-foreground">Your membership covers this exam. Enrol to begin studying.</p>}
-          <ul className="mt-6 space-y-3 border-t border-border pt-5">{features.slice(0, 5).map((feature) => <li key={feature} className="flex gap-2 text-sm text-muted-foreground"><CheckCircle className="h-4 w-4 shrink-0 text-primary" />{feature}</li>)}</ul>
-          <Link to="/pricing" className="mt-6 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Compare access options</Link>
+          {!isEnrolled && <>{features.length > 0 && <ul className="mt-6 space-y-3 border-t border-border pt-5">{features.slice(0, 5).map((feature) => <li key={feature} className="flex gap-2 text-sm text-muted-foreground"><CheckCircle className="h-4 w-4 shrink-0 text-primary" />{feature}</li>)}</ul>}
+          <Link to="/pricing" className="mt-6 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Compare all pricing options</Link></>}
         </aside></div>
       </div></section>
 
@@ -727,15 +727,15 @@ const CourseDetail = () => {
               /* ── Desktop: Sticky side nav + scrollable content ── */
               <div className="grid items-start md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-6 lg:gap-8">
                 <div className="hidden md:block sticky top-24 self-start h-fit z-10 space-y-3 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
-                  <nav className="space-y-1 bg-card/80 backdrop-blur-sm border-2 border-primary/20 rounded-xl p-3 shadow-lg">
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">On this page</p>
+                  <nav aria-label="On this page" className="space-y-1 rounded-lg border border-border bg-card p-3">
+                    <p className="mb-2 text-xs font-semibold text-muted-foreground">On this page</p>
                     {navSections.map(s => (
                       <button
                         key={s.key}
                         onClick={() => scrollToSection(s.key)}
                         className={`w-full flex items-center gap-1.5 text-xs px-2 py-1.5 rounded-md transition-colors text-left ${
                           activeSection === s.key
-                            ? "bg-primary/10 text-primary font-medium"
+                            ? "bg-secondary text-primary font-medium"
                             : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                         }`}
                       >

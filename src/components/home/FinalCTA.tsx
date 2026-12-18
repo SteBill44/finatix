@@ -3,19 +3,16 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 
+/** Closing band on public pages: one clear next action. */
 const FinalCTA = () => (
-  <section className="relative overflow-hidden py-20 md:py-28">
-    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[hsl(var(--hero-gradient-start))] to-[hsl(var(--hero-gradient-end))]" aria-hidden="true" />
-    <div className="hex-pattern pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-    <div className="container relative z-10 mx-auto flex flex-col items-start gap-8 px-4 lg:flex-row lg:items-end lg:justify-between">
+  <section aria-labelledby="final-cta-title" className="cta-band py-16 md:py-20">
+    <div className="container flex flex-col items-start gap-8 px-5 md:px-8 lg:flex-row lg:items-center lg:justify-between">
       <div>
-        <h2 className="max-w-2xl text-3xl font-extrabold uppercase leading-tight tracking-tight md:text-5xl">
-          Make room for <span className="text-primary">what comes next.</span>
-        </h2>
-        <p className="mt-5 max-w-md text-lg text-muted-foreground">Find your exam and bring your CIMA study into focus.</p>
+        <h2 id="final-cta-title" className="section-title max-w-xl">Find your exam and start studying.</h2>
+        <p className="mt-3 max-w-md">The four Certificate courses are free with an account.</p>
       </div>
-      <Button asChild size="xl" trace className="shadow-lg shadow-primary/20">
-        <Link to="/courses" onClick={() => trackEvent("hero_cta_click", { cta: "final_explore_courses" })}>Explore CIMA Courses<ArrowRight /></Link>
+      <Button asChild size="lg">
+        <Link to="/courses" onClick={() => trackEvent("hero_cta_click", { cta: "final_explore_courses" })}>Browse all exams<ArrowRight /></Link>
       </Button>
     </div>
   </section>

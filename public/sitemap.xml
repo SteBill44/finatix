@@ -154,22 +154,6 @@
   </url>
 
 
-  <!-- Journey pages -->
-  <url>
-    <loc>https://finatix.io/start</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://finatix.io/start/new</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://finatix.io/start/paper</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
 
   <!-- Paper landing pages -->
   <url>

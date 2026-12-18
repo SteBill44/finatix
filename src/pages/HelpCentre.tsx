@@ -137,9 +137,9 @@ const HelpCentre = () => {
       <div className="container mx-auto px-5 md:px-8 py-12 md:py-16 max-w-6xl">
         {/* Header */}
         <div className="mb-10">
-          <h1 className="public-title mb-4">Help <span className="text-gradient-brand">Centre</span></h1>
-          <p className="text-xl text-muted-foreground mb-8">
-            Find answers to common questions or get in touch with our support team
+          <h1 className="public-title mb-4">Help centre</h1>
+          <p className="lede mb-8">
+            Answers about accounts, course access, billing and study tools. If yours is not here, contact us.
           </p>
           
           {/* Search */}

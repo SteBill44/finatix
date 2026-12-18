@@ -63,14 +63,14 @@ const Auth = () => {
         title={mode === "signup" ? "Sign Up" : mode === "forgot" ? "Reset Password" : "Sign In"}
         description={
           mode === "signup"
-            ? "Create your Finatix account and start your CIMA journey today."
+            ? "Create a Finatix account to study for your CIMA exams."
             : "Sign in to access your CIMA courses and track your progress."
         }
         noIndex
       />
       <section className="bg-background">
         <div className="container auth-shell px-5 md:px-8">
-          <div className="hidden lg:block"><p className="eyebrow">Finatix / Your study workspace</p><h2 className="section-title max-w-md">Make progress.<br /><span className="text-primary">Keep it yours.</span></h2><p className="mt-6 max-w-sm text-lg text-muted-foreground">All sixteen CIMA exams. Your notes, revision and course progress, together in one account.</p><Link to="/courses" className="mt-8 inline-block border-b border-primary pb-1 text-sm font-semibold">Explore the exam catalogue</Link></div>
+          <div className="hidden lg:block"><h2 className="section-title max-w-md">One account for all your CIMA study</h2><ul className="mt-6 max-w-sm space-y-3 text-muted-foreground"><li className="border-t border-border pt-3">The four Certificate courses are free.</li><li className="border-t border-border pt-3">Completed lessons and quiz results are saved, so you return to where you stopped.</li><li className="border-t border-border pt-3">Courses you buy stay in your account.</li></ul><Link to="/courses" className="mt-8 inline-block text-sm font-semibold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">Browse all exams</Link></div>
           <div className="auth-form">
             <div>
               {(mode === "forgot" || mode === "reset") && (
@@ -85,7 +85,7 @@ const Auth = () => {
               )}
 
               {redirectedFromName && mode === "login" && (
-                <div className="flex items-center gap-2 text-sm text-primary bg-primary/10 border border-primary/20 rounded-lg px-3 py-1.5 mb-3">
+                <div className="mb-3 flex items-center gap-2 border-l-2 border-primary bg-secondary px-3 py-2 text-sm text-foreground">
                   <LogIn className="w-4 h-4 flex-shrink-0" />
                   <span>Sign in to access {redirectedFromName}</span>
                 </div>
@@ -95,7 +95,7 @@ const Auth = () => {
                 <div className="flex mb-5">
                   <FinatixLogo size="md" showText={false} linkTo={null} animated={false} />
                 </div>
-                <h1 className="auth-title text-2xl md:text-3xl font-medium text-foreground mb-1">{title}</h1>
+                <h1 className="mb-1 text-2xl font-semibold text-foreground md:text-3xl">{title}</h1>
                 {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
               </div>
 

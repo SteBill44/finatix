@@ -407,7 +407,7 @@ const Lesson = () => {
                   onClick={handleMarkComplete}
                   disabled={markComplete.isPending}
                 >
-                  {markComplete.isPending ? "Saving..." : "Mark Complete"}
+                  {markComplete.isPending ? "Saving…" : "Mark as complete"}
                 </Button>
               )}
             </div>
@@ -438,9 +438,6 @@ const Lesson = () => {
 
           {/* Lesson Info */}
           <div className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-2">
-              {currentLesson.title}
-            </h2>
             {currentLesson.description && (
               <p className="text-muted-foreground">{currentLesson.description}</p>
             )}

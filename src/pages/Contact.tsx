@@ -111,7 +111,7 @@ const Contact = () => {
           ],
         }}
       />
-      <section className="public-hero"><div className="container px-5 md:px-8"><p className="eyebrow">Contact Finatix</p><h1 className="public-title">Let's get you<br /><span className="text-primary">moving forward.</span></h1><p className="mt-5 max-w-xl text-lg text-muted-foreground">Questions about an exam, your account or course access? We're here to help.</p><p className="mt-3 text-sm text-muted-foreground">{COMPANY.responseTime} · {COMPANY.supportHours}</p></div></section>
+      <section className="public-hero"><div className="container px-5 md:px-8"><h1 className="public-title">Contact Finatix</h1><p className="lede mt-5">Ask us about a course, your account or access to something you have bought.</p><p className="mt-3 text-sm text-muted-foreground">{COMPANY.responseTime} · {COMPANY.supportHours}</p></div></section>
 
       {/* Contact Section */}
       <section className="section-space">

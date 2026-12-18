@@ -26,11 +26,11 @@ const LEVEL_LABELS: Record<string, string> = {
 };
 
 const READINESS_LABELS: Record<string, string> = {
-  "not-started": "Getting Started",
+  "not-started": "Not started",
   beginning: "Building",
   developing: "Developing",
   proficient: "Developing",
-  ready: "Exam Ready",
+  ready: "On track",
 };
 
 const getScoreColor = (score: number) => {
@@ -91,13 +91,14 @@ const CurrentCourseCard = ({
       : null;
 
   const readinessScore = readiness?.overall ?? 0;
-  const readinessLabel = readiness ? READINESS_LABELS[readiness.level] : "Getting Started";
+  const readinessLabel = readiness ? READINESS_LABELS[readiness.level] : "Not started";
 
   const allComplete = totalLessons > 0 && completedLessons >= totalLessons;
   const levelLabel = courseLevel ? LEVEL_LABELS[courseLevel.toLowerCase()] : null;
 
+  // Resume the lesson itself; the course overview stays one click away.
   const handleContinue = () => {
-    navigate(`/courses/${courseSlug}`);
+    navigate(allComplete || !nextLessonId ? `/courses/${courseSlug}` : `/courses/${courseId}/lesson/${nextLessonId}`);
   };
 
   return (
@@ -106,8 +107,8 @@ const CurrentCourseCard = ({
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Current Course
+            <p className="text-xs font-semibold text-muted-foreground">
+              Continue where you left off
             </p>
             {levelLabel && (
               <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
@@ -120,19 +121,24 @@ const CurrentCourseCard = ({
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5 truncate">
             {allComplete ? (
-              <span className="text-accent">Course complete - review or revisit lessons</span>
+              <span>All lessons complete. Revisit any lesson or retake a quiz.</span>
             ) : (
               <>
-                <span className="text-muted-foreground/70">Up next: </span>
+                <span className="text-muted-foreground/70">Next lesson: </span>
                 {nextLessonTitle}
               </>
             )}
           </p>
         </div>
-        <div className="flex gap-2 shrink-0">
-          <Button size="sm" onClick={handleContinue} className="gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
+          {!allComplete && (
+            <Button variant="outline" onClick={() => navigate(`/courses/${courseSlug}`)}>
+              Course overview
+            </Button>
+          )}
+          <Button onClick={handleContinue} className="gap-1.5">
             <Play className="w-3.5 h-3.5" />
-            {allComplete ? "Review" : "Continue"}
+            {allComplete ? "Review course" : "Resume lesson"}
           </Button>
         </div>
       </div>
@@ -149,22 +155,22 @@ const CurrentCourseCard = ({
       </div>
 
       {/* Stat tiles */}
-      <div className="grid grid-cols-3 gap-2">
-        <div className="bg-secondary/50 rounded-lg p-3">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wide mb-1">
+      <div className="grid grid-cols-3 gap-4">
+        <div className="border-l border-border pl-3 py-1">
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
             <Target className="w-3 h-3" />
-            Readiness
+            Readiness estimate
           </div>
-          <p className={`text-xl font-bold ${getScoreColor(readinessScore)}`}>
-            {readinessScore}%
+          <p className={`text-xl font-bold ${readiness ? getScoreColor(readinessScore) : "text-foreground"}`}>
+            {readiness ? `${readinessScore}%` : "–"}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{readinessLabel}</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{readiness ? readinessLabel : "Calculating"}</p>
         </div>
 
-        <div className="bg-secondary/50 rounded-lg p-3">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wide mb-1">
+        <div className="border-l border-border pl-3 py-1">
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
             <FileQuestion className="w-3 h-3" />
-            Quiz Avg
+            Quiz average
           </div>
           <p className={`text-xl font-bold ${quizAvg !== null ? getScoreColor(quizAvg) : "text-foreground"}`}>
             {quizAvg !== null ? `${quizAvg}%` : "-"}
@@ -176,10 +182,10 @@ const CurrentCourseCard = ({
           </p>
         </div>
 
-        <div className="bg-secondary/50 rounded-lg p-3">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wide mb-1">
+        <div className="border-l border-border pl-3 py-1">
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
             <GraduationCap className="w-3 h-3" />
-            Mock Avg
+            Mock average
           </div>
           <p className={`text-xl font-bold ${mockAvg !== null ? getScoreColor(mockAvg) : "text-foreground"}`}>
             {mockAvg !== null ? `${mockAvg}%` : "-"}
@@ -187,7 +193,7 @@ const CurrentCourseCard = ({
           <p className="text-[10px] text-muted-foreground mt-0.5">
             {mockAttempts.length > 0
               ? `${mockAttempts.length} attempt${mockAttempts.length !== 1 ? "s" : ""}`
-              : "0 attempts"}
+              : "no mocks yet"}
           </p>
         </div>
       </div>

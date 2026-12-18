@@ -1,70 +1,104 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";
-import { Button } from "@/components/ui/button";
+import FinalCTA from "@/components/home/FinalCTA";
+import { QualificationDisclosure } from "@/components/credibility/QualificationDisclosure";
 import { CIMA_LEVELS } from "@/lib/cimaLevels";
+import { EXAM_GROUPS, examName } from "@/lib/examPresentation";
 
+const STARTING_POINTS = [
+  { who: "You have not studied accounting before", start: "Certificate", detail: "BA1 to BA4 cover economics, management accounting, financial accounting and business law. The Finatix courses for all four are free with an account.", to: "/courses?level=certificate" },
+  { who: "You hold a relevant degree, AAT or another accounting qualification", start: "Usually Operational", detail: "CIMA may exempt you from the Certificate and sometimes from later exams. Apply to CIMA for your exemptions before you choose a course; Finatix cannot confirm them.", to: "/courses?level=operational" },
+  { who: "You are already part-way through CIMA", start: "Your next exam", detail: "Subject exams within a level can be sat in any order. The case study comes last, once you have passed or been exempted from that level's three subjects.", to: "/courses" },
+];
+
+/** The one beginner guide: where to start and what each level involves. CIMA structure facts only. */
 const CimaJourney = () => (
   <Layout>
     <SEOHead
-      title="Your CIMA journey: Certificate to Strategic | Finatix"
-      description="The full CIMA path from the Certificate in Business Accounting through Operational, Management and Strategic levels, with the exams and award at each stage."
+      title="Where to start with CIMA: the four levels explained"
+      description="Which CIMA level to begin at, the exams in each of the four levels from Certificate to Strategic, and the award you earn at each stage."
       canonicalUrl="https://finatix.io/cima-journey"
     />
-    <section className="border-b border-border bg-secondary/50 py-20 lg:py-28">
-      <div className="container mx-auto px-4">
-        <p className="eyebrow">The CIMA journey</p>
-        <h1 className="max-w-4xl text-4xl font-extrabold uppercase leading-[1.05] tracking-tight md:text-6xl">
-          <span className="block text-foreground">Launch your career</span>
-          <span className="block text-primary">in management accounting.</span>
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-          Four levels take you from first principles to the CGMA designation. Here is every step, the exams in it and what you earn along the way.
+    <section className="public-hero">
+      <div className="container px-5 md:px-8">
+        <h1 className="public-title">Where to start with CIMA</h1>
+        <p className="lede mt-5">
+          The qualification has four levels and sixteen exams. Which level you begin at depends on what you have studied before. This page sets out the starting points, then each level in order.
         </p>
       </div>
     </section>
 
-    <section aria-label="Path from Certificate to Strategic" className="bg-background py-16 lg:py-24">
-      <div className="container mx-auto px-4">
-        <ol className="relative ml-4 border-l-2 border-primary/30 md:ml-8">
-          {CIMA_LEVELS.map((lv, i) => (
-            <li key={lv.id} className="relative pb-14 pl-8 last:pb-0 md:pl-14">
-              <span className="absolute -left-[17px] top-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-primary bg-background font-mono text-sm font-bold text-primary">
-                {i + 1}
-              </span>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Step 0{i + 1}</p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">{lv.full}</h2>
-              <p className="mt-3 max-w-2xl text-muted-foreground">{lv.who}</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {lv.subjects.map((s) => (
-                  <span key={s} className="rounded border border-border bg-card px-3 py-1 font-mono text-sm">{s}</span>
-                ))}
-                {lv.caseStudy && (
-                  <Link to={`/courses/${lv.caseStudy.slug}`} className="rounded border border-primary/50 bg-primary/5 px-3 py-1 font-mono text-sm hover:border-primary">
-                    {lv.caseStudy.code} case study
-                  </Link>
-                )}
+    <section aria-labelledby="starting-points" className="section-space border-b border-border bg-background">
+      <div className="container px-5 md:px-8">
+        <h2 id="starting-points" className="section-title">Find your starting point</h2>
+        <div className="mt-8 border-t border-border">
+          {STARTING_POINTS.map(({ who, start, detail, to }) => (
+            <div key={who} className="grid gap-3 border-b border-border py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12">
+              <div>
+                <h3 className="text-lg font-semibold">{who}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Start at: <span className="font-semibold text-foreground">{start}</span></p>
               </div>
-              <p className="mt-4 text-sm"><span className="text-muted-foreground">You earn: </span><strong>{lv.award}</strong></p>
-              <Link to={`/courses?level=${lv.id}`} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold hover:text-primary">
-                View {lv.name} courses <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </li>
+              <div>
+                <p className="text-muted-foreground">{detail}</p>
+                <Link to={to} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                  {start === "Your next exam" ? "Browse all exams" : `${start.replace("Usually ", "")} exams`}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
           ))}
-        </ol>
-        <p className="mt-12 max-w-2xl text-sm text-muted-foreground">
-          Relevant degrees or qualifications such as AAT may earn exemptions, so you may not need to start at the Certificate. Check CIMA's exemptions rules.
-        </p>
+        </div>
       </div>
     </section>
 
-    <section className="border-t border-border bg-secondary/50 py-16">
-      <div className="container mx-auto flex flex-col items-start gap-6 px-4 md:flex-row md:items-center md:justify-between">
-        <h2 className="text-2xl font-bold md:text-3xl">Ready to take the first step?</h2>
-        <Button asChild size="lg" trace><Link to="/courses">Explore CIMA Courses <ArrowRight /></Link></Button>
+    <section aria-labelledby="levels-title" className="section-space border-b border-border bg-secondary/50">
+      <div className="container px-5 md:px-8">
+        <h2 id="levels-title" className="section-title">The four levels, in order</h2>
+        <ol className="mt-10 space-y-12">
+          {CIMA_LEVELS.map((lv, i) => {
+            const exams = EXAM_GROUPS.find((g) => g.level === lv.id)?.exams ?? [];
+            return (
+              <li key={lv.id} className="grid gap-6 border-t-2 border-foreground pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-12">
+                <div>
+                  <p className="text-sm font-semibold text-primary">Level {i + 1} of 4</p>
+                  <h3 className="mt-1 text-2xl font-bold tracking-tight">{lv.full}</h3>
+                  <p className="mt-3 text-muted-foreground">{lv.who}</p>
+                  <p className="mt-4 text-sm"><span className="text-muted-foreground">Completing it earns: </span><span className="font-semibold">{lv.award}</span></p>
+                </div>
+                <ul className="divide-y divide-border self-start border-y border-border bg-card">
+                  {exams.map((exam) => (
+                    <li key={exam.code}>
+                      <Link to={`/courses/${exam.courseSlug}`} className="group flex items-center gap-4 px-4 py-3.5 hover:text-primary">
+                        <span className="w-10 shrink-0 text-sm font-bold">{exam.code}</span>
+                        <span className="min-w-0 flex-1 text-sm">{examName(exam)}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
+
+    <section aria-label="What Finatix does and does not cover" className="section-space bg-background">
+      <div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-2">
+        <div>
+          <h2 className="section-title">What sits outside the exams</h2>
+          <p className="mt-4 text-muted-foreground">
+            You register with CIMA, pay CIMA's subscription and exam fees, and book each exam through CIMA. The CGMA designation also requires verified practical experience. Finatix provides the study courses only.
+          </p>
+          <Link to="/why-cima" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            More about the CIMA qualification<ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <QualificationDisclosure />
+      </div>
+    </section>
+    <FinalCTA />
   </Layout>
 );
 

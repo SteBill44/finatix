@@ -11,12 +11,11 @@ export const HOME_FAQS = [
 ];
 
 const FAQ = () => (
-  <section aria-labelledby="faq-heading" className="border-t border-border bg-background section-space">
-    <div className="container mx-auto grid gap-12 px-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+  <section aria-labelledby="faq-heading" className="bg-background section-space">
+    <div className="container mx-auto grid gap-12 px-5 md:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
       <div>
-        <p className="mb-5 eyebrow">Questions</p>
-        <h2 id="faq-heading" className="section-title text-foreground">Good questions.</h2>
-        <p className="mt-4 text-lg text-muted-foreground">A few things worth knowing before you begin.</p>
+        <h2 id="faq-heading" className="section-title text-foreground">Common questions</h2>
+        <p className="lede mt-4">Levels, cost, exam fees and how Finatix relates to CIMA.</p>
       </div>
       <Accordion type="single" collapsible className="border-t border-foreground/80">
         {HOME_FAQS.map((faq, i) => (

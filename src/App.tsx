@@ -62,9 +62,6 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const Flashcards = lazy(() => import("./pages/Flashcards"));
 const FlashcardStudy = lazy(() => import("./pages/FlashcardStudy"));
 const CompleteProfile = lazy(() => import("./pages/CompleteProfile"));
-const Start = lazy(() => import("./pages/Start"));
-const StartNew = lazy(() => import("./pages/StartNew"));
-const StartPaper = lazy(() => import("./pages/StartPaper"));
 const PaperLanding = lazy(() => import("./pages/PaperLanding"));
 
 
@@ -104,6 +101,12 @@ const PageLoader = () => (
   </div>
 );
 
+// Sends a retired URL to its replacement and keeps filters such as ?level=management
+const RedirectKeepingSearch = ({ to }: { to: string }) => {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
+};
+
 // Helper to wrap protected routes with error boundary
 const Protected = ({ children, feature }: { children: React.ReactNode; feature: string }) => (
   <ProtectedRoute>
@@ -129,11 +132,12 @@ const AnimatedRoutes = () => {
         <Routes location={location} key={location.pathname}>
           {/* Public routes */}
           <Route path="/" element={<Public feature="Home"><Index /></Public>} />
-          <Route path="/cima-journey" element={<Public feature="CIMA Journey"><CimaJourney /></Public>} />
+          <Route path="/cima-journey" element={<Public feature="Where to start"><CimaJourney /></Public>} />
           <Route path="/why-cima" element={<Public feature="Why CIMA"><WhyCIMA /></Public>} />
-          <Route path="/start" element={<Public feature="Start"><Start /></Public>} />
-          <Route path="/start/new" element={<Public feature="Start New"><StartNew /></Public>} />
-          <Route path="/start/paper" element={<Public feature="Start Paper"><StartPaper /></Public>} />
+          {/* Former entry pages: one catalogue and one beginner guide replace them */}
+          <Route path="/start" element={<RedirectKeepingSearch to="/courses" />} />
+          <Route path="/start/new" element={<Navigate to="/cima-journey" replace />} />
+          <Route path="/start/paper" element={<RedirectKeepingSearch to="/courses" />} />
           <Route path="/start/case-study" element={<Navigate to="/courses?case=1" replace />} />
           <Route path="/papers/:paperCode" element={<Public feature="Paper Landing"><PaperLanding /></Public>} />
 

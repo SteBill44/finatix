@@ -130,16 +130,14 @@ const Discussions = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-background py-8">
+      <div className="min-h-screen py-10 lg:py-12">
         <div className="container mx-auto px-4 max-w-4xl">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-foreground mb-2 uppercase">
-                Discussion <span className="text-gradient-brand">Forums</span>
-              </h1>
+              <h1 className="mb-1 text-foreground">Discussions</h1>
               <p className="text-muted-foreground">
-                Ask questions, share insights, and learn together
+                Ask a question about a topic or answer one from another student.
               </p>
             </div>
 

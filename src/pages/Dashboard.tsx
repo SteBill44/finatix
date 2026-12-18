@@ -47,17 +47,18 @@ import {
 const STUDY_TOOLS = [
   { label: "Flashcards", icon: Layers, to: "/flashcards", color: "text-primary" },
   
-  { label: "Achievements", icon: Trophy, to: "/achievements", color: "text-primary" },
   { label: "Discussions", icon: MessageSquare, to: "/discussions", color: "text-primary" },
+  { label: "Certificates", icon: Award, to: "/certificates", color: "text-primary" },
+  { label: "Achievements", icon: Trophy, to: "/achievements", color: "text-primary" },
 ];
 
 const CIMA_ORDER = PAPERS.map((paper) => paper.code);
 
 const LEVEL_GROUPS = [
-  { key: "certificate", label: "Certificate (CBA)", sub: "BA1 · BA2 · BA3 · BA4", icon: Award, color: "text-primary" },
-  { key: "operational", label: "Operational Level", sub: "E1 · P1 · F1 + OCS", icon: BookOpen, color: "text-primary" },
-  { key: "management", label: "Management Level", sub: "E2 · P2 · F2 + MCS", icon: BarChart3, color: "text-primary" },
-  { key: "strategic", label: "Strategic Level", sub: "E3 · P3 · F3 + SCS", icon: TargetIcon, color: "text-primary" },
+  { key: "certificate", label: "Certificate", sub: "BA1 · BA2 · BA3 · BA4", icon: Award, color: "text-primary" },
+  { key: "operational", label: "Operational", sub: "E1 · P1 · F1 + OCS", icon: BookOpen, color: "text-primary" },
+  { key: "management", label: "Management", sub: "E2 · P2 · F2 + MCS", icon: BarChart3, color: "text-primary" },
+  { key: "strategic", label: "Strategic", sub: "E3 · P3 · F3 + SCS", icon: TargetIcon, color: "text-primary" },
 ] as const;
 
 const getCimaIndex = (title: string) => {
@@ -92,11 +93,9 @@ const Dashboard = () => {
     return { totalQuizzes: total, averageScore: avg };
   }, [quizAttempts]);
 
-  const userName =
-    user?.user_metadata?.first_name ||
-    user?.user_metadata?.full_name?.split(" ")[0] ||
-    user?.email?.split("@")[0] ||
-    "Student";
+  // A real first name only: an email prefix is not a name worth greeting someone by.
+  const userName: string | undefined =
+    user?.user_metadata?.first_name || user?.user_metadata?.full_name?.split(" ")[0] || undefined;
 
   const { activeCourses, completedCourses } = useMemo(() => {
     const sorted = [...(enrollments || [])].sort(
@@ -107,6 +106,11 @@ const Dashboard = () => {
       completedCourses: sorted.filter((e) => e.completed_at),
     };
   }, [enrollments]);
+
+  // Open the level the student is working in, so their course is one click away.
+  const currentLevel = (
+    enrollments?.find((e) => e.course_id === lastLesson?.course_id)?.courses?.level || ""
+  ).toLowerCase();
 
   const recentQuizAttempts = useMemo(() => quizAttempts?.slice(0, 3) ?? [], [quizAttempts]);
 
@@ -136,22 +140,15 @@ const Dashboard = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl md:text-4xl font-medium text-foreground">
-                {isFirstSignIn || forceFirst ? "Welcome" : "Welcome back"},{" "}
-                <span className="text-primary">{userName}</span>
+              <h1 className="text-foreground">
+                {isFirstSignIn || forceFirst ? "Welcome" : "Welcome back"}{userName ? `, ${userName}` : ""}
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
                 {enrolledCount > 0
-                  ? `Enrolled in ${enrolledCount} course${enrolledCount !== 1 ? "s" : ""}. Pick up where you left off below.`
-                  : "Get started by enrolling in your first course."}
+                  ? `You are enrolled in ${enrolledCount} course${enrolledCount !== 1 ? "s" : ""}.`
+                  : "You are not enrolled in a course yet."}
               </p>
             </div>
-            {enrolledCount === 0 && (
-              <Button size="lg" className="shrink-0" onClick={() => navigate("/courses")}>
-                <GraduationCap className="w-5 h-5 mr-2" />
-                Browse Courses
-              </Button>
-            )}
           </div>
 
           {/* Current Course */}
@@ -168,58 +165,14 @@ const Dashboard = () => {
             />
           )}
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-3 md:gap-6">
-            <Card className="p-4">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                <BookOpen className="w-3.5 h-3.5" />
-                Enrolled
-              </div>
-              <p className="font-display text-3xl font-medium text-foreground">{enrolledCount}</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {enrolledCount > 0 ? "active courses" : "no courses yet"}
-              </p>
-            </Card>
-
-            <Card className="p-4">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                <Target className="w-3.5 h-3.5" />
-                Completed
-              </div>
-              <p className="font-display text-3xl font-medium text-foreground">{completedLessonsCount}</p>
-              <p className="text-xs text-muted-foreground mt-1">lessons finished</p>
-            </Card>
-
-            <Card className="p-4">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                <FileQuestion className="w-3.5 h-3.5" />
-                Quiz Avg
-              </div>
-              <p className={`text-3xl font-bold ${
-                averageScore >= 75
-                  ? "text-accent"
-                  : averageScore >= 50
-                  ? "text-primary"
-                  : averageScore > 0
-                  ? "text-primary"
-                  : "text-foreground"
-              }`}>
-                {averageScore > 0 ? `${averageScore}%` : "-"}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {totalQuizzes > 0 ? `${totalQuizzes} quizzes taken` : "no quizzes yet"}
-              </p>
-            </Card>
-          </div>
-
           {/* Empty state */}
           {enrolledCount === 0 ? (
             <Card>
               <EmptyState
                 icon={GraduationCap}
-                title="No courses yet"
-                description="Start your learning journey by enrolling in your first CIMA course."
-                action={{ label: "Browse Courses", onClick: () => navigate("/courses") }}
+                title="Choose your first course"
+                description="Find the exam you are studying for. The four Certificate courses are free."
+                action={{ label: "Browse all exams", onClick: () => navigate("/courses") }}
               />
             </Card>
           ) : (
@@ -238,9 +191,9 @@ const Dashboard = () => {
                   return (
                     <div>
                       <h2 className="text-sm font-semibold text-muted-foreground mb-3">
-                        My Courses
+                        Your courses
                       </h2>
-                      <Accordion type="multiple" className="divide-y divide-border border-y border-border">
+                      <Accordion type="multiple" defaultValue={currentLevel ? [currentLevel] : grouped.slice(0, 1).map((g) => g.key)} className="divide-y divide-border border-y border-border">
                         {grouped.map((g) => {
                           const Icon = g.icon;
                           return (
@@ -291,12 +244,10 @@ const Dashboard = () => {
 
               {/* Sidebar */}
               <div className="space-y-4 min-w-0">
-                <StreakWidget />
-
                 {/* Study Tools */}
                 <Card className="p-4">
                   <h3 className="text-sm font-semibold text-muted-foreground mb-2">
-                    Study Tools
+                    Study tools
                   </h3>
                   <div className="space-y-0.5">
                     {STUDY_TOOLS.map(({ label, icon: Icon, to, color }) => (
@@ -318,15 +269,15 @@ const Dashboard = () => {
                   <Card className="p-4">
                     <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground mb-3">
                       <Calendar className="w-3.5 h-3.5" />
-                      Recent Results
+                      Recent quiz results
                     </div>
-                    <div className="space-y-2">
+                    <div>
                       {recentQuizAttempts.map((attempt) => {
                         const pct = Math.round((attempt.score / attempt.max_score) * 100);
                         return (
                           <div
                             key={attempt.id}
-                            className="flex items-center justify-between p-2.5 bg-secondary/50 rounded-lg"
+                            className="flex items-center justify-between border-t border-border py-2.5 first:border-t-0 first:pt-0"
                           >
                             <div>
                               <p className="text-xs font-medium text-foreground">
@@ -353,6 +304,8 @@ const Dashboard = () => {
                     </div>
                   </Card>
                 )}
+
+                <StreakWidget />
               </div>
             </div>
           )}
