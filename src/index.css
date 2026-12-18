@@ -219,6 +219,30 @@
   }
 
   /* ── Page structure ── */
+  .finance-background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent 24%, #000 85%);
+  }
+  .finance-background svg { width: 100%; height: 100%; }
+  .finance-guides { color: hsl(var(--foreground) / 0.055); }
+  .finance-curve-primary { color: hsl(var(--primary) / 0.3); }
+  .finance-curve-secondary { color: hsl(var(--foreground) / 0.12); }
+  .finance-current {
+    stroke-dasharray: 70 1000;
+    stroke-dashoffset: 70;
+    animation: finance-flow 18s linear infinite;
+  }
+  .dark .finance-curve-primary { color: hsl(var(--primary) / 0.4); }
+  @media (max-width: 767px) {
+    .finance-background { opacity: 0.55; mask-image: linear-gradient(180deg, transparent 20%, #000); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .finance-current { animation: none; display: none; }
+  }
   .section-space { padding-block: 4rem; }
   .public-hero {
     padding-block: 3.5rem;
@@ -355,6 +379,11 @@
 }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes finance-flow {
+  0% { stroke-dashoffset: 70; opacity: 0; }
+  8%, 85% { opacity: 1; }
+  100% { stroke-dashoffset: -1000; opacity: 0; }
+}
 @keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
