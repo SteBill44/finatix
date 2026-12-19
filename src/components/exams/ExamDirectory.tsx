@@ -7,7 +7,7 @@ export default function ExamDirectory({ standalone = false }: { standalone?: boo
   return <section id="levels" aria-labelledby="exam-directory-title" className="exam-directory section-space scroll-mt-24 border-b border-border bg-background">
     <div className="container px-5 md:px-8">
       <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <h2 id="exam-directory-title" className="section-title">All sixteen exams, by level</h2>
+        <h2 id="exam-directory-title" className="section-title">Courses</h2>
         <p className="max-w-sm text-muted-foreground">Open an exam to see its lessons, practice and price.</p>
       </div>
       <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
