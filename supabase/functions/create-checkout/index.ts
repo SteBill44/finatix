@@ -201,9 +201,18 @@ Deno.serve(async (req) => {
       headers: { ...cors, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("create-checkout error:", error);
+    console.error("create-checkout error:", error instanceof Error ? error.message : "unknown");
+    const raw = error instanceof Error ? error.message : "";
+    const safeMessages = new Set([
+      "Missing priceId",
+      "Missing returnUrl",
+      "Return address not allowed",
+      "This product is not available",
+      "Invalid priceId",
+      "Price not found",
+    ]);
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      JSON.stringify({ error: safeMessages.has(raw) ? raw : "Could not start checkout" }),
       { status: 400, headers: { ...cors, "Content-Type": "application/json" } },
     );
   }

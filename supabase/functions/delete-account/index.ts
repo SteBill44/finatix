@@ -33,8 +33,11 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Rate limit: account deletion is extremely sensitive — max 3 per hour
-    const { data: rateLimitResult, error: rateLimitError } = await userClient.rpc(
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Rate limit: account deletion is extremely sensitive — max 3 per hour.
+    // Service role is required because EXECUTE is revoked from authenticated.
+    const { data: rateLimitResult, error: rateLimitError } = await adminClient.rpc(
       "check_rate_limit",
       {
         p_user_id: user.id,
@@ -43,7 +46,7 @@ Deno.serve(async (req) => {
         p_max_per_hour: 3,
       }
     );
-    if (!rateLimitError && rateLimitResult && !rateLimitResult.allowed) {
+    if (rateLimitError || !rateLimitResult || !rateLimitResult.allowed) {
       return new Response(
         JSON.stringify({ error: "Too many requests. Please try again later." }),
         {
@@ -57,9 +60,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log(`Deleting account for user: ${user.id}`);
-
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+    console.log("Deleting account");
 
     const tablesToClean = [
       "ai_chat_messages",
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log(`Successfully deleted account for user: ${user.id}`);
+    console.log("Successfully deleted account");
 
     return new Response(
       JSON.stringify({ success: true }),

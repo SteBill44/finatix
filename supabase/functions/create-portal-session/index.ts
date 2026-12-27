@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+import { createStripeClient, getActiveStripeEnv } from "../_shared/stripe.ts";
+import { isAllowedPortalReturnUrl } from "../_shared/returnUrl.ts";
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -10,24 +11,24 @@ const supabase = createClient(
 async function createPortalSession(options: {
   authHeader: string | null;
   returnUrl?: string;
-  environment: StripeEnv;
 }) {
-  const token = options.authHeader?.replace("Bearer ", "");
+  const token = options.authHeader?.replace(/^Bearer\s+/i, "").trim();
   const { data: { user }, error: authError } = await supabase.auth.getUser(token ?? "");
   if (authError || !user) throw new Error("Unauthorized");
 
+  const environment = getActiveStripeEnv();
   const { data: sub } = await supabase
     .from("subscriptions")
     .select("stripe_customer_id")
     .eq("user_id", user.id)
-    .eq("environment", options.environment)
+    .eq("environment", environment)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
   if (!sub?.stripe_customer_id) throw new Error("No membership found");
 
-  const stripe = createStripeClient(options.environment);
+  const stripe = createStripeClient(environment);
   const portal = await stripe.billingPortal.sessions.create({
     customer: sub.stripe_customer_id as string,
     ...(options.returnUrl && { return_url: options.returnUrl }),
@@ -47,24 +48,28 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const environment = body?.environment;
-    if (environment !== "sandbox" && environment !== "live") {
-      throw new Error("Invalid environment");
+    const returnUrl = typeof body?.returnUrl === "string" ? body.returnUrl : undefined;
+    if (returnUrl && !isAllowedPortalReturnUrl(returnUrl)) {
+      throw new Error("Return address not allowed");
     }
     const url = await createPortalSession({
       authHeader: req.headers.get("Authorization"),
-      returnUrl: typeof body?.returnUrl === "string" ? body.returnUrl : undefined,
-      environment,
+      returnUrl,
     });
     return new Response(JSON.stringify({ url }), {
       status: 200,
       headers: { ...cors, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("create-portal-session error:", error);
+    console.error("create-portal-session error:", error instanceof Error ? error.message : "unknown");
+    const message = error instanceof Error ? error.message : "Could not open billing settings";
+    const safe = message === "Unauthorized" || message === "No membership found" || message === "Return address not allowed"
+      ? message
+      : "Could not open billing settings";
+    const status = message === "Unauthorized" ? 401 : 400;
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
-      { status: 400, headers: { ...cors, "Content-Type": "application/json" } },
+      JSON.stringify({ error: safe }),
+      { status, headers: { ...cors, "Content-Type": "application/json" } },
     );
   }
 });

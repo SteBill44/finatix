@@ -42,77 +42,33 @@ export function useAdaptivePracticeQuestions(config: PracticeSessionConfig | nul
         }
       );
 
-      if (!adaptiveError && adaptiveData && adaptiveData.length > 0) {
-        // Transform the RPC result to match our interface
-        return (adaptiveData as unknown[]).map((q: unknown) => {
-          const item = q as Record<string, unknown>;
-          return {
-            id: item.id as string,
-            quiz_id: item.quiz_id as string,
-            question: item.question as string,
-            question_type: (item.question_type || "multiple_choice") as QuestionType,
-            options: (item.options || []) as string[],
-            difficulty_level: (item.difficulty_level || "medium") as string,
-            syllabus_area_index: item.syllabus_area_index as number | null,
-            order_index: 0,
-            image_url: item.image_url as string | undefined,
-            hotspot_regions: item.hotspot_regions as HotspotRegion[] | undefined,
-            drag_items: item.drag_items as DragItem[] | undefined,
-            drag_targets: item.drag_targets as DragTarget[] | undefined,
-          };
-        }) as PracticeQuestion[];
-      }
+      if (adaptiveError) throw adaptiveError;
 
-      // Fallback: Get random questions from practice pool
-      let query = supabase
-        .from("quiz_questions")
-        .select(`
-          id,
-          quiz_id,
-          question,
-          question_type,
-          options,
-          difficulty_level,
-          syllabus_area_index,
-          image_url,
-          hotspot_regions,
-          drag_items,
-          drag_targets,
-          order_index,
-          quizzes!inner(course_id)
-        `)
-        .eq("is_practice_pool", true)
-        .eq("quizzes.course_id", config.courseId);
+      let questions = ((adaptiveData as unknown[]) || []).map((q: unknown) => {
+        const item = q as Record<string, unknown>;
+        return {
+          id: item.id as string,
+          quiz_id: item.quiz_id as string,
+          question: item.question as string,
+          question_type: (item.question_type || "multiple_choice") as QuestionType,
+          options: (item.options || []) as string[],
+          difficulty_level: (item.difficulty_level || "medium") as string,
+          syllabus_area_index: item.syllabus_area_index as number | null,
+          order_index: 0,
+          image_url: item.image_url as string | undefined,
+          hotspot_regions: item.hotspot_regions as HotspotRegion[] | undefined,
+          drag_items: item.drag_items as DragItem[] | undefined,
+          drag_targets: item.drag_targets as DragTarget[] | undefined,
+        };
+      }) as PracticeQuestion[];
 
       if (config.focusSyllabusArea !== undefined) {
-        query = query.eq("syllabus_area_index", config.focusSyllabusArea);
+        questions = questions.filter((q) => q.syllabus_area_index === config.focusSyllabusArea);
       }
-
       if (config.difficultyFilter) {
-        query = query.eq("difficulty_level", config.difficultyFilter);
+        questions = questions.filter((q) => q.difficulty_level === config.difficultyFilter);
       }
-
-      const { data, error } = await query.limit(config.questionCount || 10);
-
-      if (error) throw error;
-
-      // Shuffle and transform the questions
-      const shuffled = [...(data || [])].sort(() => Math.random() - 0.5);
-      
-      return shuffled.map((q) => ({
-        id: q.id,
-        quiz_id: q.quiz_id,
-        question: q.question,
-        question_type: (q.question_type || "multiple_choice") as QuestionType,
-        options: (q.options || []) as string[],
-        difficulty_level: q.difficulty_level || "medium",
-        syllabus_area_index: q.syllabus_area_index,
-        order_index: q.order_index,
-        image_url: q.image_url || undefined,
-        hotspot_regions: q.hotspot_regions as unknown as HotspotRegion[] | undefined,
-        drag_items: q.drag_items as unknown as DragItem[] | undefined,
-        drag_targets: q.drag_targets as unknown as DragTarget[] | undefined,
-      })) as PracticeQuestion[];
+      return questions;
     },
     enabled: !!config && !!user,
     staleTime: 0, // Always get fresh questions
@@ -194,32 +150,27 @@ export function usePracticePoolStats(courseId?: string) {
     queryFn: async () => {
       if (!courseId) return null;
 
-      // Get count of practice pool questions per syllabus area
-      const { data: questions, error } = await supabase
-        .from("quiz_questions")
-        .select(`
-          id,
-          syllabus_area_index,
-          difficulty_level,
-          quizzes!inner(course_id)
-        `)
-        .eq("is_practice_pool", true)
-        .eq("quizzes.course_id", courseId);
-
+      const { data: rows, error } = await supabase.rpc("get_practice_pool_stats", {
+        p_course_id: courseId,
+      });
       if (error) throw error;
 
-      const totalQuestions = questions?.length || 0;
-      
-      // Group by syllabus area
+      const questions = (rows ?? []) as Array<{
+        syllabus_area_index: number | null;
+        difficulty_level: string | null;
+        question_count: number;
+      }>;
+      const totalQuestions = questions.reduce((sum, row) => sum + (row.question_count || 0), 0);
+
       const byArea = new Map<number, { easy: number; medium: number; hard: number; total: number }>();
-      
-      questions?.forEach((q) => {
+
+      questions.forEach((q) => {
         const areaIndex = q.syllabus_area_index ?? -1;
         const existing = byArea.get(areaIndex) || { easy: 0, medium: 0, hard: 0, total: 0 };
-        existing.total++;
-        if (q.difficulty_level === "easy") existing.easy++;
-        else if (q.difficulty_level === "hard") existing.hard++;
-        else existing.medium++;
+        existing.total += q.question_count || 0;
+        if (q.difficulty_level === "easy") existing.easy += q.question_count || 0;
+        else if (q.difficulty_level === "hard") existing.hard += q.question_count || 0;
+        else existing.medium += q.question_count || 0;
         byArea.set(areaIndex, existing);
       });
 
@@ -233,9 +184,9 @@ export function usePracticePoolStats(courseId?: string) {
 
       // Difficulty distribution
       const difficultyDistribution = {
-        easy: questions?.filter((q) => q.difficulty_level === "easy").length || 0,
-        medium: questions?.filter((q) => q.difficulty_level === "medium").length || 0,
-        hard: questions?.filter((q) => q.difficulty_level === "hard").length || 0,
+        easy: questions.filter((q) => q.difficulty_level === "easy").reduce((sum, q) => sum + q.question_count, 0),
+        medium: questions.filter((q) => q.difficulty_level === "medium").reduce((sum, q) => sum + q.question_count, 0),
+        hard: questions.filter((q) => q.difficulty_level === "hard").reduce((sum, q) => sum + q.question_count, 0),
       };
 
       return {

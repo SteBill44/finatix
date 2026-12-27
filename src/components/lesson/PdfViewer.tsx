@@ -23,7 +23,11 @@ const PdfViewer = forwardRef<HTMLDivElement, PdfViewerProps>(({ sourceUrl, title
       setPdfBlobUrl(null);
 
       try {
-        const response = await fetch(sourceUrl, {
+        const parsed = new URL(sourceUrl, window.location.origin);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          throw new Error("Unsupported PDF address");
+        }
+        const response = await fetch(parsed.toString(), {
           method: "GET",
           mode: "cors",
           credentials: "omit",

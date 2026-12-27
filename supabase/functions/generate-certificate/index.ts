@@ -36,7 +36,7 @@ serve(async (req) => {
     }
 
     const { courseId } = await req.json();
-    if (!courseId) {
+    if (!courseId || typeof courseId !== "string") {
       throw new Error("Course ID is required");
     }
 
@@ -102,7 +102,9 @@ serve(async (req) => {
 
     // Generate certificate number
     const timestamp = Date.now().toString(36).toUpperCase();
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const randomBytes = new Uint8Array(6);
+    crypto.getRandomValues(randomBytes);
+    const random = Array.from(randomBytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
     const certificateNumber = `CIMA-${timestamp}-${random}`;
 
     // Create certificate record
@@ -122,7 +124,7 @@ serve(async (req) => {
       throw new Error("Failed to create certificate");
     }
 
-    console.log(`Certificate ${certificateNumber} generated for user ${user.id}`);
+    console.log("Certificate generated");
 
     return new Response(
       JSON.stringify({ 
@@ -138,9 +140,17 @@ serve(async (req) => {
     );
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error generating certificate:", error);
+    const safeMessages = new Set([
+      "No authorization header",
+      "Unauthorized",
+      "Course ID is required",
+      "Enrollment not found",
+      "Course not completed yet",
+      "Failed to create certificate",
+    ]);
+    console.error("Error generating certificate:", error instanceof Error ? error.name : "unknown");
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: safeMessages.has(errorMessage) ? errorMessage : "Could not generate certificate" }),
       {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

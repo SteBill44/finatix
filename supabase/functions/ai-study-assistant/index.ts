@@ -44,8 +44,11 @@ serve(async (req) => {
 
     const user = { id: claimsData.claims.sub as string };
 
-    // Check rate limit before processing
-    const { data: rateLimitResult, error: rateLimitError } = await supabase.rpc(
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    );
+    const { data: rateLimitResult, error: rateLimitError } = await adminClient.rpc(
       "check_rate_limit",
       {
         p_user_id: user.id,
@@ -55,11 +58,15 @@ serve(async (req) => {
       }
     );
 
-    if (rateLimitError) {
-      console.error("Rate limit check error:", rateLimitError);
-    } else if (rateLimitResult && !rateLimitResult.allowed) {
+    if (rateLimitError || !rateLimitResult) {
+      console.error("Rate limit check error");
+      return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" },
+      });
+    }
+    if (!rateLimitResult.allowed) {
       const retryAfter = rateLimitResult.retryAfter || 60;
-      console.log(`Rate limit exceeded for user ${user.id}. Retry after ${retryAfter}s`);
       return new Response(
         JSON.stringify({
           error: `Rate limit exceeded. Please try again in ${retryAfter > 60 ? Math.ceil(retryAfter / 60) + " minutes" : retryAfter + " seconds"}.`,
@@ -77,8 +84,19 @@ serve(async (req) => {
 
     const { messages, courseId } = await req.json();
     
-    if (!messages || !Array.isArray(messages)) {
+    if (!messages || !Array.isArray(messages) || messages.length === 0 || messages.length > 40) {
       throw new Error("Messages array is required");
+    }
+
+    const safeMessages = [];
+    for (const item of messages) {
+      if (!item || (item.role !== "user" && item.role !== "assistant")) {
+        throw new Error("Messages array is required");
+      }
+      if (typeof item.content !== "string" || item.content.length === 0 || item.content.length > 8000) {
+        throw new Error("Messages array is required");
+      }
+      safeMessages.push({ role: item.role, content: item.content });
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -134,7 +152,7 @@ Be concise, accurate, and encouraging. Use examples where helpful. If you don't 
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages,
+          ...safeMessages,
         ],
         stream: true,
       }),
@@ -159,7 +177,7 @@ Be concise, accurate, and encouraging. Use examples where helpful. If you don't 
     }
 
     // Store user message in chat history
-    const lastUserMessage = messages[messages.length - 1];
+    const lastUserMessage = safeMessages[safeMessages.length - 1];
     if (lastUserMessage?.role === "user") {
       await supabase.from("ai_chat_messages").insert({
         user_id: user.id,
@@ -173,10 +191,9 @@ Be concise, accurate, and encouraging. Use examples where helpful. If you don't 
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("AI study assistant error:", error);
+    console.error("AI study assistant error:", error instanceof Error ? error.name : "unknown");
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: "AI service temporarily unavailable" }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

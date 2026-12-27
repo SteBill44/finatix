@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { loginSchema } from "@/lib/validation";
 import { funnel } from "@/lib/analytics";
-import { peekReturnTo } from "@/lib/returnTo";
+import { awaitingMfaCode, peekReturnTo } from "@/lib/returnTo";
 
 interface Props {
   onForgotPassword: () => void;
@@ -30,9 +30,19 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
 
-  const { signIn } = useAuth();
+  const { signIn, signOut, session } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // Resume the authenticator step after a refresh: the password session
+  // already exists, but protected pages stay closed until aal2.
+  useEffect(() => {
+    if (!awaitingMfaCode(session) || mfaFactorId) return;
+    void supabase.auth.mfa.listFactors().then(({ data }) => {
+      const verifiedTotp = data?.totp.find((factor) => factor.status === "verified");
+      if (verifiedTotp) setMfaFactorId(verifiedTotp.id);
+    });
+  }, [session, mfaFactorId]);
 
   // Back to the page the visitor first asked for, otherwise the dashboard.
   // Read before signing in: the remembered page is cleared as soon as the
@@ -181,7 +191,16 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
             {loading ? "Verifying..." : "Verify Code"}
           </Button>
 
-          <Button type="button" variant="ghost" className="w-full" onClick={() => setMfaFactorId(null)} disabled={loading}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            onClick={() => {
+              setMfaFactorId(null);
+              void signOut();
+            }}
+            disabled={loading}
+          >
             Back to sign in
           </Button>
         </form>

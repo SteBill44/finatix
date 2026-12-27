@@ -1,7 +1,10 @@
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { authenticate, isAuthFailure } from "../_shared/auth.ts";
+import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { errorResponse, jsonResponse } from "../_shared/response.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 import { isAnswerCorrect, type GradableQuestion } from "../_shared/grading.ts";
 
@@ -35,9 +38,20 @@ serve(async (req) => {
     if (isAuthFailure(auth)) return auth.response;
     const { user, adminClient: supabaseAdmin } = auth;
 
+    const limited = await enforceRateLimit(supabaseAdmin, corsHeaders, {
+      userId: user.id,
+      actionType: "submit_quiz",
+      maxPerMinute: 10,
+      maxPerHour: 60,
+    });
+    if (limited) return limited;
+
     const { quizId, answers, timeTakenSeconds, focusViolations } = await req.json();
 
-    if (!quizId || !answers) {
+    if (!quizId || typeof quizId !== "string" || !UUID_PATTERN.test(quizId) || answers == null) {
+      return errorResponse("Missing quizId or answers", 400, corsHeaders);
+    }
+    if (typeof answers !== "object") {
       return errorResponse("Missing quizId or answers", 400, corsHeaders);
     }
 
@@ -204,7 +218,7 @@ serve(async (req) => {
       }
     }
 
-    console.log(`Quiz ${quizId} submitted by user ${user.id}: ${score}/${maxScore}${passed !== null ? ` (${passed ? "PASS" : "FAIL"})` : ""}`);
+    console.log(`Quiz submitted: ${score}/${maxScore}${passed !== null ? ` (${passed ? "PASS" : "FAIL"})` : ""}`);
 
     return jsonResponse(
       {
@@ -224,8 +238,7 @@ serve(async (req) => {
       corsHeaders
     );
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("Submit quiz error:", errorMessage);
-    return errorResponse(errorMessage, 400, corsHeaders);
+    console.error("Submit quiz error:", error instanceof Error ? error.name : "unknown");
+    return errorResponse("Could not submit quiz", 400, corsHeaders);
   }
 });

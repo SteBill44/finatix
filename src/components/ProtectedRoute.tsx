@@ -2,14 +2,14 @@ import { ReactNode, useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
-import { clearReturnToIfReached } from "@/lib/returnTo";
+import { awaitingMfaCode, clearReturnToIfReached } from "@/lib/returnTo";
 
 interface ProtectedRouteProps {
   children: ReactNode;
 }
 
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { user, loading } = useAuth();
+  const { user, session, loading } = useAuth();
   const location = useLocation();
   // The full address, so filters and anchors survive the trip through sign-in.
   const requested = `${location.pathname}${location.search}${location.hash}`;
@@ -27,6 +27,12 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   }
 
   if (!user) {
+    return <Navigate to="/auth" state={{ from: requested }} replace />;
+  }
+
+  // Password sign-in creates an aal1 session before the authenticator step.
+  // Protected pages stay closed until that code is accepted.
+  if (awaitingMfaCode(session)) {
     return <Navigate to="/auth" state={{ from: requested }} replace />;
   }
 

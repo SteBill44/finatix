@@ -2218,6 +2218,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_practice_pool_stats: {
+        Args: { p_course_id: string }
+        Returns: {
+          difficulty_level: string
+          question_count: number
+          syllabus_area_index: number
+        }[]
+      }
       get_quiz_questions: {
         Args: { _quiz_id: string }
         Returns: {
