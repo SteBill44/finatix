@@ -2,130 +2,91 @@ import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const NOTIFICATION_TYPES = ["enrollment", "completion", "progress_reminder", "badge_earned"] as const;
+type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-interface NotificationRequest {
-  type: "enrollment" | "completion" | "progress_reminder" | "badge_earned";
-  userId: string;
-  data?: Record<string, any>;
-}
+// Which saved preference switches each notification type off.
+const PREFERENCE_COLUMN: Partial<Record<NotificationType, string>> = {
+  enrollment: "enrollment_confirmation",
+  completion: "course_completion",
+  progress_reminder: "progress_reminders",
+};
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
-  if (req.method === "OPTIONS") {
-    return corsResponse(req);
-  }
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  if (req.method === "OPTIONS") return corsResponse(req);
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    // Authenticate the request
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      throw new Error("No authorization header");
-    }
+    if (!authHeader) return json({ error: "Unauthorized" }, 401);
 
-    // Create client with user's auth token for authentication
     const supabaseAuth = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-      { global: { headers: { Authorization: authHeader } } }
+      { global: { headers: { Authorization: authHeader } } },
     );
-
     const { data: { user }, error: userError } = await supabaseAuth.auth.getUser();
-    if (userError || !user) {
-      throw new Error("Unauthorized");
-    }
+    if (userError || !user) return json({ error: "Unauthorized" }, 401);
 
-    // Create service role client for admin operations
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ error: "Invalid JSON body" }, 400);
+    }
+    const { type, userId } = (body ?? {}) as { type?: unknown; userId?: unknown };
+
+    if (typeof type !== "string" || !NOTIFICATION_TYPES.includes(type as NotificationType)) {
+      return json({ error: { type: [`Must be one of: ${NOTIFICATION_TYPES.join(", ")}`] } }, 400);
+    }
+    if (typeof userId !== "string" || !UUID_PATTERN.test(userId)) {
+      return json({ error: { userId: ["Must be a valid user id"] } }, 400);
+    }
+    const notificationType = type as NotificationType;
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const { type, userId, data }: NotificationRequest = await req.json();
-
-    // Users can only send notifications to themselves, unless they're an admin
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: user.id,
-      _role: "admin",
-    });
-
-    if (userId !== user.id && !isAdmin) {
-      throw new Error("Forbidden: Cannot send notifications to other users");
+    // Users can only notify themselves, unless they're an admin
+    if (userId !== user.id) {
+      const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
+      if (!isAdmin) return json({ error: "Forbidden" }, 403);
     }
 
-    // Check user's notification preferences
     const { data: preferences } = await supabase
       .from("notification_preferences")
-      .select("*")
+      .select("enrollment_confirmation, course_completion, progress_reminders")
       .eq("user_id", userId)
-      .single();
+      .maybeSingle();
 
-    // Get user profile for email
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, first_name")
-      .eq("user_id", userId)
-      .single();
-
-    const userName = profile?.first_name || profile?.full_name || "Student";
-
-    // Check if we should send this notification type
-    let shouldSend = true;
-    if (preferences) {
-      switch (type) {
-        case "enrollment":
-          shouldSend = preferences.enrollment_confirmation;
-          break;
-        case "completion":
-          shouldSend = preferences.course_completion;
-          break;
-        case "progress_reminder":
-          shouldSend = preferences.progress_reminders;
-          break;
-      }
+    const column = PREFERENCE_COLUMN[notificationType];
+    if (preferences && column && (preferences as Record<string, unknown>)[column] === false) {
+      return json({ success: true, delivered: false, status: "skipped", reason: "disabled_by_user_preference" });
     }
 
-    if (!shouldSend) {
-      console.log(`Notification of type ${type} skipped due to user preferences`);
-      return new Response(
-        JSON.stringify({ success: true, skipped: true }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // For now, log the notification - email sending requires RESEND_API_KEY
-    console.log(`Notification queued:`, {
-      type,
-      userId,
-      userName,
-      data,
-      timestamp: new Date().toISOString(),
+    // No email provider is connected to this function, so nothing is sent.
+    // Say so plainly instead of reporting success. Only the type is logged:
+    // never names, ids or the notification's contents.
+    console.log(`Notification not delivered (no email provider): type=${notificationType}`);
+    return json({
+      success: false,
+      delivered: false,
+      status: "not_delivered",
+      reason: "email_delivery_not_configured",
     });
-
-    // TODO: Implement email sending when RESEND_API_KEY is configured
-    // const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
-    // await resend.emails.send({ ... });
-
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: `Notification of type ${type} processed`,
-        note: "Email sending requires RESEND_API_KEY configuration"
-      }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
-    );
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("Notification error:", error);
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
-    );
+    console.error("Notification error:", error instanceof Error ? error.name : "unknown");
+    return json({ error: "Notification could not be processed" }, 500);
   }
 });

@@ -34,18 +34,6 @@ export const COMPANY = {
   vatNumber: null as string | null,
 } as const;
 
-/**
- * Things about the platform that can be checked by looking at the site itself.
- * Update these when content is added; never round them up.
- */
-/** @deprecated Hand-typed totals go stale. Use usePlatformFacts() instead. */
-export const PLATFORM_FACTS = {
-  courses: 16,
-  qualificationLevels: 4,
-  lessons: 216,
-  practiceQuestions: 382,
-} as const;
-
 export function mailto(email: string, subject?: string, body?: string): string {
   const params = new URLSearchParams();
   if (subject) params.set("subject", subject);

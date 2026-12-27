@@ -6,36 +6,36 @@ Finatix offers exam-style practice with instant marking and progress tracking. I
 
 ## Pages
 
-- [Home](/): Platform overview and CIMA training intro.
-- [Why CIMA](/why-cima): Career value and benefits of the CIMA qualification.
-- [Courses](/courses): Full directory of CIMA papers (BA1–BA4, E1–E3, P1–P3, F1–F3, OCS, MCS, SCS).
-- [Pricing](/pricing): Prices for courses, bundles and membership.
-- [About](/about): Mission, team and approach.
-- [Contact](/contact): Support, sales and FAQ.
-- [Help Centre](/help): Common questions and platform guides.
-- [Where to start](/cima-journey): A beginner guide to CIMA and its entry points.
+- [Home](https://finatix.io/): Platform overview and CIMA training intro.
+- [Why CIMA](https://finatix.io/why-cima): Career value and benefits of the CIMA qualification.
+- [Courses](https://finatix.io/courses): Full directory of CIMA papers (BA1–BA4, E1–E3, P1–P3, F1–F3, OCS, MCS, SCS).
+- [Pricing](https://finatix.io/pricing): Prices for courses, bundles and membership.
+- [About](https://finatix.io/about): Mission, team and approach.
+- [Contact](https://finatix.io/contact): Support, sales and FAQ.
+- [Help Centre](https://finatix.io/help): Common questions and platform guides.
+- [Where to start](https://finatix.io/cima-journey): A beginner guide to CIMA and its entry points.
 
 ## Courses
 
-- [BA1 Fundamentals of Business Economics](/courses/ba1)
-- [BA2 Fundamentals of Management Accounting](/courses/ba2)
-- [BA3 Fundamentals of Financial Accounting](/courses/ba3)
-- [BA4 Fundamentals of Ethics, Corporate Governance and Business Law](/courses/ba4)
-- [E1 Managing Finance in a Digital World](/courses/e1)
-- [P1 Management Accounting](/courses/p1)
-- [F1 Financial Reporting](/courses/f1)
-- [Operational Case Study (OCS)](/courses/ocs)
-- [E2 Managing Performance](/courses/e2)
-- [P2 Advanced Management Accounting](/courses/p2)
-- [F2 Advanced Financial Reporting](/courses/f2)
-- [Management Case Study (MCS)](/courses/mcs)
-- [E3 Strategic Management](/courses/e3)
-- [P3 Risk Management](/courses/p3)
-- [F3 Financial Strategy](/courses/f3)
-- [Strategic Case Study (SCS)](/courses/scs)
+- [BA1 Fundamentals of Business Economics](https://finatix.io/courses/ba1-business-economics)
+- [BA2 Fundamentals of Management Accounting](https://finatix.io/courses/ba2-management-accounting)
+- [BA3 Fundamentals of Financial Accounting](https://finatix.io/courses/ba3-financial-accounting)
+- [BA4 Fundamentals of Ethics, Corporate Governance and Business Law](https://finatix.io/courses/ba4-ethics-governance-law)
+- [E1 Managing Finance in a Digital World](https://finatix.io/courses/e1-managing-finance)
+- [P1 Management Accounting](https://finatix.io/courses/p1-management-accounting)
+- [F1 Financial Reporting](https://finatix.io/courses/f1-financial-reporting)
+- [Operational Case Study (OCS)](https://finatix.io/courses/ocs-operational-case-study)
+- [E2 Managing Performance](https://finatix.io/courses/e2-managing-performance)
+- [P2 Advanced Management Accounting](https://finatix.io/courses/p2-advanced-management-accounting)
+- [F2 Advanced Financial Reporting](https://finatix.io/courses/f2-advanced-financial-reporting)
+- [Management Case Study (MCS)](https://finatix.io/courses/mcs-management-case-study)
+- [E3 Strategic Management](https://finatix.io/courses/e3-strategic-management)
+- [P3 Risk Management](https://finatix.io/courses/p3-risk-management)
+- [F3 Financial Strategy](https://finatix.io/courses/f3-financial-strategy)
+- [Strategic Case Study (SCS)](https://finatix.io/courses/scs-strategic-case-study)
 
 ## Optional
 
-- [Privacy Policy](/privacy)
-- [Terms of Service](/terms)
-- [Cookie Policy](/cookies)
+- [Privacy Policy](https://finatix.io/privacy)
+- [Terms of Service](https://finatix.io/terms)
+- [Cookie Policy](https://finatix.io/cookies)

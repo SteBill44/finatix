@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isPrivatePath } from "@/lib/privatePaths";
 
 interface SEOHeadProps {
   title?: string;
@@ -22,6 +23,25 @@ const toAbsolute = (url: string) => {
   return `${SITE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
 };
 
+const setRobots = (content: string) => {
+  let meta = document.querySelector('meta[name="robots"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.setAttribute("name", "robots");
+    document.head.appendChild(meta);
+  }
+  meta.setAttribute("content", content);
+};
+
+/** Keeps a page out of search results without touching its title. */
+export const NoIndex = () => {
+  useEffect(() => {
+    setRobots("noindex, nofollow");
+    return () => setRobots("index, follow");
+  }, []);
+  return null;
+};
+
 const SEOHead = ({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -29,12 +49,14 @@ const SEOHead = ({
   ogImage = DEFAULT_OG_IMAGE,
   ogType = "website",
   canonicalUrl,
-  noIndex = false,
+  noIndex: noIndexProp = false,
 }: SEOHeadProps) => {
   const fullTitle = title ? `${title} | Finatix` : DEFAULT_TITLE;
   const absoluteOgImage = toAbsolute(ogImage);
   // Self-referencing canonical: use provided value or current pathname
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  // Account, study and payment pages are never indexable, whatever the page asks for
+  const noIndex = noIndexProp || isPrivatePath(pathname);
   const resolvedCanonical = canonicalUrl
     ? toAbsolute(canonicalUrl)
     : `${SITE_URL}${pathname}`;
@@ -88,8 +110,7 @@ const SEOHead = ({
     // Canonical (self-referencing by default)
     updateLink("canonical", resolvedCanonical);
 
-    if (noIndex) updateMeta("robots", "noindex, nofollow");
-    else updateMeta("robots", "index, follow");
+    setRobots(noIndex ? "noindex, nofollow" : "index, follow");
 
     return () => {
       document.title = DEFAULT_TITLE;

@@ -89,7 +89,7 @@ const PaperLanding = () => {
   return (
     <Layout>
       <SEOHead
-        title={course?.title ?? `${paper.code} – CIMA paper`}
+        title={course ? `${course.title}: exam overview` : `${paper.code}: CIMA exam overview`}
         description={`${paper.code}: ${paper.focus} Learning outcomes, sample content and access terms from Finatix.`}
       />
       <section className="container mx-auto max-w-6xl px-5 md:px-8 py-12 md:py-16">

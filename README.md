@@ -1,73 +1,47 @@
-# Welcome to your Lovable project
+# Finatix
 
-## Project info
+Independent online study platform for the CIMA qualification: sixteen exams across the Certificate, Operational, Management and Strategic levels, including the three case studies. Live at <https://finatix.io>. Finatix is not accredited by or affiliated with CIMA or AICPA & CIMA.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Stack
 
-## How can I edit this code?
+- React 18, TypeScript, Vite, Tailwind CSS v3 and shadcn/ui
+- React Router (single-page app) and TanStack Query
+- Lovable Cloud for the database, sign-in, file storage and server functions (`supabase/functions`)
+- Stripe test payments through Lovable Payments
+- Vitest for unit tests; Deno tests for shared server-function code
 
-There are several ways of editing your application.
+## Commands
 
-**Use Lovable**
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local development server on port 8080 |
+| `npm run typecheck` | TypeScript check, no output files |
+| `npm run test` | Unit tests (Vitest) |
+| `npm run lint` | ESLint |
+| `npm run check` | Type check, tests and lint, in that order |
+| `npm run build` | Production build, then the prerender step |
+| `deno test --allow-env supabase/functions/_shared/` | Server-function tests |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Build and prerendering
 
-Changes made via Lovable will be committed automatically to this repo.
+`npm run build` runs `vite build` and then `scripts/prerender.mjs`, which works in two passes over the public routes in `scripts/seo-routes.mjs`:
 
-**Use your preferred IDE**
+1. **Static head tags** (always): each route gets `dist/<route>/index.html` with its own title, description, canonical URL and social tags. No browser needed.
+2. **Full render** (only if a headless Chromium is available): those files are replaced with fully rendered HTML. If no browser can start, the build still succeeds and prints a prominent `FULL PRERENDER SKIPPED` warning. Set `PRERENDER_CHROMIUM_PATH` to a Chromium binary if Playwright cannot find one.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Adding a public page means adding it to `scripts/seo-routes.mjs` and `public/sitemap.xml`; a test fails if the two differ.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Where things live
 
-Follow these steps:
+- `src/pages` — one component per route; routes are declared in `src/App.tsx`
+- `src/components`, `src/hooks`, `src/lib` — shared UI, data hooks and helpers
+- `src/lib/papers.ts` — the sixteen exams; `src/lib/siteStructure.ts` — navigation and footer links
+- `src/lib/privatePaths.ts` — pages that must never be indexed (mirrors `public/robots.txt`)
+- `supabase/functions` — server functions; `_shared/origins.ts` lists the browser origins allowed to call them
+- `docs/` — audits, evaluations and internal checklists
+- `AGENTS.md` — architecture rules to follow when changing the code
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Notes
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- Hosting returns the app for every URL with HTTP 200, so the not-found page is marked `noindex` in the page itself.
+- Response headers cannot be set from this repository; see the latest audit notes in `docs/` for what that limits.

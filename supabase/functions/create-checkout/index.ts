@@ -7,14 +7,11 @@ import { isAllowedReturnUrl } from "../_shared/returnUrl.ts";
 
 const ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
-// Checkout is intentionally available to signed-out visitors. Reflect the
-// caller's origin here so Lovable preview URLs and the published domains can
-// all complete the browser preflight without weakening authenticated APIs.
+// Checkout is intentionally available to signed-out visitors, so there is no
+// sign-in check on the preflight. Browsers may only call it from the app's own
+// origins: the site, its Lovable published and preview hosts, and localhost.
 function getCheckoutCorsHeaders(req: Request): Record<string, string> {
-  return {
-    ...getCorsHeaders(req),
-    "Access-Control-Allow-Origin": req.headers.get("Origin") || "*",
-  };
+  return getCorsHeaders(req);
 }
 
 // Only ever called for a verified signed-in user, so linking a Stripe customer
