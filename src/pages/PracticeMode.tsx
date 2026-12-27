@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
 import { useAdaptivePracticeQuestions, useSubmitPracticeAnswer } from "@/hooks/useAdaptivePractice";
 import { useSyllabusMastery } from "@/hooks/useSyllabusMastery";
 import Layout from "@/components/layout/Layout";
@@ -30,7 +29,6 @@ import {
 const PracticeMode = () => {
   const { courseSlug } = useParams<{ courseSlug: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   // State
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -104,27 +102,15 @@ const PracticeMode = () => {
     if (!currentQuestion || selectedAnswer === null || !course?.id) return;
 
     try {
-      // Validate answer server-side
-      const { data, error } = await supabase.functions.invoke("validate-practice-answer", {
-        body: {
-          questionId: currentQuestion.id,
-          answer: selectedAnswer,
-        },
-      });
-
-      if (error) throw error;
-
-      const correct = data?.isCorrect ?? false;
-      setIsCorrect(correct);
-      setShowResult(true);
-
-      // Record the attempt
-      await submitAnswer.mutateAsync({
+      const result = await submitAnswer.mutateAsync({
         questionId: currentQuestion.id,
         courseId: course.id,
-        syllabusAreaIndex: currentQuestion.syllabus_area_index,
-        isCorrect: correct,
+        answer: selectedAnswer,
       });
+
+      const correct = result.isCorrect;
+      setIsCorrect(correct);
+      setShowResult(true);
 
       setSessionStats((prev) => ({
         correct: prev.correct + (correct ? 1 : 0),

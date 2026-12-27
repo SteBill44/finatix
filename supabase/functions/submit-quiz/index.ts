@@ -83,7 +83,6 @@ serve(async (req) => {
       .from("quiz_questions")
       .select("id, correct_answer, correct_answers, number_answer, number_tolerance, question_type, order_index, syllabus_area_index, hotspot_regions, drag_items, drag_targets")
       .eq("quiz_id", quizId)
-      .is("deleted_at", null)
       .order("order_index");
 
     if (questionsError || !questions) {
@@ -160,7 +159,6 @@ serve(async (req) => {
       course_id: quiz.course_id,
       syllabus_area_index: result.syllabusAreaIndex,
       is_correct: result.isCorrect,
-      user_answer: result.userAnswer !== undefined ? result.userAnswer : null,
       time_taken_seconds: timeTakenSeconds ? Math.floor(timeTakenSeconds / questions.length) : null,
     }));
 

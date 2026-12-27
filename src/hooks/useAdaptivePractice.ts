@@ -83,54 +83,28 @@ export function useSubmitPracticeAnswer() {
     mutationFn: async ({
       questionId,
       courseId,
-      syllabusAreaIndex,
-      isCorrect,
+      answer,
       timeTakenSeconds,
     }: {
       questionId: string;
       courseId: string;
-      syllabusAreaIndex: number | null;
-      isCorrect: boolean;
+      answer: unknown;
       timeTakenSeconds?: number;
     }) => {
       if (!user) throw new Error("Not authenticated");
 
-      // Record the attempt
-      const { error: attemptError } = await supabase
-        .from("user_question_attempts")
-        .insert({
-          user_id: user.id,
-          question_id: questionId,
-          course_id: courseId,
-          syllabus_area_index: syllabusAreaIndex,
-          is_correct: isCorrect,
-          time_taken_seconds: timeTakenSeconds,
-        });
+      const { data, error } = await supabase.functions.invoke("validate-practice-answer", {
+        body: {
+          questionId,
+          answer,
+          timeTakenSeconds,
+        },
+      });
 
-      if (attemptError) throw attemptError;
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
-      // Update mastery if we have a syllabus area
-      if (syllabusAreaIndex !== null) {
-        // Get the syllabus to find the area title
-        const { data: syllabus } = await supabase
-          .from("course_syllabuses")
-          .select("syllabus_areas")
-          .eq("course_id", courseId)
-          .maybeSingle();
-
-        const areas = (syllabus?.syllabus_areas as Array<{ title: string }>) || [];
-        const areaTitle = areas[syllabusAreaIndex]?.title || `Area ${syllabusAreaIndex + 1}`;
-
-        await supabase.rpc("update_syllabus_mastery", {
-          p_user_id: user.id,
-          p_course_id: courseId,
-          p_syllabus_area_index: syllabusAreaIndex,
-          p_syllabus_area_title: areaTitle,
-          p_is_correct: isCorrect,
-        });
-      }
-
-      return { success: true };
+      return { isCorrect: Boolean(data?.isCorrect), courseId };
     },
     onSuccess: (_, variables) => {
       // Invalidate mastery queries
