@@ -21,11 +21,7 @@ export const useQuizDetailOptimized = (quizId: string) => {
     queryFn: async (): Promise<QuizDetailResponse> => {
       const [quizRes, questionsRes] = await Promise.all([
         supabase.from("quizzes").select("*").eq("id", quizId).maybeSingle(),
-        supabase
-          .from("quiz_questions")
-          .select("*")
-          .eq("quiz_id", quizId)
-          .order("order_index", { ascending: true }),
+        supabase.rpc("get_quiz_questions", { _quiz_id: quizId }),
       ]);
 
       if (quizRes.error) throw quizRes.error;
@@ -33,7 +29,7 @@ export const useQuizDetailOptimized = (quizId: string) => {
 
       return {
         quiz: quizRes.data ? [quizRes.data] : [],
-        questions: questionsRes.data || [],
+        questions: (questionsRes.data as QuizQuestionRow[]) || [],
         userAnswers: null,
       };
     },

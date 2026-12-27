@@ -62,9 +62,10 @@ Deno.serve(async (req) => {
       { status: 200, headers },
     );
   } catch (error) {
-    console.error("payments-catalogue error:", error);
+    console.error("payments-catalogue error:", error instanceof Error ? error.message : "unknown");
+    const raw = error instanceof Error ? error.message : "";
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      JSON.stringify({ error: raw === "Invalid priceId" ? raw : "Could not load price" }),
       { status: 400, headers },
     );
   }

@@ -1,6 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { evaluateSale } from "./saleReadiness.ts";
-import { isAllowedReturnUrl } from "./returnUrl.ts";
+import { isAllowedPortalReturnUrl, isAllowedReturnUrl } from "./returnUrl.ts";
 
 const rows = [
   { course_id: "free", is_free: true, on_sale: false },
@@ -33,4 +33,12 @@ Deno.test("return URL allowlist", () => {
   assertEquals(isAllowedReturnUrl("https://finatix.io.evil.com/checkout/return"), false);
   assertEquals(isAllowedReturnUrl("https://finatix.io/somewhere-else"), false);
   assertEquals(isAllowedReturnUrl("javascript:alert(1)"), false);
+});
+Deno.test("portal return URL allowlist", () => {
+  assertEquals(isAllowedPortalReturnUrl("https://finatix.io/account"), true);
+  assertEquals(isAllowedPortalReturnUrl("https://www.finatix.io/dashboard"), true);
+  assertEquals(isAllowedPortalReturnUrl("http://localhost:8080/account"), true);
+  assertEquals(isAllowedPortalReturnUrl("https://evil.example/account"), false);
+  assertEquals(isAllowedPortalReturnUrl("https://finatix.io.evil.com/account"), false);
+  assertEquals(isAllowedPortalReturnUrl("javascript:alert(1)"), false);
 });

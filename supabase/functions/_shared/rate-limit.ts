@@ -28,9 +28,13 @@ export async function enforceRateLimit(
     p_max_per_hour: opts.maxPerHour,
   });
 
-  // If the RPC itself errors, fail open (matches existing behaviour in
-  // validate-practice-answer which only blocks when result.allowed === false).
-  if (error || !result || result.allowed) return null;
+  // Fail closed: a broken limiter must not become an unlimited endpoint.
+  if (error || !result) {
+    return errorResponse("Too many requests. Please slow down.", 429, corsHeaders, {
+      "Retry-After": "60",
+    });
+  }
+  if (result.allowed) return null;
 
   return errorResponse(
     opts.blockedMessage ?? "Too many requests. Please slow down.",

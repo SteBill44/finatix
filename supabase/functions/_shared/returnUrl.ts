@@ -15,3 +15,18 @@ export function isAllowedReturnUrl(raw: string): boolean {
   const pathOk = url.pathname === "/checkout/return" || url.pathname === "/dashboard";
   return isAllowedAppOrigin(url.origin) && pathOk && !url.username && !url.password;
 }
+
+/**
+ * Billing-portal return addresses must stay on an approved app origin.
+ * Path is unrestricted because the portal is opened from whichever account
+ * page the member was using.
+ */
+export function isAllowedPortalReturnUrl(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  return isAllowedAppOrigin(url.origin) && !url.username && !url.password;
+}

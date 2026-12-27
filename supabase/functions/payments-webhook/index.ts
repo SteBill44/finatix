@@ -360,7 +360,7 @@ Deno.serve(async (req) => {
       console.error("Could not record the failure:", logError);
     }
     // 500 tells Stripe to retry delivery so a paid order is never left unfulfilled.
-    return new Response(JSON.stringify({ error: message }), {
+    return new Response(JSON.stringify({ error: "Webhook processing failed" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });
