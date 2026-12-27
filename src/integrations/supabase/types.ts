@@ -2230,13 +2230,23 @@ export type Database = {
         Args: { _quiz_id: string }
         Returns: {
           correct_answer: number
+          correct_answers: number[]
           created_at: string
+          difficulty_level: string
+          drag_items: Json
+          drag_targets: Json
           explanation: string
+          hotspot_regions: Json
           id: string
+          image_url: string
+          number_answer: number
+          number_tolerance: number
           options: Json
           order_index: number
           question: string
+          question_type: string
           quiz_id: string
+          syllabus_area_index: number
         }[]
       }
       get_referral_stats: { Args: { p_user_id: string }; Returns: Json }
@@ -2302,6 +2312,8 @@ export type Database = {
         }
         Returns: number
       }
+      strip_drag_item_answers: { Args: { p_items: Json }; Returns: Json }
+      strip_hotspot_answers: { Args: { p_regions: Json }; Returns: Json }
       update_syllabus_mastery: {
         Args: {
           p_course_id: string
