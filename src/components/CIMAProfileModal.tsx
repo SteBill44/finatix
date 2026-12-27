@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUpdateCIMAProfile } from "@/hooks/useCIMAProfile";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { User, CreditCard, Loader2 } from "lucide-react";
 import { z } from "zod";
 
@@ -78,8 +79,8 @@ const CIMAProfileModal = ({
       toast.success("CIMA profile saved successfully!");
       onSuccess?.();
       onClose();
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save profile");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to save profile"));
     }
   };
 

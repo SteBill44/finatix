@@ -36,7 +36,7 @@ const Achievements = () => {
           <p className="text-muted-foreground mb-6">Track your badges, streaks, and compete on the leaderboard</p>
           <button
             onClick={() => navigate("/auth")}
-            className="px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
+            className="px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary-hover transition-colors"
           >
             Sign In
           </button>

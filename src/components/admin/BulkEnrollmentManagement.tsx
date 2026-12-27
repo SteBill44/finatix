@@ -79,7 +79,7 @@ const BulkEnrollmentManagement = () => {
 
     const { data: enrollmentsData, error: enrollErr } = await supabase
       .from("enrollments")
-      .select("id, user_id, enrolled_at, completed_at, profiles!inner(full_name)")
+      .select("id, user_id, enrolled_at, completed_at")
       .eq("course_id", courseId)
       .order("enrolled_at", { ascending: false });
 
@@ -90,12 +90,20 @@ const BulkEnrollmentManagement = () => {
       return;
     }
 
+    const enrollmentUserIds = enrollmentsData?.map((e) => e.user_id) || [];
+    const { data: profilesData } = enrollmentUserIds.length > 0
+      ? await supabase.from("profiles").select("user_id, full_name").in("user_id", enrollmentUserIds)
+      : { data: [] as { user_id: string; full_name: string | null }[] };
+    const profileByUserId = new Map((profilesData || []).map((profile) => [profile.user_id, profile]));
+    // Match the previous inner join: skip enrolments that have no profile row.
+    const enrolledWithProfiles = (enrollmentsData || []).filter((e) => profileByUserId.has(e.user_id));
+
     const { data: lessonsData } = await supabase.from("lessons").select("id").eq("course_id", courseId);
     const totalLessons = lessonsData?.length || 0;
     const lessonIds = lessonsData?.map((l) => l.id) || [];
-    const userIds = enrollmentsData?.map((e: any) => e.user_id) || [];
+    const userIds = enrolledWithProfiles.map((e) => e.user_id);
 
-    let progressMap: Record<string, number> = {};
+    const progressMap: Record<string, number> = {};
     if (userIds.length > 0 && lessonIds.length > 0) {
       const { data: progressData } = await supabase
         .from("lesson_progress")
@@ -110,10 +118,10 @@ const BulkEnrollmentManagement = () => {
     }
 
     setEnrolledUsers(
-      (enrollmentsData || []).map((e: any) => ({
+      enrolledWithProfiles.map((e) => ({
         enrollment_id: e.id,
         user_id: e.user_id,
-        full_name: e.profiles?.full_name || "Unknown User",
+        full_name: profileByUserId.get(e.user_id)?.full_name || "Unknown User",
         enrolled_at: e.enrolled_at,
         completed_at: e.completed_at,
         lessons_completed: progressMap[e.user_id] || 0,
@@ -220,13 +228,15 @@ const BulkEnrollmentManagement = () => {
 
   const toggleUnenroll = (id: string) => {
     const next = new Set(selectedToUnenroll);
-    next.has(id) ? next.delete(id) : next.add(id);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     setSelectedToUnenroll(next);
   };
 
   const toggleEnroll = (id: string) => {
     const next = new Set(selectedToEnroll);
-    next.has(id) ? next.delete(id) : next.add(id);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     setSelectedToEnroll(next);
   };
 

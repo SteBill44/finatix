@@ -12,10 +12,7 @@ import { checkSaleReadiness } from "../_shared/saleReadiness.ts";
 const ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
 function cors(req: Request): Record<string, string> {
-  return {
-    ...getCorsHeaders(req),
-    "Access-Control-Allow-Origin": req.headers.get("Origin") || "*",
-  };
+  return getCorsHeaders(req);
 }
 
 Deno.serve(async (req) => {

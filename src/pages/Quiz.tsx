@@ -97,7 +97,7 @@ const Quiz = () => {
   const calculateScore = () => {
     let correct = 0;
     questions.forEach((q, index) => {
-      if (isAnswerCorrect(q as any, selectedAnswers[index])) {
+      if (isAnswerCorrect(q, selectedAnswers[index])) {
         correct++;
       }
     });
@@ -154,7 +154,7 @@ const Quiz = () => {
   // Helper to render result for each question type
   const renderQuestionResult = (q: QuizQuestion, index: number) => {
     const userAnswer = selectedAnswers[index];
-    const correct = isAnswerCorrect(q as any, userAnswer);
+    const correct = isAnswerCorrect(q, userAnswer);
 
     return (
       <Card key={q.id} className="p-6">
@@ -175,7 +175,7 @@ const Quiz = () => {
         </div>
         <div className="ml-9">
           <QuestionRenderer
-            question={q as any}
+            question={q}
             answer={userAnswer}
             onAnswerChange={() => {}}
             showResult={true}
@@ -265,7 +265,7 @@ const Quiz = () => {
             </h2>
 
             <QuestionRenderer
-              question={question as any}
+              question={question}
               answer={selectedAnswers[currentQuestion] ?? null}
               onAnswerChange={handleAnswerChange}
               showResult={false}

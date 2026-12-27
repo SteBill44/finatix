@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ChevronDown, ChevronRight, BookOpen, CheckCircle2, Clock, User, Calendar, Shield, Crown, UserMinus, Plus, Loader2 } from "lucide-react";
 import { AppRole } from "@/hooks/useUserRole";
 import { toast } from "sonner";
+import { getErrorCode } from "@/lib/errorHandling";
 
 interface Course {
   id: string;
@@ -275,9 +276,9 @@ const UserDetailSheet = ({ userId, userRole, open, onOpenChange }: UserDetailShe
         toast.success(`Successfully enrolled user in ${course?.title}`);
         setSelectedCourseToEnroll("");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to enroll:", error);
-      if (error.code === "23505") {
+      if (getErrorCode(error) === "23505") {
         toast.error("User is already enrolled in this course");
       } else {
         toast.error("Failed to enroll user in course");

@@ -14,9 +14,9 @@ import { useCourses, useEnrollments, useEnrollInCourse, useEnrollInMultipleCours
 import { useHasCIMAProfile } from "@/hooks/useCIMAProfile";
 import CIMAProfileModal from "@/components/CIMAProfileModal";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import useSubscription from "@/hooks/useSubscription";
-import { PLATFORM_FACTS } from "@/lib/company";
 import { QualificationDisclosure } from "@/components/credibility/QualificationDisclosure";
 import {
   PLAN_PRODUCTS,
@@ -126,8 +126,8 @@ const Pricing = () => {
         await enrollMutation.mutateAsync(courseId);
         toast.success(`Successfully enrolled in ${courseName}!`);
         navigate("/dashboard");
-      } catch (error: any) {
-        toast.error(error.message || "Failed to enroll");
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, "Failed to enroll"));
       }
     });
   };

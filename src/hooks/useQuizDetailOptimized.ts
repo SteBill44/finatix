@@ -2,11 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { queryKeys } from "@/lib/queryKeys";
+import type { Database } from "@/integrations/supabase/types";
+
+type QuizRow = Database["public"]["Tables"]["quizzes"]["Row"];
+type QuizQuestionRow = Database["public"]["Tables"]["quiz_questions"]["Row"];
 
 export interface QuizDetailResponse {
-  quiz: Array<{ [key: string]: any }>;
-  questions: Array<{ [key: string]: any }>;
-  userAnswers: Array<{ [key: string]: any }> | null;
+  quiz: QuizRow[];
+  questions: QuizQuestionRow[];
+  userAnswers: QuizQuestionRow[] | null;
 }
 
 export const useQuizDetailOptimized = (quizId: string) => {

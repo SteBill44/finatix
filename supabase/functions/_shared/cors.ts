@@ -1,10 +1,12 @@
+import { DEFAULT_APP_ORIGIN, isAllowedAppOrigin } from "./origins.ts";
+
 /**
  * Shared CORS helper for all edge functions.
  *
- * Reads SITE_URL (auto-set by Supabase) and an optional ALLOWED_ORIGINS
- * env var (comma-separated list of additional allowed origins).
- * Only reflects the request Origin header if it matches the allowlist.
- * Localhost is always permitted for local development.
+ * The request Origin is echoed back only when it is one of the app's own
+ * origins (see origins.ts), SITE_URL, or an entry in the optional
+ * ALLOWED_ORIGINS env var (comma-separated). Any other origin receives the
+ * main site's origin, so a browser on that origin cannot read the response.
  */
 export function getCorsHeaders(req: Request): Record<string, string> {
   const requestOrigin = req.headers.get("Origin") || "";
@@ -15,17 +17,10 @@ export function getCorsHeaders(req: Request): Record<string, string> {
     .map((o) => o.trim())
     .filter(Boolean);
 
-  const allowedOrigins = new Set<string>([
-    siteUrl,
-    ...extraOrigins,
-  ].filter(Boolean));
+  const configured = new Set<string>([siteUrl, ...extraOrigins].filter(Boolean));
 
-  const isLocalhost =
-    requestOrigin.startsWith("http://localhost") ||
-    requestOrigin.startsWith("http://127.0.0.1");
-
-  const isAllowed = isLocalhost || allowedOrigins.has(requestOrigin);
-  const allowedOrigin = isAllowed ? requestOrigin : (siteUrl || "");
+  const isAllowed = isAllowedAppOrigin(requestOrigin) || configured.has(requestOrigin);
+  const allowedOrigin = isAllowed ? requestOrigin : DEFAULT_APP_ORIGIN;
 
   return {
     "Access-Control-Allow-Origin": allowedOrigin,

@@ -24,7 +24,9 @@ export const nameSchema = z
   .trim()
   .min(1, "This field is required")
   .max(100, "Must be less than 100 characters")
-  .regex(/^[a-zA-Z\s'-]+$/, "Only letters, spaces, hyphens, and apostrophes allowed");
+  // Letters and combining marks from any script (Zoë, Søren, 李雷, Nguyễn),
+  // plus the punctuation real names use. Digits and symbols stay out.
+  .regex(/^[\p{L}\p{M}\s'’.-]+$/u, "Only letters, spaces, hyphens, full stops and apostrophes allowed");
 
 export const messageSchema = z
   .string()
@@ -96,8 +98,10 @@ export const contactSchema = z.object({
 export function parseZodErrors(error: z.ZodError): Record<string, string> {
   const fieldErrors: Record<string, string> = {};
   error.errors.forEach((err) => {
-    if (err.path[0]) {
-      fieldErrors[err.path[0] as string] = err.message;
+    // Keep the first problem per field: "required" before format complaints.
+    const field = err.path[0];
+    if (field && !(field in fieldErrors)) {
+      fieldErrors[field as string] = err.message;
     }
   });
   return fieldErrors;

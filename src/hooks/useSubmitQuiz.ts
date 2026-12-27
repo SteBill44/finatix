@@ -5,7 +5,7 @@ import { Answer } from "@/components/quiz/QuestionRenderer";
 
 interface SubmitQuizParams {
   quizId: string;
-  answers: Record<number, Answer>;
+  answers: Record<number, Answer | null>;
   timeTakenSeconds?: number;
   focusViolations?: number;
 }

@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
+import type { User } from "@supabase/supabase-js";
+import type { AuthContextType } from "@/contexts/AuthContext";
+import type { Answer } from "@/components/quiz/QuestionRenderer";
 
 // ---------------------------------------------------------------------------
 // Mocks - factories must be self-contained (vi.mock is hoisted)
@@ -40,16 +43,27 @@ const makeWrapper = () => {
     createElement(QueryClientProvider, { client: qc }, children);
 };
 
-const MOCK_USER = { id: "user-123", email: "test@example.com" };
+const MOCK_USER = { id: "user-123", email: "test@example.com" } as User;
 const SUBMIT_PARAMS = {
   quizId: "quiz-abc",
-  answers: { 0: 1, 1: [0, 2] } as any,
+  answers: { 0: 1, 1: [0, 2] } as Record<number, Answer>,
   timeTakenSeconds: 120,
   focusViolations: 0,
 };
 const SUCCESS_RESPONSE = { success: true, score: 8, maxScore: 10, percentage: 80, attemptId: "attempt-xyz" };
 
 const mockInvoke = () => vi.mocked(supabase.functions.invoke);
+
+const authValue = (user: User | null): AuthContextType => ({
+  user,
+  session: null,
+  loading: false,
+  authError: null,
+  signUp: vi.fn(),
+  signIn: vi.fn(),
+  signOut: vi.fn(),
+  clearAuthError: vi.fn(),
+});
 
 // ---------------------------------------------------------------------------
 // Tests
@@ -58,11 +72,11 @@ const mockInvoke = () => vi.mocked(supabase.functions.invoke);
 describe("useSubmitQuiz", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useAuth).mockReturnValue({ user: MOCK_USER } as any);
+    vi.mocked(useAuth).mockReturnValue(authValue(MOCK_USER));
   });
 
   it("throws when the user is not signed in", async () => {
-    vi.mocked(useAuth).mockReturnValue({ user: null } as any);
+    vi.mocked(useAuth).mockReturnValue(authValue(null));
     const { result } = renderHook(() => useSubmitQuiz(), { wrapper: makeWrapper() });
 
     await act(async () => {
@@ -75,7 +89,7 @@ describe("useSubmitQuiz", () => {
   });
 
   it("calls the submit-quiz edge function with the correct payload", async () => {
-    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null } as any);
+    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null });
     const { result } = renderHook(() => useSubmitQuiz(), { wrapper: makeWrapper() });
 
     await act(async () => {
@@ -93,10 +107,10 @@ describe("useSubmitQuiz", () => {
   });
 
   it("returns the score data from the edge function on success", async () => {
-    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null } as any);
+    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null });
     const { result } = renderHook(() => useSubmitQuiz(), { wrapper: makeWrapper() });
 
-    let response: any;
+    let response: typeof SUCCESS_RESPONSE | undefined;
     await act(async () => {
       response = await result.current.mutateAsync(SUBMIT_PARAMS);
     });
@@ -105,7 +119,7 @@ describe("useSubmitQuiz", () => {
   });
 
   it("defaults focusViolations to 0 when not provided", async () => {
-    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null } as any);
+    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null });
     const { result } = renderHook(() => useSubmitQuiz(), { wrapper: makeWrapper() });
 
     await act(async () => {
@@ -119,7 +133,7 @@ describe("useSubmitQuiz", () => {
   });
 
   it("throws when the edge function returns an error object", async () => {
-    mockInvoke().mockResolvedValue({ data: null, error: { message: "Function invocation failed" } } as any);
+    mockInvoke().mockResolvedValue({ data: null, error: { message: "Function invocation failed" } as Error });
     const { result } = renderHook(() => useSubmitQuiz(), { wrapper: makeWrapper() });
 
     await act(async () => {
@@ -128,7 +142,7 @@ describe("useSubmitQuiz", () => {
   });
 
   it("throws when the response body contains an error field", async () => {
-    mockInvoke().mockResolvedValue({ data: { error: "Quiz not found" }, error: null } as any);
+    mockInvoke().mockResolvedValue({ data: { error: "Quiz not found" }, error: null });
     const { result } = renderHook(() => useSubmitQuiz(), { wrapper: makeWrapper() });
 
     await act(async () => {
@@ -137,11 +151,11 @@ describe("useSubmitQuiz", () => {
   });
 
   it("passes null answers through unchanged", async () => {
-    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null } as any);
+    mockInvoke().mockResolvedValue({ data: SUCCESS_RESPONSE, error: null });
     const { result } = renderHook(() => useSubmitQuiz(), { wrapper: makeWrapper() });
 
     await act(async () => {
-      await result.current.mutateAsync({ quizId: "quiz-abc", answers: { 0: null as any } });
+      await result.current.mutateAsync({ quizId: "quiz-abc", answers: { 0: null } });
     });
 
     expect(mockInvoke()).toHaveBeenCalledWith(

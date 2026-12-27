@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
+import SEOHead from "@/components/SEOHead";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -140,6 +141,11 @@ const CertificateVerify = () => {
 
   return (
     <Layout>
+      <SEOHead
+        title="Verify a certificate"
+        description="Check a Finatix course certificate by entering its certificate number."
+        canonicalUrl="/verify"
+      />
       <div className="container max-w-2xl pt-24 pb-12">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">

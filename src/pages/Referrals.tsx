@@ -16,6 +16,7 @@ import Layout from '@/components/layout/Layout';
 import { EmptyState } from "@/components/EmptyState";
 import { format } from 'date-fns';
 import { CREDITS_TO_DISCOUNT_RATE, MAX_DISCOUNT_PERCENT } from '@/hooks/useReferrals';
+import { getErrorMessage } from '@/lib/errorHandling';
 
 // Discount tiers configuration
 const DISCOUNT_TIERS = [
@@ -90,10 +91,10 @@ export default function Referrals() {
         description: "Referral code applied successfully",
       });
       setReferralCodeInput('');
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Failed to apply code",
-        description: error.message,
+        description: getErrorMessage(error, "Failed to apply code"),
         variant: "destructive",
       });
     }

@@ -8,8 +8,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/contexts/AuthContext";
-import { useCourseReviews, useCourseRating, useUserReview, useSubmitReview } from "@/hooks/useReviews";
+import { useCourseReviews, useCourseRating, useUserReview, useSubmitReview, type CourseReview } from "@/hooks/useReviews";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { format } from "date-fns";
 
 interface CourseReviewsProps {
@@ -61,7 +62,7 @@ const StarRating = ({
   );
 };
 
-const RatingBreakdown = ({ reviews }: { reviews: any[] }) => {
+const RatingBreakdown = ({ reviews }: { reviews: CourseReview[] }) => {
   const ratingCounts = [5, 4, 3, 2, 1].map((rating) => ({
     rating,
     count: reviews.filter((r) => r.rating === rating).length,
@@ -109,8 +110,8 @@ const CourseReviews = ({ courseId, isEnrolled }: CourseReviewsProps) => {
       });
       toast.success(userReview ? "Review updated!" : "Review submitted!");
       setShowReviewForm(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to submit review");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to submit review"));
     }
   };
 

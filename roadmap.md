@@ -23,6 +23,16 @@
 - [ ] Confirm pricing feature lists and Corporate plan items are real services — waits on the owner.
 - [ ] Checkout, payment return, sign-up and quiz submission not exercised (no real payments or live data writes).
 
+## Audit batch 2: SEO, security and maintenance (December 2026)
+- [x] Route-specific head tags written at build time without a browser; loud warning when the full prerender is skipped.
+- [x] Private pages and the not-found page forced to noindex; paper pages titled "exam overview"; llms.txt uses full course addresses.
+- [x] Checkout and price functions limited to the app's own origins; notification function reports "not delivered" and logs no personal data.
+- [x] Performance logs only for signed-in users who accepted analytics; guest-purchase claim failures logged.
+- [x] README, typecheck/check scripts, internal checklist moved out of public files.
+- [ ] Real 404 status, response headers (frame protection) and serving prerendered files — only hosting can change these.
+- [ ] Database grant hardening (TRUNCATE/REFERENCES/TRIGGER) — described to the owner, not applied.
+- [ ] `npm run lint` reports about 100 older errors (mostly `any` types); `npm run check` fails at that step until they are cleaned up.
+
 1. **Polish empty states**
    - Create shared `EmptyState` component
    - Apply to Dashboard, Certificates, Notifications, Flashcards, Referrals, Achievements, MasteryRadar, DashboardRedesigned

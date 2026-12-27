@@ -164,7 +164,7 @@ export function getFieldProps<T extends FieldValues>(
 }
 
 // Create default values from schema (for ZodObject schemas only)
-export function createDefaultValues<T extends z.ZodObject<any>>(
+export function createDefaultValues<T extends z.ZodObject<z.ZodRawShape>>(
   schema: T
 ): DefaultValues<z.infer<T>> {
   const shape = schema.shape;

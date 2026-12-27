@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { Pencil, Trash2, Plus, ChevronDown, ChevronRight, GraduationCap, Video, VideoOff, FileText, Upload, X, Loader2 } from "lucide-react";
 import LessonVideoUpload from "./LessonVideoUpload";
 
@@ -79,8 +80,8 @@ const LessonContentEditor = ({
 
       onChange(`{{PDF:${urlData.publicUrl}}}`);
       toast({ title: "PDF uploaded", description: file.name });
-    } catch (err: any) {
-      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Upload failed", description: getErrorMessage(err, "Upload failed"), variant: "destructive" });
     } finally {
       setUploading(false);
     }

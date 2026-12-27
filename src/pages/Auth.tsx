@@ -9,6 +9,7 @@ import LoginForm from "@/components/auth/LoginForm";
 import SignupForm from "@/components/auth/SignupForm";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
+import { clearReturnTo, rememberReturnTo, safeInternalPath } from "@/lib/returnTo";
 
 const PAGE_NAMES: Record<string, string> = {
   "/flashcards": "Flashcards",
@@ -40,8 +41,16 @@ const HEADERS: Record<AuthMode, { title: string; subtitle: string }> = {
 const Auth = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const redirectedFrom = (location.state as { from?: string } | null)?.from;
-  const redirectedFromName = redirectedFrom ? PAGE_NAMES[redirectedFrom] ?? null : null;
+  // Only a page inside this site is ever accepted as the place to go back to.
+  const redirectedFrom = safeInternalPath((location.state as { from?: unknown } | null)?.from);
+  const redirectedFromName = redirectedFrom ? PAGE_NAMES[redirectedFrom.split(/[?#]/)[0]] ?? null : null;
+
+  // Kept for this tab so it also survives Google and Apple sign-in. Opening
+  // the sign-in page directly starts afresh and lands on the usual page.
+  useEffect(() => {
+    if (redirectedFrom) rememberReturnTo(redirectedFrom);
+    else clearReturnTo();
+  }, [redirectedFrom]);
   const [mode, setMode] = useState<AuthMode>(() => modeFromParams(searchParams));
 
   useEffect(() => {

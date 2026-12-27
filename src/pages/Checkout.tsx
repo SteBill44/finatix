@@ -14,6 +14,8 @@ import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
 import { isPaymentsConfigured } from "@/lib/stripe";
 import { useSubscription } from "@/hooks/useSubscription";
 import { MEMBERSHIP_MONTHLY, MEMBERSHIP_ANNUAL, POLICY, formatPrice } from "@/lib/catalogue";
+import { useVerifiedPrice } from "@/hooks/useVerifiedPrice";
+import { isPriceConfirmed, subscriptionTerms } from "@/lib/checkoutState";
 
 // Membership plans come straight from the shared catalogue so this page can
 // never advertise a different price or billing period than the buyer is charged.
@@ -72,9 +74,29 @@ export default function Checkout() {
 
   const plan = PLANS.find((p) => p.id === selectedPlan) || PLANS[1];
   const paymentsReady = isPaymentsConfigured();
+
+  // The same server check the course checkout uses: a plan can only be paid
+  // for once the server confirms its price and that it is approved for sale.
+  const monthlyCheck = useVerifiedPrice(MEMBERSHIP_MONTHLY.priceId);
+  const annualCheck = useVerifiedPrice(MEMBERSHIP_ANNUAL.priceId);
+  const checkFor = (planId: string) =>
+    planId === "monthly" ? monthlyCheck : planId === "annual" ? annualCheck : null;
+  const planCheck = checkFor(plan.id);
+  const checkingPrice = Boolean(planCheck?.isLoading);
+  const recheckingPrice = Boolean(planCheck?.isFetching);
+  const priceCheckFailed = Boolean(planCheck?.isError);
+  const planUnavailable = planCheck?.data?.available === false;
+  const priceConfirmed = isPriceConfirmed({
+    available: planCheck?.data?.available,
+    amount: planCheck?.data?.amount ?? null,
+    checking: checkingPrice,
+    rechecking: recheckingPrice,
+    failed: priceCheckFailed,
+  });
   const guestEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim());
 
   const startCheckout = () => {
+    if (!priceConfirmed) return;
     funnel.enroll({ item_name: plan.name, value: plan.price ?? undefined, currency: "GBP" });
     setShowCheckout(true);
   };
@@ -135,6 +157,9 @@ export default function Checkout() {
                       </Badge>
                     )}
                   </div>
+                  {checkFor(p.id)?.data?.available === false && (
+                    <p className="mt-2 text-xs font-medium text-muted-foreground">Not available to buy right now</p>
+                  )}
                   <div className="mt-2">
                     {p.price ? (
                       <div>
@@ -189,7 +214,30 @@ export default function Checkout() {
                     <p className="text-sm text-muted-foreground">
                       Payments aren't available right now. Please try again later.
                     </p>
-                  ) : showCheckout ? (
+                  ) : priceCheckFailed ? (
+                    <div role="alert" className="space-y-3">
+                      <p className="text-sm text-muted-foreground">
+                        We couldn't confirm that the {plan.name} plan is available, so payment is paused. Nothing has
+                        been charged.
+                      </p>
+                      <Button variant="outline" onClick={() => planCheck?.refetch()} disabled={recheckingPrice}>
+                        {recheckingPrice ? "Checking..." : "Try again"}
+                      </Button>
+                    </div>
+                  ) : planUnavailable ? (
+                    <div role="status" className="space-y-3">
+                      <p className="border-l-2 border-primary bg-secondary px-3 py-2 text-sm text-foreground">
+                        The {plan.name} plan isn't available to buy right now, so payment is switched off. Nothing has
+                        been charged.
+                      </p>
+                      <Button className="w-full" disabled>
+                        Continue to payment
+                      </Button>
+                      <p className="text-xs text-muted-foreground">
+                        Questions about membership? <Link to="/contact" className="font-medium text-primary underline underline-offset-2">Contact us</Link>.
+                      </p>
+                    </div>
+                  ) : showCheckout && priceConfirmed ? (
                     <div className="space-y-3">
                       <PaymentTestModeBanner />
                       <StripeEmbeddedCheckout
@@ -224,9 +272,9 @@ export default function Checkout() {
                       <Button
                         className="w-full"
                         onClick={startCheckout}
-                        disabled={!user && !guestEmailValid}
+                        disabled={!priceConfirmed || (!user && !guestEmailValid)}
                       >
-                        Continue to payment
+                        {checkingPrice || recheckingPrice ? "Checking availability..." : "Continue to payment"}
                       </Button>
                     </div>
                   )}
@@ -251,9 +299,11 @@ export default function Checkout() {
                   </div>
                   {plan.price && (
                     <p className="text-xs text-muted-foreground">
-                      This is a membership. {formatPrice(plan.price)} is taken today and then
-                      automatically every {plan.period} until you cancel. Cancel any time and keep
-                      access until the end of the period you've paid for. {POLICY.refundText}.
+                      {priceConfirmed
+                        ? `This is a membership. ${formatPrice(plan.price)} is taken today and then automatically every ${plan.period} until you cancel. Cancel any time and keep access until the end of the period you've paid for. ${POLICY.refundText}.`
+                        : planUnavailable
+                        ? subscriptionTerms(formatPrice(plan.price), plan.period ?? "month", false)
+                        : `Nothing is charged until you continue to payment. ${formatPrice(plan.price)} would then be taken, and automatically every ${plan.period} until you cancel.`}
                     </p>
                   )}
                   <Separator />

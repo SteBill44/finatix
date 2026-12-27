@@ -59,7 +59,7 @@ const CurrentCourseCard = ({
   // Identify mock/final exams
   const mockQuizIds = new Set(
     (quizzes || [])
-      .filter((q: any) => {
+      .filter((q) => {
         const t = (q.quiz_type || "").toLowerCase();
         const title = (q.title || "").toLowerCase();
         return t === "mock_exam" || t === "final_exam" || title.includes("mock");

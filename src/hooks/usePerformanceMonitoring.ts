@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { from, tracked } from "@/lib/api/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCookieConsent } from "@/contexts/CookieConsentContext";
 import { queryConfigs } from "@/lib/queryConfig";
 
 interface PerformanceEntry {
@@ -14,6 +15,11 @@ interface PerformanceEntry {
 
 export const usePerformanceMonitoring = () => {
   const { user } = useAuth();
+  const { preferences } = useCookieConsent();
+  // Only signed-in users who accepted analytics are measured. The database
+  // refuses anonymous rows anyway, so sending them would only fail.
+  const userId = user?.id ?? null;
+  const canSend = Boolean(userId) && preferences.analytics;
   const pendingLogs = useRef<PerformanceEntry[]>([]);
   const flushTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -21,24 +27,28 @@ export const usePerformanceMonitoring = () => {
     if (pendingLogs.current.length === 0) return;
     const logsToSend = [...pendingLogs.current];
     pendingLogs.current = [];
+    if (!canSend) return;
 
     try {
       const entries = logsToSend.map((log) => ({
         event_type: log.eventType,
         path: log.path,
         duration_ms: log.durationMs,
-        user_id: user?.id || null,
+        user_id: userId,
         metadata: (log.metadata || {}) as Record<string, string | number | boolean | null>,
       }));
-      await from("performance_logs").insert(entries);
+      // Supabase reports failures in the result rather than by throwing.
+      // A failed batch is dropped: retrying it forever would only grow.
+      const { error } = await from("performance_logs").insert(entries);
+      if (error) console.warn("Performance logs were not saved:", error.code ?? error.message);
     } catch (error) {
-      console.error("Failed to log performance:", error);
-      pendingLogs.current = [...logsToSend, ...pendingLogs.current];
+      console.warn("Performance logs were not saved:", error instanceof Error ? error.name : "unknown");
     }
-  }, [user?.id]);
+  }, [canSend, userId]);
 
   const logPerformance = useCallback(
     (entry: PerformanceEntry) => {
+      if (!canSend) return;
       pendingLogs.current.push(entry);
       if (flushTimeout.current) clearTimeout(flushTimeout.current);
       if (pendingLogs.current.length >= 10) {
@@ -47,7 +57,7 @@ export const usePerformanceMonitoring = () => {
         flushTimeout.current = setTimeout(flushLogs, 2000);
       }
     },
-    [flushLogs]
+    [canSend, flushLogs]
   );
 
   const logPageLoad = useCallback(

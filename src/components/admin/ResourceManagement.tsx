@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { useCreateResource, useUpdateResource, useDeleteResource } from "@/hooks/useResources";
 import { Plus, Trash2, Pencil, FileText, File, Download, Loader2, GripVertical, Upload, X, CheckCircle } from "lucide-react";
 import {
@@ -276,8 +277,8 @@ const ResourceManagement = () => {
       }));
 
       toast({ title: "File uploaded successfully" });
-    } catch (error: any) {
-      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: "Upload failed", description: getErrorMessage(error, "Upload failed"), variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -361,10 +362,10 @@ const ResourceManagement = () => {
         setBulkFiles((prev) =>
           prev.map((f, idx) => (idx === i ? { ...f, status: "done", progress: 100 } : f))
         );
-      } catch (error: any) {
+      } catch (error: unknown) {
         setBulkFiles((prev) =>
           prev.map((f, idx) =>
-            idx === i ? { ...f, status: "error", error: error.message } : f
+            idx === i ? { ...f, status: "error", error: getErrorMessage(error, "Upload failed") } : f
           )
         );
       }
@@ -415,8 +416,8 @@ const ResourceManagement = () => {
 
       setDialogOpen(false);
       resetForm();
-    } catch (error: any) {
-      toast({ title: "Error saving resource", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: "Error saving resource", description: getErrorMessage(error, "Error saving resource"), variant: "destructive" });
     }
   };
 
@@ -424,8 +425,8 @@ const ResourceManagement = () => {
     try {
       await deleteResource.mutateAsync(id);
       toast({ title: "Resource deleted successfully" });
-    } catch (error: any) {
-      toast({ title: "Error deleting resource", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: "Error deleting resource", description: getErrorMessage(error, "Error deleting resource"), variant: "destructive" });
     }
   };
 

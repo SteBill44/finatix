@@ -22,17 +22,25 @@ export interface LastLesson {
   course_title: string;
 }
 
+export interface LessonListItem {
+  id: string;
+  title: string;
+  duration_minutes: number | null;
+  order_index: number;
+  course_id?: string;
+}
+
 export const useLessons = (courseId?: string) => {
   return useQuery({
     queryKey: ["lessons", courseId],
-    queryFn: async () => {
+    queryFn: async (): Promise<LessonListItem[]> => {
       // Curriculum listing: titles/durations only, safe to show before purchase
       if (courseId) {
-        const { data, error } = await (supabase as any).rpc("get_course_curriculum", {
+        const { data, error } = await supabase.rpc("get_course_curriculum", {
           p_course_id: courseId,
         });
         if (error) throw error;
-        return (data || []) as any[];
+        return data || [];
       }
 
       const { data, error } = await supabase
@@ -40,7 +48,7 @@ export const useLessons = (courseId?: string) => {
         .select("*")
         .order("order_index", { ascending: true });
       if (error) throw error;
-      return data as any[];
+      return data || [];
     },
   });
 };

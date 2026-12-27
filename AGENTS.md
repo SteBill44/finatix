@@ -10,3 +10,10 @@
 - `src/index.css` is the single source of tokens and shared classes; never add global selectors that restyle pages by position or class-name pattern, because they silently override page-level design.
 - Beginner guidance lives on `/cima-journey` and exam discovery on `/courses`; retired entry URLs redirect there (keeping query filters) instead of rendering duplicate pages.
 - Study pages (`study-surface`) use the `page-header` pattern with a plain h1; marketing type classes (`public-title`, `section-title`) stay on public pages.
+- Orange has three roles: `--primary` fills, `--primary-hover` hover fills, `--primary-text` small text (wired through Tailwind `textColor`); never use `hover:bg-primary/NN` or white text on bright orange, because both fall below 4.5:1 contrast.
+- After sign-in, destinations come from `src/lib/returnTo.ts` only; never navigate to an unvalidated path from state, storage or the URL, to prevent open redirects.
+
+# Build, SEO and server functions
+- Indexable public routes live in `scripts/seo-routes.mjs` (static head tags plus browser prerender) and must match `public/sitemap.xml`; a test enforces it so crawlers never get stale metadata.
+- Never-indexed path prefixes live in `src/lib/privatePaths.ts`, mirroring `public/robots.txt`; `SEOHead` and the `Protected` wrapper apply them, so pages need no per-page flag.
+- Server functions take CORS headers from `_shared/cors.ts` (allowlist in `_shared/origins.ts`); never echo the request Origin or send `*`, because checkout is callable while signed out.

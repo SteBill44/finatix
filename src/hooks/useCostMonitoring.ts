@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 // Pricing constants (based on Lovable Cloud/Supabase pricing)
 const PRICING = {
@@ -111,7 +112,7 @@ export function useCostMonitoring(timeRange: "7d" | "30d" | "90d" = "30d") {
 
       // Database size: count all user-facing tables and use per-table byte estimates
       // based on average row sizes measured from the schema (much more accurate than 1KB/row)
-      const DB_TABLE_ESTIMATES: Array<{ table: string; bytesPerRow: number }> = [
+      const DB_TABLE_ESTIMATES: Array<{ table: keyof Database["public"]["Tables"]; bytesPerRow: number }> = [
         { table: "profiles", bytesPerRow: 512 },
         { table: "courses", bytesPerRow: 2048 },
         { table: "lessons", bytesPerRow: 4096 },
@@ -127,7 +128,7 @@ export function useCostMonitoring(timeRange: "7d" | "30d" | "90d" = "30d") {
       let estimatedDBBytes = 0;
       for (const { table, bytesPerRow } of DB_TABLE_ESTIMATES) {
         const { count } = await supabase
-          .from(table as any)
+          .from(table)
           .select("*", { count: "exact", head: true });
         estimatedDBBytes += (count || 0) * bytesPerRow;
       }

@@ -3,6 +3,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { setupGlobalErrorHandlers } from "./lib/errorTracking";
 import { enforceCanonicalHost } from "./lib/canonicalHost";
+import { refuseForeignFrame } from "./lib/frameGuard";
 
 // Redirect alternate hosts to the canonical domain before rendering
 enforceCanonicalHost();
@@ -10,4 +11,9 @@ enforceCanonicalHost();
 // Initialize global error handlers for production monitoring
 setupGlobalErrorHandlers();
 
-createRoot(document.getElementById("root")!).render(<App />);
+const root = document.getElementById("root")!;
+
+// The live site does not run inside another site's frame (clickjacking)
+if (!refuseForeignFrame(root)) {
+  createRoot(root).render(<App />);
+}
