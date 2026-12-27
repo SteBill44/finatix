@@ -5,7 +5,7 @@
 
 import { useForm, UseFormReturn, FieldValues, DefaultValues, Path, UseFormProps } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z, ZodSchema } from "zod";
+import { z } from "zod";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
@@ -75,7 +75,7 @@ export interface FormState {
 }
 
 // Hook for creating type-safe forms
-export function useTypedForm<TSchema extends ZodSchema>(
+export function useTypedForm<TSchema extends z.ZodType<FieldValues>>(
   schema: TSchema,
   options?: Omit<UseFormProps<z.infer<TSchema>>, "resolver">
 ) {

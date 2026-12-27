@@ -97,7 +97,7 @@ export const contactSchema = z.object({
 // Helper function to parse Zod errors into a Record
 export function parseZodErrors(error: z.ZodError): Record<string, string> {
   const fieldErrors: Record<string, string> = {};
-  error.errors.forEach((err) => {
+  error.issues.forEach((err) => {
     // Keep the first problem per field: "required" before format complaints.
     const field = err.path[0];
     if (field && !(field in fieldErrors)) {
