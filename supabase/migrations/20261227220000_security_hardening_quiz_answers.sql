@@ -9,6 +9,22 @@
 DROP POLICY IF EXISTS "Enrolled users can view quiz questions" ON public.quiz_questions;
 DROP POLICY IF EXISTS "Quiz questions viewable via secure function only" ON public.quiz_questions;
 
+-- Admins keep direct table access for question management.
+DROP POLICY IF EXISTS "Admins can manage quiz questions" ON public.quiz_questions;
+CREATE POLICY "Admins can manage quiz questions"
+ON public.quiz_questions
+FOR ALL
+TO authenticated
+USING (public.has_role(auth.uid(), 'admin'::app_role) OR public.is_master_admin(auth.uid()))
+WITH CHECK (public.has_role(auth.uid(), 'admin'::app_role) OR public.is_master_admin(auth.uid()));
+
+DROP POLICY IF EXISTS "Admins can view all quiz questions" ON public.quiz_questions;
+CREATE POLICY "Admins can view all quiz questions"
+ON public.quiz_questions
+FOR SELECT
+TO authenticated
+USING (public.has_role(auth.uid(), 'admin'::app_role) OR public.is_master_admin(auth.uid()));
+
 -- 2) Hide answer-bearing JSON until a review is allowed.
 CREATE OR REPLACE FUNCTION public.strip_hotspot_answers(p_regions jsonb)
 RETURNS jsonb
@@ -46,7 +62,10 @@ REVOKE ALL ON FUNCTION public.strip_hotspot_answers(jsonb) FROM PUBLIC, anon, au
 REVOKE ALL ON FUNCTION public.strip_drag_item_answers(jsonb) FROM PUBLIC, anon, authenticated;
 
 -- 3) Quiz reader: enrolment or admin; answers only after an attempt (or admin).
-CREATE OR REPLACE FUNCTION public.get_quiz_questions(_quiz_id uuid)
+-- Return columns changed (difficulty_level is text), so drop the old signature first.
+DROP FUNCTION IF EXISTS public.get_quiz_questions(uuid);
+
+CREATE FUNCTION public.get_quiz_questions(_quiz_id uuid)
 RETURNS TABLE (
   id uuid,
   quiz_id uuid,
@@ -63,7 +82,7 @@ RETURNS TABLE (
   hotspot_regions jsonb,
   drag_items jsonb,
   drag_targets jsonb,
-  difficulty_level integer,
+  difficulty_level text,
   syllabus_area_index integer,
   created_at timestamptz
 )
@@ -123,7 +142,6 @@ BEGIN
     qq.created_at
   FROM public.quiz_questions qq
   WHERE qq.quiz_id = _quiz_id
-    AND (qq.deleted_at IS NULL OR _is_admin)
   ORDER BY qq.order_index;
 END;
 $$;
@@ -203,7 +221,6 @@ BEGIN
     LEFT JOIN mastery_data md ON qq.syllabus_area_index = md.syllabus_area_index
     WHERE q.course_id = p_course_id
       AND qq.is_practice_pool = true
-      AND qq.deleted_at IS NULL
       AND qq.id NOT IN (SELECT ra.question_id FROM recent_attempts ra)
   ),
   prioritized AS (
@@ -266,7 +283,6 @@ BEGIN
   JOIN public.quizzes q ON q.id = qq.quiz_id
   WHERE q.course_id = p_course_id
     AND qq.is_practice_pool = true
-    AND qq.deleted_at IS NULL
   GROUP BY qq.syllabus_area_index, COALESCE(qq.difficulty_level, 'medium');
 END;
 $$;
