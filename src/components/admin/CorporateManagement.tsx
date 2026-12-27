@@ -78,20 +78,17 @@ const CorporateManagement = () => {
   const fetchEnrollments = async () => {
     const { data, error } = await supabase
       .from("corporate_enrollments")
-      .select(`
-        id,
-        user_id,
-        corporate_account_id,
-        enrolled_at,
-        profiles:user_id (
-          full_name
-        )
-      `);
+      .select("id, user_id, corporate_account_id, enrolled_at");
 
     if (!error && data) {
-      const transformed = (data || []).map((e: any) => ({
+      const userIds = data.map((e) => e.user_id);
+      const { data: profilesData } = userIds.length > 0
+        ? await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds)
+        : { data: [] as { user_id: string; full_name: string | null }[] };
+      const profileByUserId = new Map((profilesData || []).map((profile) => [profile.user_id, profile]));
+      const transformed = data.map((e) => ({
         ...e,
-        profile: e.profiles,
+        profile: profileByUserId.get(e.user_id) ?? null,
       }));
       setEnrollments(transformed);
     }

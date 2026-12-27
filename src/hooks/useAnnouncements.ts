@@ -22,7 +22,7 @@ export const useAnnouncements = () => {
     queryKey: ["announcements_active"],
     queryFn: async () => {
       const now = new Date().toISOString();
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("announcements")
         .select("*")
         .eq("is_active", true)

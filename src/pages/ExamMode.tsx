@@ -180,7 +180,7 @@ const ExamMode = () => {
   const calculateScore = () => {
     let correct = 0;
     questions.forEach((q, index) => {
-      if (isAnswerCorrect(q as any, selectedAnswers[index])) {
+      if (isAnswerCorrect(q, selectedAnswers[index])) {
         correct++;
       }
     });
@@ -298,7 +298,7 @@ const ExamMode = () => {
           <div className="space-y-4">
             {questions.map((q, index) => {
               const userAnswer = selectedAnswers[index];
-              const correct = isAnswerCorrect(q as any, userAnswer);
+              const correct = isAnswerCorrect(q, userAnswer);
               const wasFlagged = flaggedQuestions.has(index);
 
               return (
@@ -325,7 +325,7 @@ const ExamMode = () => {
                   </div>
                   <div className="ml-9">
                     <QuestionRenderer
-                      question={q as any}
+                      question={q}
                       answer={userAnswer}
                       onAnswerChange={() => {}}
                       showResult={true}
@@ -458,7 +458,7 @@ const ExamMode = () => {
               </p>
 
               <QuestionRenderer
-                question={question as any}
+                question={question}
                 answer={selectedAnswers[currentQuestion] ?? null}
                 onAnswerChange={handleAnswerChange}
                 showResult={false}

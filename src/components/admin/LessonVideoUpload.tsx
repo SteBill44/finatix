@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, Video, X, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getErrorMessage } from "@/lib/errorHandling";
 
 interface LessonVideoUploadProps {
   lessonId: string;
@@ -106,10 +107,10 @@ const LessonVideoUpload = ({
       });
 
       onVideoUploaded(urlData.publicUrl);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Upload failed",
-        description: error.message,
+        description: getErrorMessage(error, "Upload failed"),
         variant: "destructive",
       });
     } finally {
@@ -143,10 +144,10 @@ const LessonVideoUpload = ({
       });
 
       onVideoRemoved();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Failed to remove video",
-        description: error.message,
+        description: getErrorMessage(error, "Failed to remove video"),
         variant: "destructive",
       });
     }

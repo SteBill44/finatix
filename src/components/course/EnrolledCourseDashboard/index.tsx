@@ -194,8 +194,8 @@ const EnrolledCourseDashboard = ({
           totalAreas={totalAreas}
           areasStarted={areasStarted}
           radarColor={radarColor}
-          weakestAreas={weakestAreas as any}
-          strongestAreas={strongestAreas as any}
+          weakestAreas={weakestAreas}
+          strongestAreas={strongestAreas}
         />
 
         <div className="lg:col-span-2 space-y-4">

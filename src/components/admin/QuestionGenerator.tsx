@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { getErrorMessage } from "@/lib/errorHandling";
 
 interface Course {
   id: string;
@@ -72,9 +73,9 @@ const QuestionGenerator = () => {
           try {
             const result = await generateQuestions(selectedCourseId, "lesson_quiz", lessons[i].id);
             setResults(prev => [...prev, { type: `Quiz: ${lessons[i].title}`, count: result.questionsGenerated, success: true }]);
-          } catch (err: any) {
+          } catch (err: unknown) {
             setResults(prev => [...prev, { type: `Quiz: ${lessons[i].title}`, count: 0, success: false }]);
-            if (err.message?.includes("Rate limited")) {
+            if (getErrorMessage(err, "").includes("Rate limited")) {
               toast({ title: "Rate limited", description: "Waiting 60s before continuing...", variant: "destructive" });
               await new Promise(r => setTimeout(r, 60000));
               i--; // Retry
@@ -88,9 +89,9 @@ const QuestionGenerator = () => {
           try {
             const result = await generateQuestions(selectedCourseId, "mock_exam");
             setResults(prev => [...prev, { type: `Mock Exam ${i + 1}`, count: result.questionsGenerated, success: true }]);
-          } catch (err: any) {
+          } catch (err: unknown) {
             setResults(prev => [...prev, { type: `Mock Exam ${i + 1}`, count: 0, success: false }]);
-            if (err.message?.includes("Rate limited")) {
+            if (getErrorMessage(err, "").includes("Rate limited")) {
               await new Promise(r => setTimeout(r, 60000));
               i--;
             }
@@ -108,9 +109,9 @@ const QuestionGenerator = () => {
           try {
             const result = await generateQuestions(selectedCourseId, "practice", undefined, i);
             setResults(prev => [...prev, { type: `Practice Batch ${i + 1}`, count: result.questionsGenerated, success: true }]);
-          } catch (err: any) {
+          } catch (err: unknown) {
             setResults(prev => [...prev, { type: `Practice Batch ${i + 1}`, count: 0, success: false }]);
-            if (err.message?.includes("Rate limited")) {
+            if (getErrorMessage(err, "").includes("Rate limited")) {
               await new Promise(r => setTimeout(r, 60000));
               i--;
             }
@@ -119,8 +120,8 @@ const QuestionGenerator = () => {
       }
 
       toast({ title: "Generation complete!", description: "Questions have been created." });
-    } catch (err: any) {
-      toast({ title: "Generation failed", description: err.message, variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Generation failed", description: getErrorMessage(err, "Generation failed"), variant: "destructive" });
     } finally {
       setGenerating(false);
     }

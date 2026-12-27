@@ -121,13 +121,22 @@ export function from<T extends TableName>(table: T) {
 /**
  * RPC call with tracking
  */
-export async function rpc<T = unknown>(
-  fnName: string,
-  params?: Record<string, unknown>
+type PublicFunctions = Database["public"]["Functions"];
+
+export async function rpc<
+  T = unknown,
+  FnName extends keyof PublicFunctions & string = keyof PublicFunctions & string,
+>(
+  fnName: FnName,
+  params?: PublicFunctions[FnName]["Args"]
 ): Promise<ApiResult<T>> {
-  return tracked(`rpc:${fnName}`, () => 
-    supabase.rpc(fnName as any, params as any)
-  );
+  return tracked<T>(`rpc:${fnName}`, async () => {
+    const { data, error } = await supabase.rpc(
+      fnName,
+      params as PublicFunctions[FnName]["Args"],
+    );
+    return { data: (data ?? null) as T | null, error };
+  });
 }
 
 /**

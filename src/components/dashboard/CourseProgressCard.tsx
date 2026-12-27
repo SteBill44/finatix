@@ -6,6 +6,7 @@ import { Play, CheckCircle, ArrowRight, UserMinus, Target } from "lucide-react";
 import { useLessons, useLessonProgress, useUnenrollFromCourse } from "@/hooks/useStudentProgress";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errorHandling";
 import {
   Tooltip,
   TooltipContent,
@@ -77,8 +78,8 @@ const CourseProgressCard = ({ enrollment }: CourseProgressCardProps) => {
       await unenrollMutation.mutateAsync(enrollment.course_id);
       toast.success(`Unenrolled from ${enrollment.courses.title}`);
       setShowUnenrollDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to unenroll");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to unenroll"));
     }
   };
 

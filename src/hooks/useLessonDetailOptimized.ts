@@ -2,6 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { queryKeys } from "@/lib/queryKeys";
+import type { Database } from "@/integrations/supabase/types";
+
+type LessonRow = Database["public"]["Tables"]["lessons"]["Row"];
+type CourseRow = Database["public"]["Tables"]["courses"]["Row"];
+type LessonProgressRow = Database["public"]["Tables"]["lesson_progress"]["Row"];
+type QuizRow = Database["public"]["Tables"]["quizzes"]["Row"];
 
 interface LessonResource {
   id: string;
@@ -14,11 +20,11 @@ interface LessonResource {
 }
 
 export interface LessonDetailResponse {
-  lesson: Array<{ [key: string]: any }>;
-  course: Array<{ [key: string]: any }>;
-  progress: Array<{ [key: string]: any }> | null;
+  lesson: LessonRow[];
+  course: CourseRow[];
+  progress: LessonProgressRow[] | null;
   resources: LessonResource[];
-  quizzes: Array<{ [key: string]: any }>;
+  quizzes: QuizRow[];
 }
 
 export const useLessonDetailOptimized = (lessonId: string) => {

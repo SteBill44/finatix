@@ -73,7 +73,7 @@ const InterestManagement = () => {
       toast({ title: "Error fetching registrations", description: error.message, variant: "destructive" });
     } else {
       // Transform the data to flatten the courses relationship
-      const transformed = (data || []).map((reg: any) => ({
+      const transformed = (data || []).map((reg) => ({
         ...reg,
         course: reg.courses,
       }));

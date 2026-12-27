@@ -218,7 +218,7 @@ const QuestionBulkImport = () => {
         .order("order_index", { ascending: false })
         .limit(1);
 
-      let orderIndex = (existingQuestions?.[0]?.order_index || 0) + 1;
+      const orderIndex = (existingQuestions?.[0]?.order_index || 0) + 1;
 
       // Import in batches
       const batchSize = 10;

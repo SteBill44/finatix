@@ -100,7 +100,7 @@ const AdminImageDropZone = ({
 
         onImageUpdated(urlData.publicUrl);
         toast.success("Image updated successfully");
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Upload failed:", err);
         toast.error("Failed to upload image");
       } finally {

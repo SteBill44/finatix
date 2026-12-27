@@ -17,6 +17,26 @@ export interface AppError {
   retryable: boolean;
 }
 
+/** Read a message from an unknown thrown value without assuming it is an Error. */
+export function getErrorMessage(error: unknown, fallback = "Something went wrong"): string {
+  if (typeof error === "string" && error.trim()) return error;
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const message = (error as { message: unknown }).message;
+    if (typeof message === "string" && message) return message;
+  }
+  return fallback;
+}
+
+/** Read a Postgres/Supabase error code from an unknown thrown value. */
+export function getErrorCode(error: unknown): string | undefined {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    const code = (error as { code: unknown }).code;
+    if (typeof code === "string" && code) return code;
+  }
+  return undefined;
+}
+
 // Parse Supabase/API errors into user-friendly messages
 export function parseError(error: unknown): AppError {
   if (!error) {

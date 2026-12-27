@@ -1,4 +1,5 @@
 import { trackEvent } from "@/lib/analytics";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { useCourseContentStatus } from "@/hooks/useCourseContentStatus";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -100,7 +101,7 @@ const Lesson = () => {
 
   // Check if user has passed the lesson quiz (score >= 50%)
   const hasPassedLessonQuiz = lessonQuizAttempts?.some(
-    (a: any) => a.score > 0 && a.max_score > 0 && (a.score / a.max_score) >= 0.5
+    (a) => a.score > 0 && a.max_score > 0 && (a.score / a.max_score) >= 0.5
   ) ?? false;
 
   // Handle resource download with tracking (private bucket -> signed URL)
@@ -188,8 +189,8 @@ const Lesson = () => {
           navigate(`/courses/${courseId}/lesson/${nextLesson.id}`);
         }, 1000);
       }
-    } catch (error: any) {
-      toast.error(error.message || "Failed to mark lesson complete");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to mark lesson complete"));
     }
   };
 

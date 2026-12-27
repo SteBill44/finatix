@@ -11,6 +11,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Pencil, Trash2, Plus, ChevronDown, ChevronRight, Link } from "lucide-react";
 import { QuestionType, HotspotRegion, DragItem, DragTarget } from "@/hooks/useQuizzes";
 import QuestionDialog, { QuestionFormState } from "./questions/QuestionDialog";
+import type { Database, Json } from "@/integrations/supabase/types";
+
+type QuizQuestionInsert = Database["public"]["Tables"]["quiz_questions"]["Insert"];
 
 interface Quiz {
   id: string;
@@ -128,20 +131,20 @@ const QuestionManagement = () => {
       return;
     }
 
-    const transformed: QuizQuestion[] = (data || []).map((q: any) => ({
+    const transformed: QuizQuestion[] = (data || []).map((q) => ({
       id: q.id,
       quiz_id: q.quiz_id,
       question: q.question,
       question_type: (q.question_type || "multiple_choice") as QuestionType,
       options: q.options as string[],
       correct_answer: q.correct_answer,
-      correct_answers: q.correct_answers,
-      number_answer: q.number_answer,
-      number_tolerance: q.number_tolerance,
-      image_url: q.image_url,
-      hotspot_regions: q.hotspot_regions as HotspotRegion[],
-      drag_items: q.drag_items as DragItem[],
-      drag_targets: q.drag_targets as DragTarget[],
+      correct_answers: q.correct_answers ?? undefined,
+      number_answer: q.number_answer ?? undefined,
+      number_tolerance: q.number_tolerance ?? undefined,
+      image_url: q.image_url ?? undefined,
+      hotspot_regions: (q.hotspot_regions as unknown as HotspotRegion[] | null) ?? undefined,
+      drag_items: (q.drag_items as unknown as DragItem[] | null) ?? undefined,
+      drag_targets: (q.drag_targets as unknown as DragTarget[] | null) ?? undefined,
       explanation: q.explanation,
       order_index: q.order_index,
     }));
@@ -214,7 +217,7 @@ const QuestionManagement = () => {
       return;
     }
 
-    const payload: any = {
+    const payload: QuizQuestionInsert = {
       quiz_id: selectedQuizId,
       question: form.question,
       question_type: form.question_type,
@@ -231,9 +234,9 @@ const QuestionManagement = () => {
     }
     if (form.question_type === "hotspot") {
       payload.image_url = form.image_url;
-      payload.hotspot_regions = form.hotspot_regions;
+      payload.hotspot_regions = form.hotspot_regions as unknown as Json;
     }
-    if (form.question_type === "drag_drop") payload.drag_items = form.drag_items;
+    if (form.question_type === "drag_drop") payload.drag_items = form.drag_items as unknown as Json;
 
     if (editingQuestion) {
       const { error } = await supabase.from("quiz_questions").update(payload).eq("id", editingQuestion.id);

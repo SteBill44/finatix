@@ -14,7 +14,7 @@ interface AuthError {
   type: "auth" | "network" | "unknown";
 }
 
-interface AuthContextType {
+export interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useDiscussions, useCreateDiscussion, useVotePost, useDiscussionReplies } from "@/hooks/useDiscussions";
+import { useDiscussions, useCreateDiscussion, useVotePost, useDiscussionReplies, type DiscussionPost } from "@/hooks/useDiscussions";
+import type { User as AuthUser } from "@supabase/supabase-js";
 import Layout from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -311,11 +312,11 @@ const Discussions = () => {
 
 // Discussion Card Component
 interface DiscussionCardProps {
-  post: any;
+  post: DiscussionPost;
   isExpanded: boolean;
   onToggleExpand: () => void;
   onVote: (postId: string, voteType: "up" | "down") => void;
-  user: any;
+  user: AuthUser | null;
   courseId: string;
 }
 
@@ -449,7 +450,7 @@ const DiscussionCard = ({
                   </div>
                 ) : (
                   <div className="space-y-4 mb-4">
-                    {replies.map((reply: any) => (
+                    {replies.map((reply) => (
                       <div
                         key={reply.id}
                         className="pl-4 border-l-2 border-muted"

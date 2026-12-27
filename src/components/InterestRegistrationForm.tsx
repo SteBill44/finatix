@@ -44,7 +44,7 @@ const InterestRegistrationForm = ({ courseId, courseName }: InterestRegistration
         toast.success("Thanks, your interest is registered.");
         setIsRegistered(true);
       }
-    } catch (error: any) {
+    } catch {
       // Never pretend it worked: keep the form open so they can retry.
       toast.error("We couldn't save your details. Please try again.");
     } finally {

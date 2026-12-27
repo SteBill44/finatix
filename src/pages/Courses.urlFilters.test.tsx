@@ -3,7 +3,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-vi.mock("@/components/layout/Layout", () => ({ default: ({ children }: any) => <div>{children}</div> }));
+vi.mock("@/components/layout/Layout", () => ({
+  default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
 vi.mock("@/components/SEOHead", () => ({ default: () => null }));
 vi.mock("@/components/JsonLd", () => ({ default: () => null }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));

@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface RecentNotification {
@@ -48,7 +49,7 @@ export default function NotificationsBroadcast() {
   const { data: recent = [], isLoading } = useQuery({
     queryKey: ["admin_recent_notifications"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("notifications")
         .select("id, title, message, type, created_at")
         .order("created_at", { ascending: false })
@@ -81,14 +82,14 @@ export default function NotificationsBroadcast() {
 
   const broadcast = useMutation({
     mutationFn: async () => {
-      const { data, error } = await (supabase as any).rpc("broadcast_notification_targeted", {
+      const { data, error } = await supabase.rpc("broadcast_notification_targeted", {
         p_title: title.trim(),
         p_message: message.trim(),
         p_type: type,
         p_data: null,
         p_audience: audience,
-        p_course_ids: needsCourses && selectedCourseIds.length > 0 ? selectedCourseIds : null,
-        p_role: audience === "role" ? role : null,
+        p_course_ids: needsCourses && selectedCourseIds.length > 0 ? selectedCourseIds : undefined,
+        p_role: audience === "role" ? role : undefined,
       });
       if (error) throw error;
       return data as number;
@@ -102,7 +103,7 @@ export default function NotificationsBroadcast() {
       queryClient.invalidateQueries({ queryKey: ["notifications_inbox"] });
       queryClient.invalidateQueries({ queryKey: ["notifications_unread_count"] });
     },
-    onError: (e: any) => toast.error(e?.message || "Failed to send notification"),
+    onError: (e: unknown) => toast.error(getErrorMessage(e, "Failed to send notification")),
   });
 
   const handleSend = () => {

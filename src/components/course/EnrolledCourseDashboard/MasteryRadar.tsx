@@ -8,6 +8,15 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/EmptyState";
 import { getScoreColor, wrapSubtitle, type SyllabusArea } from "./helpers";
 
+interface RadarTickProps {
+  x?: number;
+  y?: number;
+  cx?: number;
+  cy?: number;
+  index?: number;
+  payload?: { value?: string };
+}
+
 interface RadarDatum {
   area: string;
   labelPrefix: string;
@@ -93,7 +102,7 @@ export const MasteryRadar = ({
                 <PolarAngleAxis
                   dataKey="area"
                   tickLine={false}
-                  tick={({ x, y, payload, cx: chartCx, cy: chartCy, index }: any) => {
+                  tick={({ x = 0, y = 0, cx: chartCx, cy: chartCy, index = 0, payload }: RadarTickProps) => {
                     const dx = x - (chartCx || 0);
                     const dy = y - (chartCy || 0);
                     const dist = Math.sqrt(dx * dx + dy * dy);
@@ -105,9 +114,9 @@ export const MasteryRadar = ({
                     const anchor =
                       Math.abs(dx) < 12 ? "middle" : dx > 0 ? "start" : "end";
 
-                    const datum: any = radarData[index] || {};
-                    const prefix: string = datum.labelPrefix || "";
-                    const subtitle: string = datum.labelSubtitle || datum.fullTitle || "";
+                    const datum = radarData[index];
+                    const prefix: string = datum?.labelPrefix || "";
+                    const subtitle: string = datum?.labelSubtitle || datum?.fullTitle || "";
                     const maxChars = isMobile ? 12 : 16;
                     const lines = wrapSubtitle(subtitle, maxChars, 2);
 
@@ -161,7 +170,7 @@ export const MasteryRadar = ({
                             fill="hsl(var(--muted-foreground))"
                             fontSize={subSize}
                           >
-                            {payload.value}
+                            {payload?.value}
                           </text>
                         )}
                       </g>

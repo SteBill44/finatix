@@ -30,6 +30,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { funnel } from "@/lib/analytics";
 import CIMAProfileModal from "@/components/CIMAProfileModal";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/errorHandling";
 import { 
   Clock, 
   Users, 
@@ -313,11 +314,11 @@ const CourseDetail = () => {
     try {
       await enrollMutation.mutateAsync(course.id);
       toast.success(`Successfully enrolled in ${course.title}!`);
-    } catch (error: any) {
-      if (error.message?.includes("duplicate")) {
+    } catch (error: unknown) {
+      if (getErrorMessage(error, "").includes("duplicate")) {
         toast.info("You're already enrolled in this course");
       } else {
-        toast.error(error.message || "Failed to enroll");
+        toast.error(getErrorMessage(error, "Failed to enroll"));
       }
     }
   };
@@ -356,8 +357,8 @@ const CourseDetail = () => {
       await unenrollMutation.mutateAsync(course.id);
       toast.success(`Unenrolled from ${course.title}`);
       setShowUnenrollDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to unenroll");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to unenroll"));
     }
   };
 

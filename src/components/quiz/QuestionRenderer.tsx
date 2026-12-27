@@ -38,7 +38,7 @@ export interface Question {
   hotspot_regions?: HotspotRegion[];
   drag_items?: DragItem[];
   drag_targets?: DragTarget[];
-  explanation?: string;
+  explanation?: string | null;
 }
 
 export interface HotspotRegion {

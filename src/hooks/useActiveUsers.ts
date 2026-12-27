@@ -13,7 +13,7 @@ const getVisitorId = () => {
 };
 
 // Shared state so multiple consumers see the same counts
-let sharedState = {
+const sharedState = {
   activeUserCount: 0,
   activeVisitorCount: 0,
   isConnected: false,

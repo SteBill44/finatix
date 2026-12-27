@@ -20,7 +20,7 @@ export const useNotificationsInbox = () => {
   return useQuery({
     queryKey: ["notifications_inbox", user?.id],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("notifications")
         .select("*")
         .eq("user_id", user!.id)
@@ -41,7 +41,7 @@ export const useUnreadNotificationCount = () => {
   return useQuery({
     queryKey: ["notifications_unread_count", user?.id],
     queryFn: async () => {
-      const { count, error } = await (supabase as any)
+      const { count, error } = await supabase
         .from("notifications")
         .select("id", { count: "exact", head: true })
         .eq("user_id", user!.id)
@@ -61,7 +61,7 @@ export const useMarkNotificationRead = () => {
 
   return useMutation({
     mutationFn: async (notificationId: string) => {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("notifications")
         .update({ is_read: true, read_at: new Date().toISOString() })
         .eq("id", notificationId)
@@ -82,7 +82,7 @@ export const useMarkAllNotificationsRead = () => {
 
   return useMutation({
     mutationFn: async () => {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("notifications")
         .update({ is_read: true, read_at: new Date().toISOString() })
         .eq("user_id", user!.id)

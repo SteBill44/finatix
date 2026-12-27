@@ -200,7 +200,7 @@ const reportClaimFailure = (name: string) => (problem: unknown) => {
 
 const claimGuestPurchase = (name: "claim_guest_purchases" | "claim_guest_membership") => {
   const report = reportClaimFailure(name);
-  void Promise.resolve((supabase.rpc as any)(name)).then(
+  void Promise.resolve(supabase.rpc(name)).then(
     ({ error }: { error: unknown }) => {
       if (error) report(error);
     },
