@@ -7,14 +7,14 @@
     <!-- Content Security Policy: restricts what resources the browser will load -->
     <meta http-equiv="Content-Security-Policy" content="
       default-src 'self';
-      script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://js.stripe.com;
+      script-src 'self' 'wasm-unsafe-eval' 'sha256-q1+DaXsZUnEJs3jpN9ZoWp6ypK1xBwXiRxG+C31xOUA=' https://www.googletagmanager.com https://js.stripe.com;
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-      img-src 'self' https: data: blob:;
-      font-src 'self' https: data:;
-      connect-src 'self' https://itsbzlmixdigsbzuzpbi.supabase.co wss://itsbzlmixdigsbzuzpbi.supabase.co https://ai.gateway.lovable.dev https://www.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://api.stripe.com https://js.stripe.com https://merchant-ui-api.stripe.com;
-      media-src 'self' https: blob:;
+      img-src 'self' data: blob: https:;
+      font-src 'self' data: https://fonts.gstatic.com;
+      connect-src 'self' https://itsbzlmixdigsbzuzpbi.supabase.co wss://itsbzlmixdigsbzuzpbi.supabase.co https://ai.gateway.lovable.dev https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://api.stripe.com https://js.stripe.com https://merchant-ui-api.stripe.com https://m.stripe.network https://r.stripe.com https://q.stripe.com;
+      media-src 'self' blob: https://itsbzlmixdigsbzuzpbi.supabase.co;
       worker-src 'self' blob:;
-      frame-src 'self' https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com;
+      frame-src 'self' blob: https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://m.stripe.network;
       object-src 'none';
       base-uri 'self';
       form-action 'self' https://checkout.stripe.com https://hooks.stripe.com;

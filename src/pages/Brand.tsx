@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";

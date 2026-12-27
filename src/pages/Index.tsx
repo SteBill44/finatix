@@ -7,7 +7,8 @@ import PlatformExperience from "@/components/home/PlatformExperience";
 import WhatIsCIMA from "@/components/home/WhatIsCIMA";
 import WhereToStart from "@/components/home/WhereToStart";
 import QualificationDisclosure from "@/components/credibility/QualificationDisclosure";
-import FAQ, { HOME_FAQS } from "@/components/home/FAQ";
+import FAQ from "@/components/home/FAQ";
+import { HOME_FAQS } from "@/components/home/homeFaqs";
 import FinalCTA from "@/components/home/FinalCTA";
 
 const BASE_URL = "https://finatix.io";

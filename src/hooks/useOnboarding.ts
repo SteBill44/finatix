@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { from } from "@/lib/api/client";
 
 const storageKey = (userId: string) => `finatix-onboarding-completed:${userId}`;

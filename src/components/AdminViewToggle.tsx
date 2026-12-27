@@ -1,6 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAdminView } from "@/contexts/AdminViewContext";
+import { useAdminView } from "@/contexts/admin-view";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import {
   Tooltip,

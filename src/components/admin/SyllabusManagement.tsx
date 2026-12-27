@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -42,17 +42,7 @@ const SyllabusManagement = () => {
   const [syllabusAreas, setSyllabusAreas] = useState<SyllabusArea[]>([]);
   const [editingAreaIndex, setEditingAreaIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetchCourses();
-  }, []);
-
-  useEffect(() => {
-    if (selectedCourseId) {
-      fetchSyllabus(selectedCourseId);
-    }
-  }, [selectedCourseId]);
-
-  const fetchCourses = async () => {
+  const fetchCourses = useCallback(async () => {
     const { data, error } = await supabase
       .from("courses")
       .select("id, title, slug")
@@ -63,9 +53,9 @@ const SyllabusManagement = () => {
     } else {
       setCourses(data || []);
     }
-  };
+  }, [toast]);
 
-  const fetchSyllabus = async (courseId: string) => {
+  const fetchSyllabus = useCallback(async (courseId: string) => {
     setLoading(true);
     const { data, error } = await supabase
       .from("course_syllabuses")
@@ -89,7 +79,17 @@ const SyllabusManagement = () => {
       setSyllabusAreas([]);
     }
     setLoading(false);
-  };
+  }, [toast]);
+
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
+
+  useEffect(() => {
+    if (selectedCourseId) {
+      fetchSyllabus(selectedCourseId);
+    }
+  }, [selectedCourseId, fetchSyllabus]);
 
   const handleSave = async () => {
     if (!selectedCourseId) return;

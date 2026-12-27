@@ -22,8 +22,6 @@ import { awaitingMfaCode, peekReturnTo } from "@/lib/returnTo";
 
 import PageTransition from "@/components/PageTransition";
 import AnalyticsProvider from "@/components/AnalyticsProvider";
-import CookieConsent from "@/components/CookieConsent";
-
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { NoIndex } from "@/components/SEOHead";
@@ -55,6 +53,7 @@ const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
 const HelpCentre = lazy(() => import("./pages/HelpCentre"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const CertificatePreviewPage = lazy(() => import("./pages/CertificatePreviewPage"));
+const CookieConsent = lazy(() => import("@/components/CookieConsent"));
 const CertificateVerify = lazy(() => import("./pages/CertificateVerify"));
 const Certificates = lazy(() => import("./pages/Certificates"));
 const Referrals = lazy(() => import("./pages/Referrals"));
@@ -278,7 +277,9 @@ const App = () => {
                       <SmoothScroll />
                       <ScrollToTop />
                       <AnimatedRoutes />
-                      <CookieConsent />
+                      <Suspense fallback={null}>
+                        <CookieConsent />
+                      </Suspense>
                     </PerformanceProvider>
                   </BrowserRouter>
                 </TooltipProvider>

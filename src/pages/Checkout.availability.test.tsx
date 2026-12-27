@@ -6,7 +6,7 @@ import Checkout from "./Checkout";
 const priceState = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 
 vi.mock("@/hooks/useVerifiedPrice", () => ({ useVerifiedPrice: () => priceState.current }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", email: "student@example.com" } }) }));
+vi.mock("@/contexts/auth-context", () => ({ useAuth: () => ({ user: { id: "u1", email: "student@example.com" } }) }));
 vi.mock("@/hooks/useSubscription", () => ({
   useSubscription: () => ({ isActive: false, openBillingPortal: vi.fn(), isOpeningPortal: false }),
 }));

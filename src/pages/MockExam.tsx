@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useQuizWithQuestions } from "@/hooks/useQuizzes";
 import { useSubmitQuiz } from "@/hooks/useSubmitQuiz";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { toast } from "sonner";
 import ExamCalculator from "@/components/quiz/ExamCalculator";
 import ExamTimer from "@/components/quiz/ExamTimer";

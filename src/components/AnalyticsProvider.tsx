@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { useCookieConsent } from "@/contexts/CookieConsentContext";
-import { useAuth } from "@/contexts/AuthContext";
+import { useCookieConsent } from "@/contexts/cookie-consent";
+import { useAuth } from "@/contexts/auth-context";
 import { loadGA, trackPageview, funnel, getUtmParams, setAnalyticsUser } from "@/lib/analytics";
 import { isAnalyticsConfigured } from "@/config/analytics";
 

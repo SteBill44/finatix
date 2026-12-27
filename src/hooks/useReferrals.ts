@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { from, rpc } from '@/lib/api/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/auth-context';
 
 export const CREDITS_TO_DISCOUNT_RATE = 10;
 export const MAX_DISCOUNT_PERCENT = 50;

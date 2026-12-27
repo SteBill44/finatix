@@ -2,7 +2,7 @@ import { useState } from "react";
 import { X, Info, AlertTriangle, CheckCircle, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAnnouncements, type Announcement } from "@/hooks/useAnnouncements";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 
 const typeConfig = {
   info: {

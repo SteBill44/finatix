@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppRole, useIsMasterAdmin } from "@/hooks/useUserRole";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,11 +43,7 @@ const UserManagement = () => {
   const [selectedUserToAdd, setSelectedUserToAdd] = useState<string | null>(null);
   const [roleToAdd, setRoleToAdd] = useState<AppRole>("admin");
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoadingUsers(true);
     const { data: profiles, error: profilesError } = await supabase
       .from("profiles")
@@ -79,7 +75,11 @@ const UserManagement = () => {
 
     setUsers(usersWithRoles);
     setLoadingUsers(false);
-  };
+  }, [toast]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   const handleAssignRole = async () => {
     if (!selectedUserId) return;

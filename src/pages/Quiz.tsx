@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useQuizWithQuestions, QuizQuestion } from "@/hooks/useQuizzes";
 import { useSubmitQuiz } from "@/hooks/useSubmitQuiz";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { toast } from "sonner";
-import QuestionRenderer, { Answer, isAnswerCorrect } from "@/components/quiz/QuestionRenderer";
+import QuestionRenderer, { Answer } from "@/components/quiz/QuestionRenderer";
+import { isAnswerCorrect } from "@/components/quiz/questionScoring";
 import QuizFocusHeader from "@/components/quiz/QuizFocusHeader";
 import QuestionProgressGrid from "@/components/quiz/QuestionProgressGrid";
 import {

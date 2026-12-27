@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
@@ -82,14 +82,7 @@ const UserDetailSheet = ({ userId, userRole, open, onOpenChange }: UserDetailShe
   const [selectedCourseToEnroll, setSelectedCourseToEnroll] = useState<string>("");
   const [enrolling, setEnrolling] = useState(false);
 
-  useEffect(() => {
-    if (userId && open) {
-      fetchUserDetails();
-      fetchAllCourses();
-    }
-  }, [userId, open]);
-
-  const fetchUserDetails = async () => {
+  const fetchUserDetails = useCallback(async () => {
     if (!userId) return;
     setLoading(true);
 
@@ -168,9 +161,9 @@ const UserDetailSheet = ({ userId, userRole, open, onOpenChange }: UserDetailShe
     }
 
     setLoading(false);
-  };
+  }, [userId]);
 
-  const fetchAllCourses = async () => {
+  const fetchAllCourses = useCallback(async () => {
     const { data } = await supabase
       .from("courses")
       .select("id, title, level")
@@ -179,7 +172,14 @@ const UserDetailSheet = ({ userId, userRole, open, onOpenChange }: UserDetailShe
     if (data) {
       setAllCourses(data);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (userId && open) {
+      fetchUserDetails();
+      fetchAllCourses();
+    }
+  }, [userId, open, fetchUserDetails, fetchAllCourses]);
 
   const toggleCourseExpanded = (courseId: string) => {
     const newExpanded = new Set(expandedCourses);

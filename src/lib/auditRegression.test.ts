@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { isProfileComplete, normaliseCimaId } from "@/lib/profile";
 import { canPurchase, isInDevelopment, type CourseContentStatus } from "@/hooks/useCourseContentStatus";
 import { isPriceConfirmed, subscriptionTerms } from "@/lib/checkoutState";
-import { saleGaps } from "@/components/admin/SaleReadinessPanel";
+import { saleGaps } from "@/components/admin/saleGaps";
 
 const base: CourseContentStatus = {
   course_id: "c1", is_free: false, lesson_records: 15, substantive_lessons: 0, videos: 0,

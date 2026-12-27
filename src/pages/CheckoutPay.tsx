@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, CreditCard, Lock, ShieldCheck } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import StripeEmbeddedCheckout from "@/components/StripeEmbeddedCheckout";
 import BusinessIdentity from "@/components/credibility/BusinessIdentity";
 import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";

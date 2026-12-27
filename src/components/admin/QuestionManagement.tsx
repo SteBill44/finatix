@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -86,12 +86,7 @@ const QuestionManagement = () => {
   const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
   const [form, setForm] = useState<QuestionFormState>(EMPTY_FORM);
 
-  useEffect(() => {
-    fetchQuizzes();
-    fetchLessons();
-  }, []);
-
-  const fetchLessons = async () => {
+  const fetchLessons = useCallback(async () => {
     const { data, error } = await supabase
       .from("lessons")
       .select("id, title, course_id, order_index")
@@ -102,9 +97,9 @@ const QuestionManagement = () => {
     } else {
       setLessons(data || []);
     }
-  };
+  }, [toast]);
 
-  const fetchQuizzes = async () => {
+  const fetchQuizzes = useCallback(async () => {
     setLoadingQuizzes(true);
     const { data, error } = await supabase
       .from("quizzes")
@@ -117,7 +112,12 @@ const QuestionManagement = () => {
       setQuizzes(data || []);
     }
     setLoadingQuizzes(false);
-  };
+  }, [toast]);
+
+  useEffect(() => {
+    fetchQuizzes();
+    fetchLessons();
+  }, [fetchQuizzes, fetchLessons]);
 
   const fetchQuestions = async (quizId: string) => {
     const { data, error } = await supabase

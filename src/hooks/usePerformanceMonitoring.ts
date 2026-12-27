@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { from, tracked } from "@/lib/api/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { useCookieConsent } from "@/contexts/CookieConsentContext";
+import { useAuth } from "@/contexts/auth-context";
+import { useCookieConsent } from "@/contexts/cookie-consent";
 import { queryConfigs } from "@/lib/queryConfig";
 
 interface PerformanceEntry {

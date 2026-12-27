@@ -13,6 +13,27 @@ export function useNetworkStatus() {
   const queuedRequests = useRef<QueuedRequest[]>([]);
   const { toast } = useToast();
 
+  // Process queued requests when back online
+  const processQueue = useCallback(async () => {
+    const requests = [...queuedRequests.current];
+    queuedRequests.current = [];
+
+    for (const request of requests) {
+      try {
+        await request.fn();
+      } catch (error) {
+        console.error("Failed to process queued request:", error);
+      }
+    }
+
+    if (requests.length > 0) {
+      toast({
+        title: "Requests processed",
+        description: `${requests.length} queued request(s) have been processed.`,
+      });
+    }
+  }, [toast]);
+
   // Handle online/offline events
   useEffect(() => {
     const handleOnline = () => {
@@ -44,28 +65,7 @@ export function useNetworkStatus() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, [wasOffline, toast]);
-
-  // Process queued requests when back online
-  const processQueue = useCallback(async () => {
-    const requests = [...queuedRequests.current];
-    queuedRequests.current = [];
-
-    for (const request of requests) {
-      try {
-        await request.fn();
-      } catch (error) {
-        console.error("Failed to process queued request:", error);
-      }
-    }
-
-    if (requests.length > 0) {
-      toast({
-        title: "Requests processed",
-        description: `${requests.length} queued request(s) have been processed.`,
-      });
-    }
-  }, [toast]);
+  }, [wasOffline, toast, processQueue]);
 
   // Queue a request for later retry
   const queueRequest = useCallback((fn: () => Promise<unknown>) => {

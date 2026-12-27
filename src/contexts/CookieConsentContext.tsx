@@ -1,24 +1,9 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-
-export type ConsentStatus = "accepted" | "declined" | "pending";
-
-export interface ConsentPreferences {
-  essential: boolean; // Always true - required for the site to function
-  analytics: boolean;
-  functional: boolean;
-  marketing: boolean;
-}
-
-interface CookieConsentContextType {
-  consentStatus: ConsentStatus;
-  preferences: ConsentPreferences;
-  hasConsented: boolean;
-  acceptAll: () => void;
-  declineAll: () => void;
-  updatePreferences: (preferences: Partial<ConsentPreferences>) => void;
-  resetConsent: () => void;
-  canSetCookie: (type: keyof ConsentPreferences) => boolean;
-}
+import { useState, useEffect, ReactNode } from "react";
+import {
+  CookieConsentContext,
+  type ConsentPreferences,
+  type ConsentStatus,
+} from "@/contexts/cookie-consent";
 
 const COOKIE_CONSENT_KEY = "cookie-consent-status";
 const COOKIE_PREFERENCES_KEY = "cookie-preferences";
@@ -35,16 +20,6 @@ const acceptedPreferences: ConsentPreferences = {
   analytics: true,
   functional: true,
   marketing: true,
-};
-
-const CookieConsentContext = createContext<CookieConsentContextType | undefined>(undefined);
-
-export const useCookieConsent = () => {
-  const context = useContext(CookieConsentContext);
-  if (!context) {
-    throw new Error("useCookieConsent must be used within a CookieConsentProvider");
-  }
-  return context;
 };
 
 interface CookieConsentProviderProps {

@@ -196,11 +196,7 @@ const CourseManagement = () => {
     order_index: 0,
   });
 
-  useEffect(() => {
-    fetchCourses();
-  }, []);
-
-  const fetchCourses = async () => {
+  const fetchCourses = useCallback(async () => {
     setLoadingCourses(true);
     const { data, error } = await supabase
       .from("courses")
@@ -213,7 +209,11 @@ const CourseManagement = () => {
       setCourses(data || []);
     }
     setLoadingCourses(false);
-  };
+  }, [toast]);
+
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
 
   const fetchLessons = async (courseId: string) => {
     const { data, error } = await supabase

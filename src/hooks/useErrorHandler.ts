@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { parseError, getErrorTitle, getErrorVariant, AppError } from "@/lib/errorHandling";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 
 interface ErrorHandlerOptions {
   showToast?: boolean;

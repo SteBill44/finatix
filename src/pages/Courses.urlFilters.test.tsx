@@ -8,9 +8,9 @@ vi.mock("@/components/layout/Layout", () => ({
 }));
 vi.mock("@/components/SEOHead", () => ({ default: () => null }));
 vi.mock("@/components/JsonLd", () => ({ default: () => null }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@/contexts/auth-context", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/hooks/useUserRole", () => ({ useIsAdmin: () => ({ isAdmin: false }) }));
-vi.mock("@/contexts/AdminViewContext", () => ({ useAdminView: () => ({ isStudentView: false }) }));
+vi.mock("@/contexts/admin-view", () => ({ useAdminView: () => ({ isStudentView: false }) }));
 vi.mock("@/hooks/useStudentProgress", () => ({ useEnrollments: () => ({ data: [] }), useLessonProgress: () => ({ data: [] }) }));
 vi.mock("@/hooks/useSubscription", () => ({ useSubscription: () => ({ isActive: false }) }));
 vi.mock("@/hooks/useCourseContentStatus", () => ({ useCourseContentStatus: () => ({ data: undefined }), isInDevelopment: () => false, canPurchase: () => false }));

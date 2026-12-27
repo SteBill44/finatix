@@ -15,7 +15,7 @@ import {
   Heading2
 } from "lucide-react";
 import { useLessonNotes } from "@/hooks/useLessonNotes";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 
 interface LessonNotesProps {
@@ -50,7 +50,7 @@ const LessonNotes = ({ lessonId, lessonTitle }: LessonNotesProps) => {
   }, [notes?.content, lessonId, hasUnsavedChanges]);
 
   // Handle content change with debounced save
-  const handleContentChange = (newContent: string) => {
+  const handleContentChange = useCallback((newContent: string) => {
     setContent(newContent);
     
     const isDifferentFromSaved = newContent !== lastSavedContentRef.current;
@@ -59,7 +59,7 @@ const LessonNotes = ({ lessonId, lessonTitle }: LessonNotesProps) => {
     if (user && isDifferentFromSaved) {
       saveNotes(newContent);
     }
-  };
+  }, [saveNotes, user]);
 
   // Handle manual save
   const handleSaveNow = () => {

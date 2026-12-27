@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { Progress } from "@/components/ui/progress";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Play, CheckCircle, ArrowRight } from "lucide-react";
 import { useLessons, useLessonProgress } from "@/hooks/useStudentProgress";
 

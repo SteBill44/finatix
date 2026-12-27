@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useCookieConsent } from "@/contexts/CookieConsentContext";
+import { useCookieConsent } from "@/contexts/cookie-consent";
 
 const CookieConsent = () => {
   const [showBanner, setShowBanner] = useState(false);
