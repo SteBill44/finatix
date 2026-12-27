@@ -1,7 +1,8 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
+import { clearReturnToIfReached } from "@/lib/returnTo";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -10,6 +11,12 @@ interface ProtectedRouteProps {
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const { user, loading } = useAuth();
   const location = useLocation();
+  // The full address, so filters and anchors survive the trip through sign-in.
+  const requested = `${location.pathname}${location.search}${location.hash}`;
+
+  useEffect(() => {
+    if (user) clearReturnToIfReached(requested);
+  }, [user, requested]);
 
   if (loading) {
     return (
@@ -20,7 +27,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   }
 
   if (!user) {
-    return <Navigate to="/auth" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/auth" state={{ from: requested }} replace />;
   }
 
   return <>{children}</>;

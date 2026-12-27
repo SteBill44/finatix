@@ -90,6 +90,43 @@ describe("nameSchema", () => {
     expect(nameSchema.safeParse("O'Brien").success).toBe(true);
   });
 
+  it.each(["Zoë", "Søren Ångström", "José", "Nguyễn", "李雷", "Олена", "محمد", "Zoe\u0308", "D’Arcy", "St. John"])(
+    "accepts the name %s",
+    (name) => {
+      expect(nameSchema.safeParse(name).success).toBe(true);
+    },
+  );
+
+  it.each(["<script>", "Alice@home", "Bob_1", "😀"])("rejects %s as a name", (name) => {
+    expect(nameSchema.safeParse(name).success).toBe(false);
+  });
+
+  it("tells an empty contact form what is required, not what is malformed", () => {
+    const result = validateForm(contactSchema, { name: "", email: "", subject: "", message: "" });
+    expect(result).toEqual({
+      success: false,
+      errors: {
+        name: "This field is required",
+        email: "Email is required",
+        subject: "Subject is required",
+        message: "Message is required",
+      },
+    });
+  });
+
+  it("lets a contact message through with an accented name", () => {
+    const result = contactSchema.safeParse({ name: "Zoë", email: "zoe@example.com", subject: "Access", message: "Hello" });
+    expect(result.success).toBe(true);
+  });
+
+  it("lets a sign-up through with accented names", () => {
+    const result = signupSchema.safeParse({
+      firstName: "Zoë", lastName: "Müller-Łukasz", email: "zoe@example.com",
+      password: "Str0ng!pass", confirmPassword: "Str0ng!pass",
+    });
+    expect(result.success).toBe(true);
+  });
+
   it("rejects an empty string", () => {
     expect(nameSchema.safeParse("").success).toBe(false);
   });

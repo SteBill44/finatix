@@ -18,6 +18,7 @@ import {
   learningContextDestination,
   loadLearningContext,
 } from "@/lib/learningContext";
+import { awaitingMfaCode, peekReturnTo } from "@/lib/returnTo";
 
 import PageTransition from "@/components/PageTransition";
 import AnalyticsProvider from "@/components/AnalyticsProvider";
@@ -185,7 +186,8 @@ const AnimatedRoutes = () => {
   );
 };
 
-// Redirect newly signed-in users to the dashboard when they land on public entry pages.
+// Send newly signed-in users on from the public entry pages: to the page they
+// first asked for, else the learning they chose, else the dashboard.
 const PostSignInRedirect = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -201,6 +203,11 @@ const PostSignInRedirect = () => {
           // Link any course bought before this account existed
           void supabase.rpc("claim_guest_purchases").then(() => {}, () => {});
           void (supabase.rpc as any)("claim_guest_membership").then(() => {}, () => {});
+        }
+        // An authenticator code is still owed: the sign-in form finishes the
+        // job and sends the user on once the code is accepted.
+        if (location.pathname === "/auth" && awaitingMfaCode(session)) return;
+        if (userId) {
           const { data: profile, error: profileError } = await supabase
             .from("profiles")
             .select("first_name, last_name, cima_id")
@@ -218,9 +225,10 @@ const PostSignInRedirect = () => {
         // Land them in the learning they chose before signing up, if any.
         // The choice is used once, then cleared so later sign-ins go to the
         // dashboard rather than an old course page.
+        // A protected page they were trying to open takes priority over both.
         const chosen = loadLearningContext();
         clearLearningContext();
-        navigate(learningContextDestination(chosen), { replace: true });
+        navigate(peekReturnTo() ?? learningContextDestination(chosen), { replace: true });
 
       }
     });

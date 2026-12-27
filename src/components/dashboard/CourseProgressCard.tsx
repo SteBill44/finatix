@@ -158,7 +158,7 @@ const CourseProgressCard = ({ enrollment }: CourseProgressCardProps) => {
             size="sm" 
             className={`w-full gap-2 font-semibold ${
               !isCompleted 
-                ? "bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]" 
+                ? "bg-primary hover:bg-primary-hover text-primary-foreground shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]" 
                 : ""
             }`}
           ><Link to={`/courses/${enrollment.courses.slug}`} className="flex-1">

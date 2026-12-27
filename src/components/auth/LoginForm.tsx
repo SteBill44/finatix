@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { loginSchema } from "@/lib/validation";
 import { funnel } from "@/lib/analytics";
+import { peekReturnTo } from "@/lib/returnTo";
 
 interface Props {
   onForgotPassword: () => void;
@@ -32,6 +33,17 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
   const { signIn } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // Back to the page the visitor first asked for, otherwise the dashboard.
+  // Read before signing in: the remembered page is cleared as soon as the
+  // user arrives on it, which can happen before this form finishes.
+  const returnToRef = useRef<string | null>(null);
+  const goToDestination = (isFirstSignIn: boolean | undefined) => {
+    const returnTo = returnToRef.current;
+    navigate(returnTo ?? "/dashboard", {
+      state: !returnTo && isFirstSignIn ? { firstSignIn: true } : undefined,
+    });
+  };
 
   const checkIsFirstSignIn = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -59,6 +71,7 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
     }
 
     setLoading(true);
+    returnToRef.current = peekReturnTo();
     try {
       const { error, isFirstSignIn } = await signIn(email, password, rememberMe);
       if (error) {
@@ -87,7 +100,7 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
           title: isFirstSignIn ? "Welcome to Finatix!" : "Welcome back!",
           description: "You have successfully logged in.",
         });
-        navigate("/dashboard", { state: isFirstSignIn ? { firstSignIn: true } : undefined });
+        goToDestination(isFirstSignIn);
       }
     } catch {
       toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
@@ -117,7 +130,7 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
       title: isFirstSignIn ? "Welcome to Finatix!" : "Welcome back!",
       description: "You have successfully logged in.",
     });
-    navigate("/dashboard", { state: isFirstSignIn ? { firstSignIn: true } : undefined });
+    goToDestination(isFirstSignIn);
   };
 
   const handleGoogleSignIn = async () => {

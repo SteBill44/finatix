@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { User, CreditCard, Loader2, Mail } from "lucide-react";
 import { learningContextDestination, loadLearningContext, clearLearningContext } from "@/lib/learningContext";
+import { peekReturnTo } from "@/lib/returnTo";
 
 const CompleteProfile = () => {
   const { user, loading: authLoading } = useAuth();
@@ -49,7 +50,7 @@ const CompleteProfile = () => {
       setLoadError(false);
 
       if (isProfileComplete(profile)) {
-        const dest = learningContextDestination(loadLearningContext());
+        const dest = peekReturnTo() ?? learningContextDestination(loadLearningContext());
         clearLearningContext();
         navigate(dest, { replace: true });
         return;
@@ -121,7 +122,8 @@ const CompleteProfile = () => {
 
       toast({ title: "Welcome to Finatix!", description: "Your profile is all set." });
       // Use the chosen destination once, then clear it so it can't resurface later.
-      const dest = learningContextDestination(loadLearningContext());
+      // A page they were trying to open comes first, then the learning they chose.
+      const dest = peekReturnTo() ?? learningContextDestination(loadLearningContext());
       clearLearningContext();
       navigate(dest, { replace: true });
     } catch (err) {

@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff, Mail, Lock, User, CreditCard, Gift, AlertCircle } from "lucide-react";
 import { signupSchema } from "@/lib/validation";
 import { funnel } from "@/lib/analytics";
+import { peekReturnTo } from "@/lib/returnTo";
 import PasswordRequirements from "./PasswordRequirements";
 
 interface Props {
@@ -52,6 +53,8 @@ const SignupForm = ({ onLogin, initialReferralCode = "" }: Props) => {
     }
 
     setLoading(true);
+    // Read before signing up: it is cleared as soon as the user reaches the page.
+    const returnTo = peekReturnTo();
     try {
       const fullName = `${firstName.trim()} ${lastName.trim()}`;
       const { error } = await signUp(email, password, fullName, {
@@ -94,7 +97,7 @@ const SignupForm = ({ onLogin, initialReferralCode = "" }: Props) => {
 
       funnel.signupCompleted("email");
       toast({ title: "Account created!", description: "Welcome to Finatix. You can now access your dashboard." });
-      navigate("/dashboard");
+      navigate(returnTo ?? "/dashboard");
     } catch {
       toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
     } finally {

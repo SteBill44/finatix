@@ -475,22 +475,22 @@ const ExamCalculator = ({ onClose, initialPosition }: ExamCalculatorProps) => {
         <Button variant="secondary" className={btnBase} onClick={clear}>AC</Button>
         <Button variant="secondary" className={btnBase} onClick={toggleSign}>+/-</Button>
         <Button variant="secondary" className={btnBase} onClick={inputPercent}>%</Button>
-        <Button className={cn(btnBase, "bg-primary hover:bg-primary/90")} onClick={() => performOperation("÷")}>÷</Button>
+        <Button className={cn(btnBase, "bg-primary hover:bg-primary-hover")} onClick={() => performOperation("÷")}>÷</Button>
 
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("7")}>7</Button>
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("8")}>8</Button>
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("9")}>9</Button>
-        <Button className={cn(btnBase, "bg-primary hover:bg-primary/90")} onClick={() => performOperation("×")}>×</Button>
+        <Button className={cn(btnBase, "bg-primary hover:bg-primary-hover")} onClick={() => performOperation("×")}>×</Button>
 
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("4")}>4</Button>
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("5")}>5</Button>
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("6")}>6</Button>
-        <Button className={cn(btnBase, "bg-primary hover:bg-primary/90")} onClick={() => performOperation("-")}>-</Button>
+        <Button className={cn(btnBase, "bg-primary hover:bg-primary-hover")} onClick={() => performOperation("-")}>-</Button>
 
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("1")}>1</Button>
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("2")}>2</Button>
         <Button variant="outline" className={btnBase} onClick={() => inputDigit("3")}>3</Button>
-        <Button className={cn(btnBase, "bg-primary hover:bg-primary/90")} onClick={() => performOperation("+")}>+</Button>
+        <Button className={cn(btnBase, "bg-primary hover:bg-primary-hover")} onClick={() => performOperation("+")}>+</Button>
 
         <Button variant="outline" className={cn(btnBase, "col-span-2")} onClick={() => inputDigit("0")}>0</Button>
         <Button variant="outline" className={btnBase} onClick={inputDecimal}>.</Button>

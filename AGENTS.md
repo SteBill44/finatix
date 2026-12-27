@@ -10,3 +10,5 @@
 - `src/index.css` is the single source of tokens and shared classes; never add global selectors that restyle pages by position or class-name pattern, because they silently override page-level design.
 - Beginner guidance lives on `/cima-journey` and exam discovery on `/courses`; retired entry URLs redirect there (keeping query filters) instead of rendering duplicate pages.
 - Study pages (`study-surface`) use the `page-header` pattern with a plain h1; marketing type classes (`public-title`, `section-title`) stay on public pages.
+- Orange has three roles: `--primary` fills, `--primary-hover` hover fills, `--primary-text` small text (wired through Tailwind `textColor`); never use `hover:bg-primary/NN` or white text on bright orange, because both fall below 4.5:1 contrast.
+- After sign-in, destinations come from `src/lib/returnTo.ts` only; never navigate to an unvalidated path from state, storage or the URL, to prevent open redirects.
