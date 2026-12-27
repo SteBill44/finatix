@@ -3,7 +3,7 @@ import { renderHook, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
 import type { User } from "@supabase/supabase-js";
-import type { AuthContextType } from "@/contexts/AuthContext";
+import type { AuthContextType } from "@/contexts/auth-context";
 import type { Answer } from "@/components/quiz/QuestionRenderer";
 
 // ---------------------------------------------------------------------------
@@ -16,7 +16,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-vi.mock("@/contexts/AuthContext", () => ({
+vi.mock("@/contexts/auth-context", () => ({
   useAuth: vi.fn(),
 }));
 
@@ -30,7 +30,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
 
 // Import after mocks are declared so we get the mocked versions
 import { useSubmitQuiz } from "./useSubmitQuiz";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 
 // ---------------------------------------------------------------------------

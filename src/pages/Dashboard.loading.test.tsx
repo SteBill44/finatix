@@ -12,7 +12,7 @@ vi.mock("@/hooks/useStudentProgress", () => ({
   useQuizAttempts: () => ({ data: [] }),
   useLastAccessedLesson: () => ({ data: state.lastLesson, isLoading: state.loading }),
 }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@/contexts/auth-context", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/hooks/useOnboarding", () => ({ useOnboarding: () => ({ showOnboarding: false }) }));
 vi.mock("@/hooks/useFirstSignIn", () => ({ useFirstSignIn: () => ({ isLoading: false, isFirstSignIn: false }) }));
 vi.mock("@/components/layout/Layout", () => ({ default: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));

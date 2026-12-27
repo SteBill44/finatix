@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Award, Calendar, Eye, Search, ExternalLink, FileX, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import CertificateTemplate from "@/components/certificate/CertificateTemplate";

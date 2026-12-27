@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { from } from "@/lib/api/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 
 export interface WeakArea {
   type: "lesson" | "quiz" | "mock";

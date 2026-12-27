@@ -1,6 +1,6 @@
 import { LEVEL_SUMMARIES } from "@/lib/siteStructure";
 import FinalCTA from "@/components/home/FinalCTA";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/layout/Layout";
@@ -37,7 +37,7 @@ import {
   X,
 } from "lucide-react";
 import { useIsAdmin } from "@/hooks/useUserRole";
-import { useAdminView } from "@/contexts/AdminViewContext";
+import { useAdminView } from "@/contexts/admin-view";
 import { useQueryClient } from "@tanstack/react-query";
 import AdminImageDropZone from "@/components/admin/AdminImageDropZone";
 import { OptimizedImage } from "@/components/OptimizedImage";
@@ -45,7 +45,7 @@ import { ContentStatusBadge } from "@/components/course/ContentStatusNotice";
 import { useCourseContentStatus, canPurchase } from "@/hooks/useCourseContentStatus";
 import { useEnrollments, useLessonProgress } from "@/hooks/useStudentProgress";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 
 interface Course {
   id: string;
@@ -139,13 +139,13 @@ const Courses = () => {
   const qParam = params.get("q") ?? "";
   const [searchTerm, setSearchTerm] = useState(qParam);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(qParam);
-  const updateParam = (key: string, value: string | null, replace = false) => {
+  const updateParam = useCallback((key: string, value: string | null, replace = false) => {
     setParams((prev) => {
       const next = new URLSearchParams(prev);
       if (value === null || value === "") next.delete(key); else next.set(key, value);
       return next;
     }, { replace });
-  };
+  }, [setParams]);
   const setSelectedLevel = (v: string) => updateParam("level", v === "all" ? null : v);
   const setCaseStudyOnly = (v: boolean | ((prev: boolean) => boolean)) => {
     const val = typeof v === "function" ? v(caseStudyOnly) : v;
@@ -217,7 +217,7 @@ const Courses = () => {
       if (searchTerm !== qParam) updateParam("q", searchTerm.trim() || null, true);
     }, 250);
     return () => clearTimeout(timer);
-  }, [searchTerm]);
+  }, [searchTerm, qParam, updateParam]);
 
   const filteredCourses = useMemo(
     () =>

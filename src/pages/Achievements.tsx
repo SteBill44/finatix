@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useBadges, useUserBadges, useUserStreak, useLeaderboard, useUpdateStreak } from "@/hooks/useGamification";
 import Layout from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +25,7 @@ const Achievements = () => {
     if (user) {
       updateStreak.mutate();
     }
-  }, [user]);
+  }, [user, updateStreak]);
 
   if (!user) {
     return (

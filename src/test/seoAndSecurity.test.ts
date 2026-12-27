@@ -80,6 +80,34 @@ describe("public route list", () => {
   });
 });
 
+describe("hosting security headers", () => {
+  it("ships a Cloudflare/Lovable _headers policy for CSP, framing and permissions", () => {
+    const headers = read("public/_headers");
+    expect(headers).toContain("Content-Security-Policy:");
+    expect(headers).toContain("frame-ancestors 'none'");
+    expect(headers).toContain("object-src 'none'");
+    expect(headers).toContain("base-uri 'self'");
+    expect(headers).toContain("X-Frame-Options: DENY");
+    expect(headers).toContain("Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)");
+    expect(headers).toContain("https://itsbzlmixdigsbzuzpbi.supabase.co");
+    expect(headers).toContain("wss://itsbzlmixdigsbzuzpbi.supabase.co");
+    expect(headers).toContain("https://js.stripe.com");
+    expect(headers).toContain("https://fonts.googleapis.com");
+    expect(headers).toContain("https://fonts.gstatic.com");
+    expect(headers).toContain("sha256-q1+DaXsZUnEJs3jpN9ZoWp6ypK1xBwXiRxG+C31xOUA=");
+  });
+
+  it("keeps the document CSP aligned with the hosted header policy", () => {
+    const html = read("index.html");
+    expect(html).toContain("object-src 'none'");
+    expect(html).toContain("base-uri 'self'");
+    expect(html).toContain("https://itsbzlmixdigsbzuzpbi.supabase.co");
+    expect(html).toContain("https://fonts.gstatic.com");
+    expect(html).toContain("blob:");
+    expect(html).toContain("sha256-q1+DaXsZUnEJs3jpN9ZoWp6ypK1xBwXiRxG+C31xOUA=");
+  });
+});
+
 describe("frame guard", () => {
   it("refuses another site's frame on the live site only", () => {
     expect(shouldRefuseFrame("finatix.io", true)).toBe(true);

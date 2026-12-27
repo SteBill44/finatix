@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useCourseReviews, useCourseRating, useUserReview, useSubmitReview, type CourseReview } from "@/hooks/useReviews";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandling";

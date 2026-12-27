@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef } from "react";
 import { useIsAdmin } from "@/hooks/useUserRole";
-import { useAdminView } from "@/contexts/AdminViewContext";
+import { useAdminView } from "@/contexts/admin-view";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Upload, Loader2 } from "lucide-react";

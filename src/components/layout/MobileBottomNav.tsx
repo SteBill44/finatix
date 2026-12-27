@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Home, BookOpen, LayoutDashboard, User, GraduationCap, Layers } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 
 const MobileBottomNav = () => {
   const location = useLocation();

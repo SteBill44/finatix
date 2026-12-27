@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -36,12 +36,7 @@ const InterestManagement = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCourse, setSelectedCourse] = useState<string>("all");
 
-  useEffect(() => {
-    fetchRegistrations();
-    fetchCourses();
-  }, []);
-
-  const fetchCourses = async () => {
+  const fetchCourses = useCallback(async () => {
     const { data, error } = await supabase
       .from("courses")
       .select("id, title, slug")
@@ -50,9 +45,9 @@ const InterestManagement = () => {
     if (!error && data) {
       setCourses(data);
     }
-  };
+  }, []);
 
-  const fetchRegistrations = async () => {
+  const fetchRegistrations = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("interest_registrations")
@@ -80,7 +75,12 @@ const InterestManagement = () => {
       setRegistrations(transformed);
     }
     setLoading(false);
-  };
+  }, [toast]);
+
+  useEffect(() => {
+    fetchRegistrations();
+    fetchCourses();
+  }, [fetchRegistrations, fetchCourses]);
 
   const handleDelete = async (id: string) => {
     const { error } = await supabase

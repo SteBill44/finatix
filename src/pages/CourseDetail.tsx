@@ -19,11 +19,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useEnrollments, useEnrollInCourse, useUnenrollFromCourse } from "@/hooks/useStudentProgress";
 import { useHasCIMAProfile } from "@/hooks/useCIMAProfile";
 import { useIsAdmin } from "@/hooks/useUserRole";
-import { useAdminView } from "@/contexts/AdminViewContext";
+import { useAdminView } from "@/contexts/admin-view";
 import { useCourseDetailOptimized } from "@/hooks/useCourseDetailOptimized";
 import { paperBySlugCode } from "@/lib/papers";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -157,12 +157,12 @@ const CourseDetail = () => {
         level: (course as { level?: string }).level,
       });
     }
-  }, [course?.id]);
+  }, [course]);
 
 
   // Extract data from optimized response
-  const lessons = courseDetail?.lessons || [];
-  const lessonProgress = courseDetail?.progress || [];
+  const lessons = useMemo(() => courseDetail?.lessons || [], [courseDetail?.lessons]);
+  const lessonProgress = useMemo(() => courseDetail?.progress || [], [courseDetail?.progress]);
   const quizzes = courseDetail?.quizzes || [];
 
   const { data: syllabusData } = useQuery({

@@ -1,16 +1,15 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Moon, Sun, LogOut, Shield, Trophy, MessageSquare, Settings, LayoutDashboard, Award, Search, Gift, Layers, Map } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { supabase } from "@/integrations/supabase/client";
 import ExamsMenu from "@/components/exams/ExamsMenu";
 import ResourcesMenu from "@/components/layout/ResourcesMenu";
 import { RESOURCE_LINKS } from "@/lib/siteStructure";
 import FinatixLogo from "@/components/FinatixLogo";
-import NotificationsBell from "@/components/notifications/NotificationsBell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -21,16 +20,9 @@ import {
   DropdownMenuTrigger,
   DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+
+const NotificationsBell = lazy(() => import("@/components/notifications/NotificationsBell"));
+const SignOutDialog = lazy(() => import("@/components/layout/SignOutDialog"));
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -240,7 +232,11 @@ const Navbar = () => {
             </Button>
 
             {/* Notifications Bell */}
-            {user && <NotificationsBell />}
+            {user && (
+              <Suspense fallback={null}>
+                <NotificationsBell />
+              </Suspense>
+            )}
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -352,22 +348,15 @@ const Navbar = () => {
         )}
       </div>
       {/* Sign out Confirmation Dialog */}
-      <AlertDialog open={showSignOutDialog} onOpenChange={setShowSignOutDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Sign out?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to sign out of your account?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleSignOut} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Sign out
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {showSignOutDialog && (
+        <Suspense fallback={null}>
+          <SignOutDialog
+            open={showSignOutDialog}
+            onOpenChange={setShowSignOutDialog}
+            onConfirm={handleSignOut}
+          />
+        </Suspense>
+      )}
     </nav>
   );
 };

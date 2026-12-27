@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -55,12 +55,7 @@ const CorporateManagement = () => {
     notes: "",
   });
 
-  useEffect(() => {
-    fetchAccounts();
-    fetchEnrollments();
-  }, []);
-
-  const fetchAccounts = async () => {
+  const fetchAccounts = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("corporate_accounts")
@@ -73,9 +68,9 @@ const CorporateManagement = () => {
       setAccounts(data || []);
     }
     setLoading(false);
-  };
+  }, [toast]);
 
-  const fetchEnrollments = async () => {
+  const fetchEnrollments = useCallback(async () => {
     const { data, error } = await supabase
       .from("corporate_enrollments")
       .select("id, user_id, corporate_account_id, enrolled_at");
@@ -92,7 +87,12 @@ const CorporateManagement = () => {
       }));
       setEnrollments(transformed);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchAccounts();
+    fetchEnrollments();
+  }, [fetchAccounts, fetchEnrollments]);
 
   const handleSave = async () => {
     if (!form.company_name || !form.contact_email) {

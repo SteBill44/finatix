@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 interface UseCountUpOptions {
   end: number;
@@ -12,7 +12,7 @@ export const useCountUp = ({ end, duration = 2000, delay = 0, startOnMount = tru
   const [hasStarted, setHasStarted] = useState(false);
   const elementRef = useRef<HTMLDivElement>(null);
 
-  const startCounting = () => {
+  const startCounting = useCallback(() => {
     if (hasStarted) return;
     setHasStarted(true);
 
@@ -34,7 +34,7 @@ export const useCountUp = ({ end, duration = 2000, delay = 0, startOnMount = tru
       };
       requestAnimationFrame(animate);
     }, delay);
-  };
+  }, [delay, duration, end, hasStarted]);
 
   useEffect(() => {
     if (!startOnMount) return;
@@ -55,7 +55,7 @@ export const useCountUp = ({ end, duration = 2000, delay = 0, startOnMount = tru
     }
 
     return () => observer.disconnect();
-  }, [end, duration, delay, startOnMount]);
+  }, [end, duration, delay, startOnMount, startCounting]);
 
   return { count, elementRef, startCounting };
 };

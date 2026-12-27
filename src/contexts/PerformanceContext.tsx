@@ -1,16 +1,9 @@
-import { createContext, useContext, ReactNode, useEffect } from "react";
+import { ReactNode, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { usePerformanceMonitoring } from "@/hooks/usePerformanceMonitoring";
 import { setApiLogger } from "@/lib/api/client";
 import { setPerformanceErrorLogger } from "@/lib/errorTracking";
-
-interface PerformanceContextValue {
-  logPageLoad: (path: string) => void;
-  logApiCall: (endpoint: string, durationMs: number, success: boolean) => void;
-  logError: (path: string, error: string) => void;
-}
-
-const PerformanceContext = createContext<PerformanceContextValue | null>(null);
+import { PerformanceContext } from "@/contexts/performance-context";
 
 export function PerformanceProvider({ children }: { children: ReactNode }) {
   const { logPageLoad, logApiCall, logError } = usePerformanceMonitoring();
@@ -37,17 +30,4 @@ export function PerformanceProvider({ children }: { children: ReactNode }) {
       {children}
     </PerformanceContext.Provider>
   );
-}
-
-export function usePerformanceContext() {
-  const context = useContext(PerformanceContext);
-  if (!context) {
-    // Return no-op functions if used outside provider (e.g., during SSR or tests)
-    return {
-      logPageLoad: () => {},
-      logApiCall: () => {},
-      logError: () => {},
-    };
-  }
-  return context;
 }

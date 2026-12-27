@@ -1,7 +1,7 @@
-// Hosting sends no X-Frame-Options or frame-ancestors header, and neither can
-// be set from a <meta> tag. Until hosting can send one, the live site refuses
-// to run inside another site's frame. Preview hosts are left alone because
-// the Lovable editor shows them in a frame.
+// Production hosting should send X-Frame-Options and frame-ancestors. Until
+// every edge honours those headers, the live site still refuses to run inside
+// another site's frame. Preview hosts are left alone because the Lovable
+// editor shows them in a frame.
 const PROTECTED_HOSTS = ["finatix.io", "www.finatix.io"];
 
 export function shouldRefuseFrame(hostname: string, framedByOtherOrigin: boolean): boolean {
