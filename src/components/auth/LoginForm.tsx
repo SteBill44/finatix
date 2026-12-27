@@ -74,7 +74,8 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach((err) => {
-        if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
+        const field = err.path[0];
+        if (field && !(field in fieldErrors)) fieldErrors[field as string] = err.message;
       });
       setErrors(fieldErrors);
       return;
