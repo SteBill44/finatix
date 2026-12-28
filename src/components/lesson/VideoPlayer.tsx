@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from "react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -11,7 +10,8 @@ import {
   Minimize,
   SkipBack,
   SkipForward,
-  Settings,
+  Loader2,
+  VideoOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +23,8 @@ interface VideoPlayerProps {
   onProgress?: (progress: number) => void;
   initialTime?: number;
   onTimeUpdate?: (currentTime: number, duration: number) => void;
+  /** True while a real video's playback link is still being prepared. */
+  isPreparing?: boolean;
 }
 
 const VideoPlayer = ({
@@ -33,6 +35,7 @@ const VideoPlayer = ({
   onProgress,
   initialTime = 0,
   onTimeUpdate,
+  isPreparing = false,
 }: VideoPlayerProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -169,20 +172,31 @@ const VideoPlayer = ({
     }
   }, [initialTime, videoUrl]);
 
-  // Placeholder if no video URL
+  // A real video whose playback link is still being prepared.
+  if (!videoUrl && isPreparing) {
+    return (
+      <div
+        className="aspect-video rounded-xl bg-black flex items-center justify-center"
+        role="status"
+        aria-label="Loading video"
+      >
+        <Loader2 className="w-6 h-6 text-white/70 animate-spin" />
+      </div>
+    );
+  }
+
+  // No video for this lesson: a compact, honest notice. No fake player, no duration.
   if (!videoUrl) {
     return (
-      <Card className="aspect-video bg-charcoal rounded-xl overflow-hidden flex items-center justify-center">
-        <div className="text-center text-primary-foreground">
-          <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
-            <Play className="w-10 h-10 text-primary" />
-          </div>
-          <p className="text-lg font-medium">{title}</p>
-          <p className="text-sm text-primary-foreground/60 mt-1">
-            {duration} minutes
-          </p>
+      <div className="dark rounded-xl border border-border bg-card text-foreground px-5 py-4 flex items-center gap-4">
+        <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center flex-shrink-0">
+          <VideoOff className="w-5 h-5 text-primary" aria-hidden="true" />
         </div>
-      </Card>
+        <div className="min-w-0">
+          <p className="text-sm font-medium">Video lesson coming soon</p>
+          <p className="text-sm text-muted-foreground">Study the written chapter notes below.</p>
+        </div>
+      </div>
     );
   }
 

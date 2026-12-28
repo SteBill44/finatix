@@ -18,15 +18,20 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, RotateCcw, Plus, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
-import { useFlashcards, useFlashcardDecks, useRecordFlashcardReview, useAddFlashcard, type Flashcard } from "@/hooks/useFlashcards";
+import { useFlashcards, useFlashcardDecks, useSystemFlashcardDecks, useRecordFlashcardReview, useAddFlashcard, type Flashcard } from "@/hooks/useFlashcards";
 import { toast } from "sonner";
+import { formatCardCount } from "@/lib/flashcardText";
 
 export default function FlashcardStudy() {
   const { deckId } = useParams<{ deckId: string }>();
   const navigate = useNavigate();
   const { data: cards = [], isLoading } = useFlashcards(deckId!);
   const { data: decks = [] } = useFlashcardDecks();
-  const deck = decks.find((d) => d.id === deckId);
+  const { data: courseDecks = [] } = useSystemFlashcardDecks();
+  const ownDeck = decks.find((d) => d.id === deckId);
+  const deck = ownDeck ?? courseDecks.find((d) => d.id === deckId);
+  // Only decks the student created can take new cards; official course decks are read-only.
+  const canAddCards = !!ownDeck;
   const recordReview = useRecordFlashcardReview();
   const addCard = useAddFlashcard(deckId!);
 
@@ -109,10 +114,10 @@ export default function FlashcardStudy() {
                 </Link></Button>
               <div>
                 <h1 className="font-semibold text-lg">{deck?.title || "Study Session"}</h1>
-                <p className="text-xs text-muted-foreground">{cards.length} cards</p>
+                <p className="text-xs text-muted-foreground">{formatCardCount(cards.length)}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            {canAddCards && <div className="flex items-center gap-2">
               <Dialog open={addOpen} onOpenChange={setAddOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm">
@@ -153,17 +158,19 @@ export default function FlashcardStudy() {
                   </div>
                 </DialogContent>
               </Dialog>
-            </div>
+            </div>}
           </div>
 
           {cards.length === 0 ? (
             <Card className="text-center py-16">
               <CardContent className="flex flex-col items-center gap-4">
                 <p className="text-muted-foreground">This deck has no cards yet.</p>
-                <Button onClick={() => setAddOpen(true)}>
-                  <Plus className="w-4 h-4 mr-1.5" />
-                  Add First Card
-                </Button>
+                {canAddCards && (
+                  <Button onClick={() => setAddOpen(true)}>
+                    <Plus className="w-4 h-4 mr-1.5" />
+                    Add First Card
+                  </Button>
+                )}
               </CardContent>
             </Card>
           ) : sessionDone ? (

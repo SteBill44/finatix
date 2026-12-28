@@ -28,6 +28,7 @@ export interface LessonListItem {
   duration_minutes: number | null;
   order_index: number;
   course_id?: string;
+  has_video?: boolean | null;
 }
 
 export const useLessons = (courseId?: string) => {

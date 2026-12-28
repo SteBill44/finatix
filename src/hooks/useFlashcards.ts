@@ -50,6 +50,7 @@ export const useFlashcardDecks = () => {
           course:courses(title, slug)
         `)
         .eq("user_id", user!.id)
+        .or("is_system_generated.is.null,is_system_generated.eq.false")
         .order("updated_at", { ascending: false });
 
       if (error) throw error;
@@ -70,7 +71,8 @@ export const useSystemFlashcardDecks = () => {
           course:courses(title, slug)
         `)
         .eq("is_system_generated", true)
-        .order("created_at", { ascending: false });
+        .not("course_id", "is", null)
+        .order("title", { ascending: true });
 
       if (error) throw error;
       return (data || []) as FlashcardDeck[];

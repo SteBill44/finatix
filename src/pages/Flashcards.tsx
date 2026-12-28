@@ -21,11 +21,17 @@ import { BookOpen, Plus, Layers, PlayCircle, Clock } from "lucide-react";
 import { useFlashcardDecks, useSystemFlashcardDecks, useCreateFlashcardDeck } from "@/hooks/useFlashcards";
 import { EmptyState } from "@/components/EmptyState";
 import { toast } from "sonner";
+import { formatCardCount } from "@/lib/flashcardText";
 
 export default function Flashcards() {
   const navigate = useNavigate();
   const { data: myDecks = [], isLoading: myLoading } = useFlashcardDecks();
-  const { data: systemDecks = [], isLoading: systemLoading } = useSystemFlashcardDecks();
+  const {
+    data: systemDecks = [],
+    isLoading: systemLoading,
+    isError: systemError,
+    refetch: refetchSystemDecks,
+  } = useSystemFlashcardDecks();
   const createDeck = useCreateFlashcardDeck();
 
   const [open, setOpen] = useState(false);
@@ -125,14 +131,21 @@ export default function Flashcards() {
             <TabsContent value="course-decks">
               {systemLoading ? (
                 <DeckGrid count={3} loading />
+              ) : systemError ? (
+                <EmptyState
+                  icon={BookOpen}
+                  title="Course decks could not be loaded"
+                  description="Please try again in a moment."
+                  action={{ label: "Try again", onClick: () => void refetchSystemDecks() }}
+                />
               ) : systemDecks.length === 0 ? (
                 <EmptyState
                   icon={BookOpen}
-                  title="No course decks yet"
-                  description="Course-aligned flashcard decks will appear here as you study."
+                  title="No course decks for your courses yet"
+                  description="Official flashcard decks appear here for the courses you are enrolled on."
                 />
               ) : (
-                <DeckGrid decks={systemDecks} onStudy={(id) => navigate(`/flashcards/${id}`)} />
+                <DeckGrid decks={systemDecks} readOnly onStudy={(id) => navigate(`/flashcards/${id}`)} />
               )}
             </TabsContent>
           </Tabs>
@@ -147,11 +160,14 @@ function DeckGrid({
   onStudy,
   loading = false,
   count = 0,
+  readOnly = false,
 }: {
   decks?: ReturnType<typeof useFlashcardDecks>["data"];
   onStudy?: (id: string) => void;
   loading?: boolean;
   count?: number;
+  /** Official course decks: students study them but cannot add cards. */
+  readOnly?: boolean;
 }) {
   if (loading) {
     return (
@@ -171,7 +187,7 @@ function DeckGrid({
             <div className="flex items-start justify-between gap-2">
               <CardTitle className="text-base leading-tight">{deck.title}</CardTitle>
               <Badge variant="secondary" className="text-xs flex-shrink-0">
-                {deck.card_count ?? 0} cards
+                {formatCardCount(deck.card_count)}
               </Badge>
             </div>
             {deck.description && (
@@ -192,7 +208,7 @@ function DeckGrid({
               disabled={(deck.card_count ?? 0) === 0}
             >
               <PlayCircle className="w-4 h-4 mr-1.5" />
-              {(deck.card_count ?? 0) === 0 ? "Add Cards First" : "Study Now"}
+              {(deck.card_count ?? 0) === 0 ? (readOnly ? "No cards yet" : "Add Cards First") : "Study Now"}
             </Button>
           </CardContent>
         </Card>

@@ -68,6 +68,7 @@ const Lesson = () => {
   useEffect(() => { setSidebarOpen(!isMobile); }, [isMobile]);
   const markComplete = useMarkLessonComplete();
   const [signedVideoUrl, setSignedVideoUrl] = useState<string | null>(null);
+  const [videoLinkFailed, setVideoLinkFailed] = useState(false);
   
   // Video progress tracking
   const { progress: videoProgress, saveProgress } = useVideoProgress(lessonId);
@@ -141,12 +142,13 @@ const Lesson = () => {
   useEffect(() => {
     let cancelled = false;
     const raw = currentLesson?.video_url ?? null;
-    if (!raw) {
-      setSignedVideoUrl(null);
-      return;
-    }
+    setSignedVideoUrl(null);
+    setVideoLinkFailed(false);
+    if (!raw) return;
     resolveStorageUrl(raw).then((url) => {
-      if (!cancelled) setSignedVideoUrl(url);
+      if (cancelled) return;
+      setSignedVideoUrl(url);
+      setVideoLinkFailed(!url);
     });
     return () => {
       cancelled = true;
@@ -308,10 +310,12 @@ const Lesson = () => {
                       >
                         {index + 1}. {lesson.title}
                       </p>
-                      <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                        <Clock className="w-3 h-3" />
-                        <span>{lesson.duration_minutes} min</span>
-                      </div>
+                      {lesson.has_video && lesson.duration_minutes ? (
+                        <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                          <Clock className="w-3 h-3" />
+                          <span>{lesson.duration_minutes} min</span>
+                        </div>
+                      ) : null}
                     </div>
                   </Link>
                 );
@@ -418,10 +422,11 @@ const Lesson = () => {
         {/* Lesson Content */}
         <div className="p-5 lg:p-10">
           {/* Video Player and Notes - Side by Side on larger screens */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8 items-start">
             <div className="xl:col-span-2">
               <VideoPlayer
                 videoUrl={signedVideoUrl}
+                isPreparing={!!currentLesson.video_url && !signedVideoUrl && !videoLinkFailed}
                 title={currentLesson.title}
                 duration={currentLesson.duration_minutes || 0}
                 initialTime={videoProgress?.progress_seconds ? Number(videoProgress.progress_seconds) : 0}
