@@ -12,13 +12,13 @@ const Hero = () => {
         <div className="min-w-0">
           <h1
             id="hero-title"
-            className="font-bold leading-[1.05] tracking-tight text-[clamp(1.05rem,5.35vw,3.75rem)]"
+            className="font-bold leading-[1.05] tracking-tight text-[clamp(1.15rem,5.75vw,3.75rem)]"
           >
             <span className="block whitespace-nowrap text-foreground dark:text-white">LAUNCH YOUR CAREER IN</span>
             <span className="block whitespace-nowrap text-brand-orange dark:text-primary">MANAGEMENT ACCOUNTING</span>
           </h1>
           <div className="max-w-3xl">
-            <p className="lede mt-6">
+            <p className="mt-5 text-[0.9375rem] leading-relaxed text-muted-foreground sm:text-base md:text-lg">
               Finatix is an independent study platform for all sixteen CIMA exams. Each course has lessons in syllabus order, marked practice questions and flashcards. The four Certificate courses are free.
             </p>
             <div className="mt-8 flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:items-center">
