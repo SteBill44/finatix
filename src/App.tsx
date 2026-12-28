@@ -26,7 +26,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { NoIndex } from "@/components/SEOHead";
 import { FeatureErrorBoundary } from "@/components/FeatureErrorBoundary";
-import { Loader2 } from "lucide-react";
+import RouteLoader from "@/components/RouteLoader";
 
 // Lazy load all page components
 const Index = lazy(() => import("./pages/Index"));
@@ -92,15 +92,8 @@ const queryClient = new QueryClient({
   },
 });
 
-// Loading fallback for lazy-loaded routes
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background">
-    <div className="flex flex-col items-center gap-4">
-      <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      <p className="text-muted-foreground text-sm">Loading...</p>
-    </div>
-  </div>
-);
+// Loading fallback for lazy-loaded routes: navigation stays, content shows a placeholder
+const PageLoader = RouteLoader;
 
 // Sends a retired URL to its replacement and keeps filters such as ?level=management
 const RedirectKeepingSearch = ({ to }: { to: string }) => {

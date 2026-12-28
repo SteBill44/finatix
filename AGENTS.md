@@ -18,3 +18,4 @@
 - Never-indexed path prefixes live in `src/lib/privatePaths.ts`, mirroring `public/robots.txt`; `SEOHead` and the `Protected` wrapper apply them, so pages need no per-page flag.
 - Server functions take CORS headers from `_shared/cors.ts` (allowlist in `_shared/origins.ts`); never echo the request Origin or send `*`, because checkout is callable while signed out.
 - Lesson PDFs live in the private `resources` bucket under `lesson-pdfs/<course>/` and are opened through signed URLs (`parseStorageUrl`); never serve course notes from `public/`, because they are course-access content.
+- Progress figures (quiz averages, last active, streak days, practice totals) come only from `src/lib/quizStats.ts`, `studyActivity.ts` and `practiceStats.ts`; never recompute them in a component, because pages then disagree.

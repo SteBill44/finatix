@@ -2131,6 +2131,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      evaluate_my_badges: { Args: Record<PropertyKey, never>; Returns: number }
       fail_payment_event: {
         Args: { p_error: string; p_event_id: string }
         Returns: undefined

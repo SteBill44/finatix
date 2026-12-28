@@ -36,6 +36,13 @@
       "when": 1798500958719,
       "tag": "0004_course_flashcards_and_lesson_pdf_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798501343502,
+      "tag": "0005_evaluate_my_badges",
+      "breakpoints": true
     }
   ]
 }

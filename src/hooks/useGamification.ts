@@ -1,6 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { from, tracked } from "@/lib/api/client";
 import { useAuth } from "@/contexts/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { localDateKey } from "@/lib/studyActivity";
+import { useEffect } from "react";
 
 export interface Badge {
   id: string;
@@ -86,7 +89,8 @@ export const useUpdateStreak = () => {
 
   return useMutation({
     mutationFn: async () => {
-      const today = new Date().toISOString().split("T")[0];
+      // The student's own calendar day, so the streak never jumps a day early or late.
+      const today = localDateKey();
       
       const { data: existingStreak } = await from("user_streaks")
         .select("*")
@@ -111,7 +115,7 @@ export const useUpdateStreak = () => {
 
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
-      const yesterdayStr = yesterday.toISOString().split("T")[0];
+      const yesterdayStr = localDateKey(yesterday);
 
       let newStreak = 1;
       if (lastDate === yesterdayStr) {
@@ -200,4 +204,31 @@ export const useAwardBadge = () => {
       queryClient.invalidateQueries({ queryKey: ["user_badges"] });
     },
   });
+};
+
+/**
+ * Checks the signed-in student's existing progress against every badge and
+ * unlocks the ones already earned. The check runs on the server from their
+ * real records, so badges cannot be left locked behind progress made earlier.
+ */
+export const useSyncBadges = () => {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    void supabase.rpc("evaluate_my_badges").then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) {
+        console.error("Badge check failed", { code: error.code, message: error.message });
+        return;
+      }
+      if ((data ?? 0) > 0) queryClient.invalidateQueries({ queryKey: ["user_badges"] });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, queryClient]);
 };

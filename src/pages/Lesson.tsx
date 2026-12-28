@@ -32,6 +32,7 @@ import { useLessonDetailOptimized } from "@/hooks/useLessonDetailOptimized";
 import { useVideoProgress } from "@/hooks/useVideoProgress";
 import VideoPlayer from "@/components/lesson/VideoPlayer";
 import PdfViewer from "@/components/lesson/PdfViewer";
+import { LessonShellSkeleton } from "@/components/RouteLoader";
 import LessonNotes from "@/components/lesson/LessonNotes";
 import {
   ArrowLeft,
@@ -196,14 +197,10 @@ const Lesson = () => {
     }
   };
 
-  if (lessonsLoading) {
-    return (
-      <Layout>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-        </div>
-      </Layout>
-    );
+  // Same shape as the lesson screen, so opening a lesson never swaps the
+  // whole screen for a spinner or flashes the "locked" message while loading.
+  if (lessonsLoading || isLoadingLesson) {
+    return <LessonShellSkeleton />;
   }
 
   if (!currentLesson) {

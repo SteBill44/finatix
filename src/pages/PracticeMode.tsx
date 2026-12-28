@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAdaptivePracticeQuestions, useSubmitPracticeAnswer } from "@/hooks/useAdaptivePractice";
 import { useSyllabusMastery } from "@/hooks/useSyllabusMastery";
 import Layout from "@/components/layout/Layout";
+import { ContentSkeleton } from "@/components/RouteLoader";
 import SEOHead from "@/components/SEOHead";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -149,9 +150,7 @@ const PracticeMode = () => {
   if (courseLoading) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="animate-pulse text-muted-foreground">Loading...</div>
-        </div>
+        <ContentSkeleton />
       </Layout>
     );
   }

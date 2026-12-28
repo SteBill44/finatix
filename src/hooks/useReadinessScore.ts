@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { from } from "@/lib/api/client";
 import { useAuth } from "@/contexts/auth-context";
+import { isExamQuiz, meanAttemptPercent, splitAttemptsByKind } from "@/lib/quizStats";
+import { daysSinceLatestActivity } from "@/lib/studyActivity";
 
 export interface WeakArea {
   type: "lesson" | "quiz" | "mock";
@@ -150,8 +152,7 @@ export const useReadinessScore = (courseId: string) => {
       const { data: quizzes } = await from("quizzes")
         .select("id, title, quiz_type, lesson_id").eq("course_id", courseId);
 
-      const isExam = (q: { quiz_type?: string | null; title: string }) =>
-        q.quiz_type === "mock_exam" || q.quiz_type === "final_exam";
+      const isExam = isExamQuiz;
 
       const regularQuizzes = quizzes?.filter((q) => !isExam(q)) || [];
       const mockExams = quizzes?.filter((q) => isExam(q)) || [];
@@ -186,8 +187,10 @@ export const useReadinessScore = (courseId: string) => {
 
       const quizzesTaken = quizScores.size;
       const takenQuizSum = Array.from(quizScores.values()).reduce((sum, q) => sum + q.score, 0);
-      // Quality of attempts (average of quizzes actually taken)
-      const averageQuizScore = quizzesTaken > 0 ? takenQuizSum / quizzesTaken : 0;
+      // Displayed averages use the shared helper (mean of every attempt), so
+      // this figure always matches the dashboard's for the same attempts.
+      const attemptsByKind = splitAttemptsByKind(quizAttempts, quizzes);
+      const averageQuizScore = meanAttemptPercent(attemptsByKind.regular) ?? 0;
       // Coverage-adjusted (untaken quizzes count as 0) — this feeds the overall score
       const effectiveQuizScore = coverageAdjustedScore(takenQuizSum, regularQuizzes.length);
 
@@ -205,15 +208,32 @@ export const useReadinessScore = (courseId: string) => {
 
       const mockExamsTaken = mockScores.size;
       const takenMockSum = Array.from(mockScores.values()).reduce((sum, m) => sum + m.score, 0);
-      const averageMockScore = mockExamsTaken > 0 ? takenMockSum / mockExamsTaken : 0;
+      const averageMockScore = meanAttemptPercent(attemptsByKind.exams) ?? 0;
       const effectiveMockScore = coverageAdjustedScore(takenMockSum, mockExams.length);
 
-      let lastActivityDays: number | null = null;
-      const allAttemptDates = quizAttempts?.map((a) => getDaysSince(a.attempted_at)) || [];
-      const lessonCompletionDates =
-        lessonProgress?.filter((p) => p.completed_at).map((p) => getDaysSince(p.completed_at!)) || [];
-      const allActivityDays = [...allAttemptDates, ...lessonCompletionDates];
-      if (allActivityDays.length > 0) lastActivityDays = Math.min(...allActivityDays);
+      // Last active: the most recent of every kind of study activity, so a
+      // quiz or practice session today is never reported as months ago.
+      const [practiceRes, masteryRes, sessionRes, streakRes] = await Promise.all([
+        from("user_question_attempts").select("attempted_at")
+          .eq("user_id", user.id).eq("course_id", courseId)
+          .order("attempted_at", { ascending: false }).limit(1),
+        from("user_syllabus_mastery").select("last_attempted_at")
+          .eq("user_id", user.id).eq("course_id", courseId)
+          .order("last_attempted_at", { ascending: false, nullsFirst: false }).limit(1),
+        from("study_sessions").select("started_at, ended_at")
+          .eq("user_id", user.id).eq("course_id", courseId)
+          .order("started_at", { ascending: false }).limit(1),
+        from("user_streaks").select("last_activity_date").eq("user_id", user.id).limit(1),
+      ]);
+      const lastActivityDays = daysSinceLatestActivity([
+        ...(quizAttempts?.map((a) => a.attempted_at) ?? []),
+        ...(lessonProgress?.map((p) => p.completed_at) ?? []),
+        practiceRes.data?.[0]?.attempted_at,
+        masteryRes.data?.[0]?.last_attempted_at,
+        sessionRes.data?.[0]?.ended_at,
+        sessionRes.data?.[0]?.started_at,
+        streakRes.data?.[0]?.last_activity_date,
+      ]);
 
       const dataPoints = completedLessons + quizzesTaken + mockExamsTaken;
       const totalPossiblePoints = totalLessons + regularQuizzes.length + mockExams.length;

@@ -7,6 +7,7 @@ import {
   getMasteryLevel, 
   useQuestionAttemptStats 
 } from "@/hooks/useSyllabusMastery";
+import { summarisePractice } from "@/lib/practiceStats";
 import { Target, TrendingUp, Brain, BarChart3 } from "lucide-react";
 
 interface SyllabusMasteryCardProps {
@@ -39,8 +40,9 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
     );
   }
 
-  const totalAttempted = (mastery ?? []).reduce((n, m) => n + (m.questions_attempted || 0), 0);
-  if (totalAttempted < 10) {
+  // One source for every figure on this card, shared with the course page.
+  const practice = summarisePractice(mastery, stats);
+  if (practice.answered < 10) {
     return (
       <Card className="p-6">
         <div className="flex items-center gap-3 mb-2">
@@ -108,14 +110,14 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
         <div className="bg-muted/50 rounded-lg p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
             <TrendingUp className="w-3 h-3" />
-            Recent Accuracy
+            {practice.recentAccuracy !== null ? "Recent accuracy" : "Overall accuracy"}
           </div>
           <div className="flex items-center gap-2">
             <span className="text-2xl font-bold text-foreground">
-              {stats?.recentAccuracy || 0}%
+              {practice.recentAccuracy ?? practice.accuracy ?? 0}%
             </span>
             <span className="text-xs text-muted-foreground">
-              (last 50)
+              {practice.recentAccuracy !== null ? "(last 50)" : "(all answers)"}
             </span>
           </div>
         </div>
@@ -125,7 +127,8 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
         <BarChart3 className="w-4 h-4" />
         <span>
-          {stats?.totalCorrect || 0} / {stats?.totalAttempted || 0} questions correct
+          {practice.correct.toLocaleString()} / {practice.answered.toLocaleString()} questions correct
+          {practice.accuracy !== null && ` (${practice.accuracy}%)`}
         </span>
       </div>
 

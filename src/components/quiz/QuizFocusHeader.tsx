@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import FinatixLogo from "@/components/FinatixLogo";
 import { Progress } from "@/components/ui/progress";
+import { quizProgressPercent } from "@/lib/quizStats";
 
 interface QuizFocusHeaderProps {
   title: string;
@@ -11,6 +12,8 @@ interface QuizFocusHeaderProps {
   onExit?: () => void; // callback-based exit (e.g. reset session state)
   current: number; // 1-based question number
   total: number;
+  /** Questions answered so far. When given, the bar shows this, so it starts at 0%. */
+  answered?: number;
   right?: ReactNode; // timer, mode switch, etc.
 }
 
@@ -18,8 +21,8 @@ interface QuizFocusHeaderProps {
  * Minimal sticky header for full-screen quiz/exam focus mode.
  * Replaces the old gradient hero that pushed questions below the fold.
  */
-const QuizFocusHeader = ({ title, exitTo, onExit, current, total, right }: QuizFocusHeaderProps) => {
-  const progress = total > 0 ? (current / total) * 100 : 0;
+const QuizFocusHeader = ({ title, exitTo, onExit, current, total, answered, right }: QuizFocusHeaderProps) => {
+  const progress = quizProgressPercent(answered ?? current, total);
 
   const exitClasses =
     "flex items-center justify-center w-9 h-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors shrink-0";

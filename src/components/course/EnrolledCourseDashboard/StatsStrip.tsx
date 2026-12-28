@@ -15,6 +15,8 @@ interface Props {
   progressPercentage: number;
   scoreTrend: number | null;
   totalQuestionsAttempted: number;
+  /** Practice questions answered, from the same mastery record the practice page shows. */
+  practiceQuestionsAnswered?: number;
 }
 
 export const StatsStrip = ({
@@ -24,6 +26,7 @@ export const StatsStrip = ({
   progressPercentage,
   scoreTrend,
   totalQuestionsAttempted,
+  practiceQuestionsAnswered = 0,
 }: Props) => {
   const readinessLabel = getReadinessLabel(readiness.overall);
 
@@ -77,8 +80,10 @@ export const StatsStrip = ({
         </div>
         <p className="text-xs text-muted-foreground mt-1">
           {totalQuestionsAttempted > 0
-            ? `${totalQuestionsAttempted.toLocaleString()} questions answered`
+            ? `${totalQuestionsAttempted.toLocaleString()} quiz ${totalQuestionsAttempted === 1 ? "question" : "questions"} answered`
             : "No quizzes taken yet"}
+          {practiceQuestionsAnswered > 0 &&
+            ` · ${practiceQuestionsAnswered.toLocaleString()} practice ${practiceQuestionsAnswered === 1 ? "question" : "questions"}`}
         </p>
       </Card>
 

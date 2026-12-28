@@ -13,6 +13,7 @@ import {
   type AssessmentItem,
 } from "./helpers";
 import { StatsStrip } from "./StatsStrip";
+import { summarisePractice } from "@/lib/practiceStats";
 import { MasteryRadar } from "./MasteryRadar";
 import { NextLessonCard } from "./NextLessonCard";
 import { AssessmentsPanel } from "./AssessmentsPanel";
@@ -185,6 +186,7 @@ const EnrolledCourseDashboard = ({
         progressPercentage={progressPercentage}
         scoreTrend={scoreTrend}
         totalQuestionsAttempted={totalQuestionsAttempted}
+        practiceQuestionsAnswered={summarisePractice(masteryData, null).answered}
       />
 
       <div className="grid lg:grid-cols-5 gap-6">

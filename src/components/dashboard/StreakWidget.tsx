@@ -1,17 +1,20 @@
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
-import { useUserStreak } from "@/hooks/useGamification";
+import { useUserStreak, useSyncBadges } from "@/hooks/useGamification";
+import { effectiveStreak, streakWeek } from "@/lib/studyActivity";
 import { Flame, Trophy, ChevronRight } from "lucide-react";
 
 const StreakWidget = () => {
   const { data: streak } = useUserStreak();
 
-  const currentStreak = streak?.current_streak || 0;
+  useSyncBadges();
+
+  // A streak only counts while the last study day was today or yesterday.
+  const currentStreak = effectiveStreak(streak?.current_streak, streak?.last_activity_date);
   const longestStreak = streak?.longest_streak || 0;
 
-  // Days of the week indicator
-  const today = new Date().getDay();
-  const daysOfWeek = ["S", "M", "T", "W", "T", "F", "S"];
+  // This week, with exactly the days the streak covers marked.
+  const week = streakWeek(streak?.current_streak, streak?.last_activity_date);
 
   return (
     <Card className="p-5 bg-gradient-to-br from-orange/10 via-orange/5 to-transparent border-orange/20">
@@ -50,27 +53,19 @@ const StreakWidget = () => {
 
       {/* Weekly Progress */}
       <div className="flex justify-between gap-1">
-        {daysOfWeek.map((day, index) => {
-          const isToday = index === today;
-          const isPast = index < today;
-          // Simplified: show filled for days up to streak count within this week
-          const isActive = isPast && currentStreak > 0 && index >= today - Math.min(currentStreak, today);
-          
-          return (
-            <div
-              key={index}
-              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-medium transition-all ${
-                isToday
-                  ? "bg-primary text-primary-foreground ring-2 ring-primary/30"
-                  : isActive
-                  ? "bg-orange/80 text-primary-foreground"
-                  : "bg-secondary text-muted-foreground"
-              }`}
-            >
-              {day}
-            </div>
-          );
-        })}
+        {week.map((day) => (
+          <div
+            key={day.key}
+            aria-label={`${day.key}${day.isStudied ? ", studied" : ""}${day.isToday ? ", today" : ""}`}
+            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-medium ${
+              day.isStudied
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-muted-foreground"
+            } ${day.isToday ? "ring-2 ring-primary/40 ring-offset-1 ring-offset-background" : ""}`}
+          >
+            {day.label}
+          </div>
+        ))}
       </div>
     </Card>
   );

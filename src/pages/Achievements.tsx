@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
-import { useBadges, useUserBadges, useUserStreak, useLeaderboard, useUpdateStreak } from "@/hooks/useGamification";
+import { useBadges, useUserBadges, useUserStreak, useLeaderboard, useUpdateStreak, useSyncBadges } from "@/hooks/useGamification";
 import Layout from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,13 +19,16 @@ const Achievements = () => {
   const { data: streak } = useUserStreak();
   const { data: leaderboard } = useLeaderboard(10);
   const updateStreak = useUpdateStreak();
+  // Unlock anything already earned from existing lessons, quizzes and streaks.
+  useSyncBadges();
 
   // Update streak when user visits achievements page
+  const userId = user?.id;
   useEffect(() => {
-    if (user) {
-      updateStreak.mutate();
-    }
-  }, [user, updateStreak]);
+    if (userId) updateStreak.mutate();
+    // Once per visit: the mutation object changes identity on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   if (!user) {
     return (

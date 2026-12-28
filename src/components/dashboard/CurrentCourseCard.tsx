@@ -8,6 +8,7 @@ import { Play, ArrowRight, Target, FileQuestion, GraduationCap } from "lucide-re
 import { useCourseProgress, useQuizAttempts } from "@/hooks/useStudentProgress";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
 import { useQuizzes } from "@/hooks/useQuizzes";
+import { averageAttemptPercent, splitAttemptsByKind } from "@/lib/quizStats";
 
 interface Props {
   courseId: string;
@@ -56,39 +57,10 @@ const CurrentCourseCard = ({
 
   const courseAttempts = (quizAttempts || []).filter((a) => a.course_id === courseId);
 
-  // Identify mock/final exams
-  const mockQuizIds = new Set(
-    (quizzes || [])
-      .filter((q) => {
-        const t = (q.quiz_type || "").toLowerCase();
-        const title = (q.title || "").toLowerCase();
-        return t === "mock_exam" || t === "final_exam" || title.includes("mock");
-      })
-      .map((q) => q.id),
-  );
-
-  const regularAttempts = courseAttempts.filter(
-    (a) => !a.quiz_id || !mockQuizIds.has(a.quiz_id),
-  );
-  const mockAttempts = courseAttempts.filter(
-    (a) => a.quiz_id && mockQuizIds.has(a.quiz_id),
-  );
-
-  const quizAvg =
-    regularAttempts.length > 0
-      ? Math.round(
-          regularAttempts.reduce((s, a) => s + (a.score / a.max_score) * 100, 0) /
-            regularAttempts.length,
-        )
-      : null;
-
-  const mockAvg =
-    mockAttempts.length > 0
-      ? Math.round(
-          mockAttempts.reduce((s, a) => s + (a.score / a.max_score) * 100, 0) /
-            mockAttempts.length,
-        )
-      : null;
+  // Same split and same average as the course page (src/lib/quizStats).
+  const { regular: regularAttempts, exams: mockAttempts } = splitAttemptsByKind(courseAttempts, quizzes);
+  const quizAvg = averageAttemptPercent(regularAttempts);
+  const mockAvg = averageAttemptPercent(mockAttempts);
 
   const readinessScore = readiness?.overall ?? 0;
   const readinessLabel = readiness ? READINESS_LABELS[readiness.level] : "Not started";

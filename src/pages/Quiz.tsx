@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useQuizWithQuestions, QuizQuestion } from "@/hooks/useQuizzes";
 import { useSubmitQuiz } from "@/hooks/useSubmitQuiz";
+import RouteLoader from "@/components/RouteLoader";
+import { quizExitPath } from "@/lib/quizStats";
 import { useAuth } from "@/contexts/auth-context";
 import { toast } from "sonner";
 import QuestionRenderer, { Answer } from "@/components/quiz/QuestionRenderer";
@@ -23,6 +25,7 @@ import {
   Home,
   GraduationCap,
 } from "lucide-react";
+
 
 const Quiz = () => {
   const { quizId } = useParams();
@@ -63,13 +66,7 @@ const Quiz = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleNext, handlePrevious, showResults]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
+  if (isLoading) return <RouteLoader />;
 
   if (!quiz || questions.length === 0) {
     return (
@@ -81,7 +78,7 @@ const Quiz = () => {
               This quiz doesn't exist or has no questions.
             </p>
             <Button onClick={() => navigate("/dashboard")}>
-              Go to Dashboard
+              Go to dashboard
             </Button>
           </Card>
         </div>
@@ -93,7 +90,9 @@ const Quiz = () => {
   const isLastQuestion = currentQuestion === questions.length - 1;
   const hasAnswered = selectedAnswers[currentQuestion] !== undefined;
   const answeredCount = Object.keys(selectedAnswers).length;
-  const exitPath = quiz.lesson_id ? `/lesson/${quiz.lesson_id}` : "/dashboard";
+  // Leaving a quiz returns to its course; the dashboard is only the fallback.
+  const courseSlug = (quiz as { courses?: { slug?: string | null } | null }).courses?.slug ?? null;
+  const exitPath = quizExitPath(courseSlug);
 
   const calculateScore = () => {
     let correct = 0;
@@ -223,7 +222,7 @@ const Quiz = () => {
                 </Button>
                 <Button onClick={() => navigate(exitPath)} className="gap-2">
                   <Home className="w-4 h-4" />
-                  {quiz.lesson_id ? "Back to lesson" : "Back to dashboard"}
+                  {courseSlug ? "Back to course" : "Back to dashboard"}
                 </Button>
               </div>
             </Card>
@@ -246,6 +245,7 @@ const Quiz = () => {
         exitTo={exitPath}
         current={currentQuestion + 1}
         total={questions.length}
+        answered={answeredCount}
         right={
           <Button asChild variant="outline" size="sm" className="gap-1.5 hidden sm:inline-flex"><Link to={`/exam/${quizId}`}>
               <GraduationCap className="w-4 h-4" />
