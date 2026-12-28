@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, BookOpen, Clock, FileText, Lock } from "lucide-react";
 import { useLearningContext } from "@/hooks/useLearningContext";
 import { journeyAnalytics } from "@/lib/analytics";
-import { LEVEL_LABELS, paperBySlugCode, papersByLevel } from "@/lib/papers";
+import { LEVEL_LABELS, examFormatLabel, paperBySlugCode, papersByLevel } from "@/lib/papers";
 import TryQuestion from "@/components/home/TryQuestion";
 
 interface CurriculumRow {
@@ -102,14 +102,13 @@ const PaperLanding = () => {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              {LEVEL_LABELS[paper.level]} ·{" "}
-              {paper.kind === "case-study" ? "Case study" : "Objective test"}
+              {LEVEL_LABELS[paper.level]} · {examFormatLabel(paper)}
             </p>
             <h1 className="mt-2 public-title text-foreground">
               {course?.title ?? paper.code}
             </h1>
             <p className="mt-4 max-w-2xl text-muted-foreground">
-              {course?.description ?? paper.focus}
+              {paper.focus}
             </p>
 
             {isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading…</p>}

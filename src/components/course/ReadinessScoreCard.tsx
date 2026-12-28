@@ -33,7 +33,7 @@ const getLevelConfig = (level: string) => {
         label: "Not Started",
         color: "text-muted-foreground",
         bgColor: "bg-muted",
-        description: "Begin your learning journey",
+        description: "Start with the first lesson in this course",
       };
     case "beginning":
       return {
@@ -81,7 +81,7 @@ const getConfidenceConfig = (level: string) => {
         color: "text-accent",
         bgColor: "bg-accent/10",
         Icon: ShieldCheck,
-        description: "Based on recent, comprehensive study activity",
+        description: "Based on recent study activity",
       };
     case "medium":
       return {

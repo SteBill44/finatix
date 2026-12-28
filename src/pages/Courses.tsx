@@ -46,6 +46,7 @@ import { useCourseContentStatus, canPurchase } from "@/hooks/useCourseContentSta
 import { useEnrollments, useLessonProgress } from "@/hooks/useStudentProgress";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/contexts/auth-context";
+import { examFormatLabel, paperByCourseSlug } from "@/lib/papers";
 
 interface Course {
   id: string;
@@ -102,6 +103,9 @@ function CourseCard({
   completedLessons, totalLessons, onImageUpdate, view,
 }: CardProps) {
   const code = getCourseCode(course.slug);
+  const paper = paperByCourseSlug(course.slug);
+  const formatLabel = paper ? examFormatLabel(paper) : (isCaseStudy(course.slug) ? "Case study" : "Objective test");
+  const summary = paper?.focus ?? course.description;
   const { data: statusMap } = useCourseContentStatus();
   const status = statusMap?.get(course.id);
   const unopened = course.price > 0 && !canPurchase(status);
@@ -112,9 +116,9 @@ function CourseCard({
       {view === "grid" && course.image_url && <div className="aspect-[16/7] overflow-hidden rounded-t-[inherit] border-b border-border"><OptimizedImage src={course.image_url} alt="" className="h-full w-full object-cover" /></div>}
       {view === "list" && <span className="exam-code">{code}</span>}
       <div className={`flex min-w-0 flex-1 flex-col ${view === "grid" ? "p-5" : ""}`}>
-        <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">{view === "grid" ? <span className="exam-code">{code}</span> : <span>{isCaseStudy(course.slug) ? "Case study" : "Objective test"}</span>}{isCompleted ? <span className="flex items-center gap-1 font-medium text-success"><CheckCircle2 className="h-3 w-3" />Completed</span> : isEnrolled ? <span className="font-medium text-primary">Enrolled</span> : view === "grid" ? <span>{isCaseStudy(course.slug) ? "Case study" : "Objective test"}</span> : null}</div>
+        <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">{view === "grid" ? <span className="exam-code">{code}</span> : <span>{formatLabel}</span>}{isCompleted ? <span className="flex items-center gap-1 font-medium text-success"><CheckCircle2 className="h-3 w-3" />Completed</span> : isEnrolled ? <span className="font-medium text-primary">Enrolled</span> : view === "grid" ? <span>{formatLabel}</span> : null}</div>
         <h3 className="text-base font-semibold leading-snug text-foreground group-hover:text-primary">{displayTitle(course.title, code)}</h3>
-        {course.description && <p className={`mt-2 text-sm text-muted-foreground ${view === "grid" ? "line-clamp-2" : "line-clamp-1"}`}>{course.description}</p>}
+        {summary && <p className={`mt-2 text-sm text-muted-foreground ${view === "grid" ? "line-clamp-3" : "line-clamp-2"}`}>{summary}</p>}
         {isEnrolled && totalLessons > 0 && <div className="mt-4"><div className="mb-2 flex justify-between text-xs text-muted-foreground"><span>{completedLessons}/{totalLessons} lessons</span><span>{progressPct}%</span></div><Progress value={progressPct} className="h-1" /></div>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5"><span className="text-sm font-semibold text-foreground">{isEnrolled ? "Continue" : priceNode}</span><ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary" aria-hidden="true" /></div>
       </div>
@@ -224,10 +228,13 @@ const Courses = () => {
       [...courses]
         .filter((course) => {
           const q = debouncedSearchTerm.toLowerCase();
+          const paper = paperByCourseSlug(course.slug);
           const matchesSearch =
             course.title.toLowerCase().includes(q) ||
             course.slug.toLowerCase().includes(q) ||
-            (course.description || "").toLowerCase().includes(q);
+            (course.description || "").toLowerCase().includes(q) ||
+            (paper?.focus || "").toLowerCase().includes(q) ||
+            (paper ? examFormatLabel(paper).toLowerCase().includes(q) : false);
           const matchesLevel = selectedLevel === "all" || course.level === selectedLevel;
           const matchesCaseStudy = !caseStudyOnly || isCaseStudy(course.slug);
           const matchesPrice =

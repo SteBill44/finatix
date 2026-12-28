@@ -17,15 +17,15 @@ const helpCategories = [
   {
     icon: BookOpen,
     title: "Getting Started",
-    description: "Learn the basics of using Finatix",
+    description: "Accounts, enrolment and browser requirements",
     faqs: [
       {
         question: "How do I create an account?",
         answer: "Click the 'Create account' button in the navigation or navigate to the sign-up page. Enter your email address and create a password. You'll receive a confirmation email to verify your account."
       },
       {
-        question: "How do I enroll in a course?",
-        answer: "Browse our courses page, select the course you're interested in, and click 'Enroll Now'. If it's a paid course, you'll be guided through the payment process."
+        question: "How do I enrol in a course?",
+        answer: "Open the exam list, choose a course, and start it from the course page. Paid courses go through checkout before the lessons open."
       },
       {
         question: "What are the system requirements?",
@@ -190,7 +190,7 @@ const HelpCentre = () => {
               </div>
               <div>
                 <h3 className="text-xl font-semibold">Still need help?</h3>
-                <p className="text-muted-foreground">Our support team is here to assist you</p>
+                <p className="text-muted-foreground">Send a message and we will reply on working days.</p>
               </div>
             </div>
             <Button asChild trace><Link to="/contact">Contact Support</Link></Button>

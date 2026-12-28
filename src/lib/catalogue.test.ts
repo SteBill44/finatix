@@ -9,6 +9,7 @@ import {
   MEMBERSHIP_PRODUCTS,
   PLAN_PRODUCTS,
   POLICY,
+  SHARED_PLAN_INCLUSIONS,
   SINGLE_MODULE_PLAN,
   SINGLE_MODULE_PRICE,
   billingSummary,
@@ -113,5 +114,23 @@ describe("product catalogue", () => {
       .join(" | ");
     expect(claims).not.toMatch(/\d+\s*\+?\s*(hours|practice questions)/i);
     expect(claims).not.toMatch(/24\/7/);
+  });
+
+  it("keeps shared inclusions off the plan cards", () => {
+    expect(SHARED_PLAN_INCLUSIONS.length).toBeGreaterThan(3);
+    for (const product of PLAN_PRODUCTS) {
+      const cardText = product.features.map((feature) => feature.text).join(" | ");
+      expect(cardText).not.toMatch(/modern web browser/i);
+      expect(cardText).not.toMatch(/Every lesson published/i);
+    }
+  });
+
+  it("states support hours on every plan", () => {
+    for (const product of PLAN_PRODUCTS) {
+      expect(product.support).toMatch(/Monday to Friday, 9am to 5pm/);
+    }
+    expect(COMPLETE_BUNDLE.support).toBe(POLICY.prioritySupport);
+    expect(SINGLE_MODULE_PLAN.support).toBe(POLICY.standardSupport);
+    expect(MEMBERSHIP_MONTHLY.support).toBe(POLICY.standardSupport);
   });
 });

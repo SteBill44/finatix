@@ -37,7 +37,7 @@ const PLANS = [
     priceId: MEMBERSHIP_ANNUAL.priceId,
     price: MEMBERSHIP_ANNUAL.price,
     period: "year",
-    badge: "Best Value",
+    badge: "Annual",
     pricePerMonth: 33,
     savings: "Save £189",
     features: MEMBERSHIP_ANNUAL.features.filter((f) => f.included).map((f) => f.text),
@@ -113,7 +113,7 @@ export default function Checkout() {
               </Link></Button>
             <h1 className="text-2xl font-bold">Choose your membership</h1>
             <p className="text-muted-foreground text-sm mt-1">
-              Membership unlocks every course while it's active. Cancel any time - you keep access
+              Membership includes every course while it is active. Cancel any time - you keep access
               until the end of the period you've paid for.
             </p>
           </div>
@@ -152,7 +152,7 @@ export default function Checkout() {
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-base">{p.name}</CardTitle>
                     {p.badge && (
-                      <Badge variant={p.badge === "Best Value" ? "default" : "secondary"} className="text-xs">
+                      <Badge variant={p.badge === "Annual" ? "default" : "secondary"} className="text-xs">
                         {p.badge}
                       </Badge>
                     )}

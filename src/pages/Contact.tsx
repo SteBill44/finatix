@@ -93,7 +93,7 @@ const Contact = () => {
     },
     {
       question: "Can I study on mobile devices?",
-      answer: "Yes! Our platform is fully responsive and optimized for mobile learning. You can study on any device - phone, tablet, or computer. All your progress syncs automatically across devices."
+      answer: "Yes. Finatix runs in a modern web browser on a phone, tablet or computer. Completed lessons and quiz results are saved to your account."
     },
     {
       question: "What's included in the mock exams?",
@@ -109,7 +109,7 @@ const Contact = () => {
     },
     {
       question: "Is my data secure?",
-      answer: "Absolutely. We use industry-standard encryption and security practices to protect your data. We're GDPR compliant and never share your information with third parties."
+      answer: "Account data is handled as described in the privacy policy. We do not sell personal information."
     },
   ];
 
@@ -117,7 +117,7 @@ const Contact = () => {
     <Layout>
       <SEOHead 
         title="Contact Us"
-        description="Get in touch with the Finatix team for help with your CIMA training, technical support or course inquiries."
+        description="Get in touch with the Finatix team for help with your CIMA study, technical support or course enquiries."
         keywords="contact Finatix, CIMA support, help, customer service"
         canonicalUrl="/contact"
       />

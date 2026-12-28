@@ -68,7 +68,7 @@ const CheckoutReturn = () => {
                 ) : (
                   <>
                     <p className="text-muted-foreground mb-6">
-                      Thanks for your order. Your course is being unlocked now - it can take a few
+                      Thanks for your order. Your course is being added to your account now - it can take a few
                       seconds to appear on your dashboard.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">

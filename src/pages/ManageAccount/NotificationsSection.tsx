@@ -22,7 +22,7 @@ const FIELDS: Array<{
   {
     key: "enrollment_confirmation",
     title: "Enrollment Confirmation",
-    description: "Receive confirmation when you enroll in a new course",
+    description: "Receive confirmation when you enrol in a new course",
   },
   {
     key: "course_completion",
@@ -32,7 +32,7 @@ const FIELDS: Array<{
   {
     key: "progress_reminders",
     title: "Progress Reminders",
-    description: "Receive reminders to continue your learning journey",
+    description: "Receive reminders to continue a course you have started",
   },
   {
     key: "weekly_digest",

@@ -33,7 +33,7 @@ const modeFromParams = (params: URLSearchParams): AuthMode => {
 
 const HEADERS: Record<AuthMode, { title: string; subtitle: string }> = {
   login: { title: "Sign in to Finatix", subtitle: "" },
-  signup: { title: "Create Account", subtitle: "Start your CIMA journey today" },
+  signup: { title: "Create account", subtitle: "Open the four Certificate courses with a free account." },
   forgot: { title: "Reset Password", subtitle: "Enter your email to receive a password reset link" },
   reset: { title: "Set New Password", subtitle: "Enter your new password below" },
 };

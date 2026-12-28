@@ -33,8 +33,7 @@ const NotFound = () => {
             Page Not Found
           </h2>
           <p className="text-muted-foreground mb-8 leading-relaxed">
-            Oops! The page you're looking for doesn't exist or has been moved. 
-            Let's get you back on track with your CIMA studies.
+            This page does not exist, or it has moved. Use the links below to return to the homepage or the exam list.
           </p>
 
           {/* Navigation Links */}
@@ -45,7 +44,7 @@ const NotFound = () => {
               </Link></Button>
             <Button asChild variant="outline" className="w-full sm:w-auto gap-2"><Link to="/courses">
                 <BookOpen className="w-4 h-4" />
-                Explore Courses
+                Browse exams
               </Link></Button>
           </div>
 
