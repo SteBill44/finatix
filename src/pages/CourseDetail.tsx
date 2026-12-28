@@ -25,7 +25,7 @@ import { useHasCIMAProfile } from "@/hooks/useCIMAProfile";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useAdminView } from "@/contexts/admin-view";
 import { useCourseDetailOptimized } from "@/hooks/useCourseDetailOptimized";
-import { paperBySlugCode } from "@/lib/papers";
+import { examFormatLabel, paperByCourseSlug, paperBySlugCode } from "@/lib/papers";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { funnel } from "@/lib/analytics";
 import CIMAProfileModal from "@/components/CIMAProfileModal";
@@ -400,6 +400,9 @@ const CourseDetail = () => {
     quizzes: quizzes as Array<{ quiz_type?: string | null }>,
   });
   const isCaseStudyCourse = /case-study/.test(course.slug || "");
+  const paper = paperByCourseSlug(course.slug);
+  const courseSummary = paper?.focus || course.description || "A Finatix study course for this CIMA exam.";
+  const examMeta = paper ? examFormatLabel(paper) : (isCaseStudyCourse ? "case study exam" : "objective test");
 
   // Only list what genuinely exists: outlines aren't lessons, empty quizzes and mocks aren't counted.
   const outlineOnly = !contentStatus || contentStatus.taught_lessons < contentStatus.lesson_records;
@@ -628,7 +631,7 @@ const CourseDetail = () => {
     "@context": "https://schema.org",
     "@type": "Course",
     name: course.title,
-    description: course.description || `CIMA ${course.title}: explore the syllabus, resources and access options.`,
+    description: courseSummary,
     url: `https://finatix.io/courses/${course.slug}`,
     provider: { "@type": "Organization", name: "Finatix", url: "https://finatix.io" },
     educationalCredentialAwarded: "CIMA Certificate",
@@ -653,14 +656,14 @@ const CourseDetail = () => {
     <Layout>
       <SEOHead
         title={course.title}
-        description={course.description || `${course.title} on Finatix: explore the syllabus, resources and access options.`}
+        description={courseSummary}
         keywords={`CIMA ${course.slug?.toUpperCase()}, ${course.title}, CIMA exam prep, management accounting`}
         canonicalUrl={`https://finatix.io/courses/${course.slug}`}
       />
       <JsonLd schema={courseSchema} id={`course-schema-${course.slug}`} />
       <section className="public-hero course-shell"><div className="container px-5 md:px-8">
         <Breadcrumb className="mb-8"><BreadcrumbList><BreadcrumbItem><BreadcrumbLink asChild><Link to="/courses">CIMA exams</Link></BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to={`/courses?level=${course.level}`} className="capitalize">{course.level}</Link></BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{course.slug?.split("-")[0].toUpperCase()}</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
-        <div className="grid items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20"><div><p className="eyebrow"><span className="capitalize">{course.level}</span> level · {isCaseStudyCourse ? "case study exam" : "objective test"}</p><h1 className="public-title">{course.title}</h1><p className="lede mt-5">{course.description || "A Finatix study course for this CIMA exam."}</p>
+        <div className="grid items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20"><div><p className="eyebrow"><span className="capitalize">{course.level}</span> level · {examMeta}</p><h1 className="public-title">{course.title}</h1><p className="lede mt-5">{courseSummary}</p>
           <div className="mt-7 flex flex-wrap gap-6 border-y border-border py-5 text-sm text-muted-foreground"><span className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" />{totalLessons} lessons</span>{Number(course.duration_hours) > 0 && <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" />About {course.duration_hours} study hours</span>}{(ratingData?.totalReviews ?? 0) > 0 && <span>{ratingData?.averageRating.toFixed(1)} / 5 · {ratingData?.totalReviews} reviews</span>}</div>
           {syllabusData && <Accordion type="single" collapsible className="mt-6 border-b border-border"><AccordionItem value="syllabus"><AccordionTrigger className="text-left">Exam objectives & syllabus</AccordionTrigger><AccordionContent><p className="mb-4 text-sm text-muted-foreground">{syllabusData.objective}</p><ul className="space-y-2">{parsedSyllabusAreas.map((area) => <li key={area.title} className="text-sm"><span className="font-medium">{area.title}</span>{area.weight && <span className="ml-2 text-muted-foreground">{area.weight}</span>}</li>)}</ul></AccordionContent></AccordionItem></Accordion>}
         </div>

@@ -4,6 +4,8 @@ import JsonLd from "@/components/JsonLd";
 import Hero from "@/components/home/Hero";
 import ExamDirectory from "@/components/exams/ExamDirectory";
 import PlatformExperience from "@/components/home/PlatformExperience";
+import StudyWorkspacePreview from "@/components/home/StudyWorkspacePreview";
+import WhyFinatix from "@/components/home/WhyFinatix";
 import WhatIsCIMA from "@/components/home/WhatIsCIMA";
 import WhereToStart from "@/components/home/WhereToStart";
 import QualificationDisclosure from "@/components/credibility/QualificationDisclosure";
@@ -58,7 +60,9 @@ const Index = () => {
       <Hero />
       <ExamDirectory />
       <WhereToStart />
+      <StudyWorkspacePreview />
       <PlatformExperience />
+      <WhyFinatix />
       <WhatIsCIMA />
       <section aria-label="Independence" className="bg-background pt-14">
         <div className="container px-5 md:px-8">

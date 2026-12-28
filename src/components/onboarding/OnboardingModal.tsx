@@ -23,7 +23,7 @@ const steps = [
     icon: BookOpen,
     title: "Welcome to Finatix!",
     description:
-      "Your journey to CIMA qualification starts here. Let's take a quick tour of what you can do.",
+      "This short tour shows where lessons, practice and saved progress live.",
     color: "text-primary",
     bgColor: "bg-primary/10",
   },
@@ -31,7 +31,7 @@ const steps = [
     icon: Video,
     title: "Learn with Video Lessons",
     description:
-      "Watch expert-led video lessons at your own pace. Your progress is saved automatically so you can pick up where you left off.",
+      "Open lessons in syllabus order. Completed lessons are saved to your account so you can return to where you stopped.",
     color: "text-blue-500",
     bgColor: "bg-blue-500/10",
   },
@@ -55,7 +55,7 @@ const steps = [
     icon: MessageSquare,
     title: "Join the Community",
     description:
-      "Connect with fellow students in discussions, ask questions, and share your learning journey.",
+      "Use discussions to ask questions about a course you are enrolled in.",
     color: "text-purple-500",
     bgColor: "bg-purple-500/10",
   },

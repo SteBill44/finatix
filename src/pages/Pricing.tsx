@@ -1,4 +1,3 @@
-import { usePlatformFacts } from "@/hooks/usePlatformFacts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCourseContentStatus } from "@/hooks/useCourseContentStatus";
 import InterestRegistrationForm from "@/components/InterestRegistrationForm";
@@ -8,20 +7,20 @@ import Layout from "@/components/layout/Layout";
 import FinalCTA from "@/components/home/FinalCTA";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, X, Zap, Shield } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { useCourses, useEnrollments, useEnrollInCourse, useEnrollInMultipleCourses } from "@/hooks/useStudentProgress";
 import { useHasCIMAProfile } from "@/hooks/useCIMAProfile";
 import CIMAProfileModal from "@/components/CIMAProfileModal";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandling";
-import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import useSubscription from "@/hooks/useSubscription";
 import { QualificationDisclosure } from "@/components/credibility/QualificationDisclosure";
 import {
   PLAN_PRODUCTS,
   COMPLETE_BUNDLE,
   POLICY,
+  SHARED_PLAN_INCLUSIONS,
   LEVEL_BUNDLE_PRICE,
   LEVEL_NAMES,
   getCoursePriceId,
@@ -44,7 +43,6 @@ const Pricing = () => {
   const [pendingAction, setPendingAction] = useState<(() => Promise<void>) | null>(null);
 
   const { data: contentStatusMap } = useCourseContentStatus();
-  const facts = usePlatformFacts();
   const [interestFor, setInterestFor] = useState<{ name: string; courseId?: string } | null>(null);
   const paidStatuses = contentStatusMap ? [...contentStatusMap.values()].filter((r) => !r.is_free) : [];
   const anyPaidOnSale = paidStatuses.some((r) => r.on_sale);
@@ -227,7 +225,7 @@ const Pricing = () => {
   const planExtras: Record<string, { cta: string; popular?: boolean; subtitle?: string; periodLabel: string }> = {
     single_module: { cta: "Choose your module", periodLabel: "per module" },
     membership_monthly: { cta: "Start Monthly", popular: true, subtitle: "Cancel anytime", periodLabel: "per month" },
-    complete_bundle: { cta: "Get Lifetime Access", subtitle: "Lifetime access - best value", periodLabel: "one-time payment" },
+    complete_bundle: { cta: "Get Lifetime Access", subtitle: "One payment, lifetime access", periodLabel: "one-time" },
   };
 
   const plans = PLAN_PRODUCTS.map((product) => ({
@@ -245,8 +243,7 @@ const Pricing = () => {
     { feature: "Study workspace", detail: "Syllabus-organised lessons, personal notes, flashcards and saved course progress." },
     { feature: "Practice and results", detail: "Automatically marked questions with explanations and results saved to your account. See each exam for its resources." },
     { feature: "Refunds", detail: POLICY.refundText },
-    { feature: "Support", detail: POLICY.standardSupport },
-    { feature: "CIMA fees", detail: "Registration, student subscription and exam fees are separate, payable to AICPA & CIMA." },
+    { feature: "Support", detail: `${POLICY.standardSupport} UK time. The Unlimited Bundle includes priority email support. Single Module and Monthly Access use standard email support.` },
   ];
 
   return (
@@ -257,14 +254,18 @@ const Pricing = () => {
         keywords="CIMA course prices, CIMA course fees, CIMA study cost, Finatix pricing"
         canonicalUrl="https://finatix.io/pricing"
       />
-      <section className="public-hero"><div className="container px-5 md:px-8"><h1 className="public-title">Pricing and access</h1><p className="lede mt-5">Buy one course, a whole level or access to everything. Each option is set out below with what it includes.</p><p className="mt-3 text-sm text-muted-foreground">Certificate courses are free with an account. Prices include VAT; CIMA exam fees are separate.</p></div></section>
+      <section className="public-hero"><div className="container px-5 md:px-8"><h1 className="public-title">Pricing and access</h1><p className="lede mt-5">Buy one course, a whole level or access to everything. Each option is set out below with what it includes.</p><p className="mt-3 text-sm text-muted-foreground">Certificate courses are free with an account. Prices include VAT.</p></div></section>
       <section className="section-space bg-background"><div className="container px-5 md:px-8">
+        <div className="mb-8 max-w-3xl">
+          <h2 className="text-lg font-semibold">Included with every paid option</h2>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">{SHARED_PLAN_INCLUSIONS.map((item) => <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground"><CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>{item}</span></li>)}</ul>
+        </div>
         <div className="grid gap-5 lg:grid-cols-3">{plans.map(({ product, cta, periodLabel }) => {
           const open = product.id === "single_module" || itemOnSale({});
           return <div key={product.id} className="flex flex-col rounded-md border border-border bg-card p-7">
             <p className="eyebrow">{product.billingType === "subscription" ? "Subscription" : "One-off payment"}</p><h2 className="text-2xl font-medium">{product.name}</h2><p className="mt-3 text-sm text-muted-foreground">{product.description}</p>
-            <div className="my-7"><span className="font-display text-4xl font-medium">{product.price != null ? formatPrice(product.price) : "—"}</span><span className="ml-2 text-sm text-muted-foreground">/{periodLabel}</span><p className="mt-2 text-xs text-muted-foreground">{open ? billingSummary(product) : "Indicative price. No charge when registering interest."}</p></div>
-            <ul className="mb-8 flex-1 space-y-3">{product.features.map((feature, i) => <li key={i} className="flex items-start gap-3 text-sm">{feature.included ? <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}<span className={feature.included ? "text-foreground" : "text-muted-foreground"}>{feature.text}</span></li>)}</ul>
+            <div className="my-7"><span className="font-display text-4xl font-medium">{product.price != null ? formatPrice(product.price) : "—"}</span><span className="ml-2 text-sm text-muted-foreground">{periodLabel}</span><p className="mt-2 text-xs text-muted-foreground">{open ? billingSummary(product) : "Indicative price. No charge when registering interest."}</p></div>
+            <ul className="mb-8 flex-1 space-y-3">{product.features.map((feature, i) => <li key={i} className="flex items-start gap-3 text-sm"><CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span className="text-foreground">{feature.text}</span></li>)}</ul>
             <Button trace variant={product.id === "membership_monthly" ? "default" : "outline"} size="lg" onClick={() => handlePlanCta(product)}>{product.id === "single_module" ? "Choose an exam" : open ? cta : "Register interest"}</Button>
           </div>;
         })}</div>

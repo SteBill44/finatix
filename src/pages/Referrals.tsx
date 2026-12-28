@@ -174,7 +174,7 @@ export default function Referrals() {
                   Your Discount Rewards
                 </CardTitle>
                 <CardDescription>
-                  Earn credits to unlock course discounts. Each referral earns you credits!
+                  Earn credits towards a course discount. Each successful referral adds credits.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">

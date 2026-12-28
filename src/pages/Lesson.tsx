@@ -214,7 +214,7 @@ const Lesson = () => {
             <p className="text-muted-foreground mb-4">
               {user
                 ? "You need to buy this course (or a membership) before you can open its lessons."
-                : "Sign in with the account you bought this course on, or buy it to unlock the lessons."}
+                : "Sign in with the account you bought this course on, or buy it to open the lessons."}
             </p>
             <div className="flex gap-2 justify-center">
               <Button onClick={() => navigate(`/courses/${courseId}`)}>View course</Button>
