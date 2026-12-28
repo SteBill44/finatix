@@ -14,7 +14,7 @@ import { Navigate, Link } from 'react-router-dom';
 import SEOHead from '@/components/SEOHead';
 import Layout from '@/components/layout/Layout';
 import { EmptyState } from "@/components/EmptyState";
-import { format } from 'date-fns';
+import { formatDate } from "@/lib/formatDate";
 import { CREDITS_TO_DISCOUNT_RATE, MAX_DISCOUNT_PERCENT } from '@/hooks/useReferrals';
 import { getErrorMessage } from '@/lib/errorHandling';
 
@@ -403,7 +403,7 @@ export default function Referrals() {
                               {referral.profiles?.full_name || 'Anonymous User'}
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              Joined {format(new Date(referral.created_at), 'MMM d, yyyy')}
+                              Joined {formatDate(referral.created_at)}
                             </p>
                           </div>
                         </div>

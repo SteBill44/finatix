@@ -80,7 +80,7 @@ const StudyRecommendations = ({
           <div>
             <h3 className="font-bold text-foreground">You're on Track!</h3>
             <p className="text-xs text-muted-foreground">
-              Keep up the great work
+              No weak areas to work on right now
             </p>
           </div>
         </div>
@@ -105,7 +105,7 @@ const StudyRecommendations = ({
         <div>
           <h3 className="font-bold text-foreground">Study Recommendations</h3>
           <p className="text-xs text-muted-foreground">
-            Personalized tips to improve your score
+            Personalised tips to improve your score
           </p>
         </div>
       </div>

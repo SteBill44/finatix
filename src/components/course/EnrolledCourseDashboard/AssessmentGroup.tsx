@@ -94,7 +94,7 @@ export const AssessmentGroup = ({
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-foreground truncate">
+                  <p className="text-xs font-medium text-foreground break-words">
                     {item.title}
                   </p>
                   <p className="text-[10px] text-muted-foreground">
@@ -113,7 +113,7 @@ export const AssessmentGroup = ({
                       <p className="text-[9px] text-muted-foreground leading-none">best</p>
                     </>
                   ) : (
-                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50" />
+                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
                   )}
                 </div>
               </button>

@@ -261,7 +261,7 @@ const Lesson = () => {
                 <X className="w-5 h-5" />
               </Button>
             </div>
-            <h2 className="font-semibold text-foreground line-clamp-2">{course?.title}</h2>
+            <h2 className="font-semibold text-foreground break-words">{course?.title}</h2>
             <div className="mt-3">
               <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
                 <span>{completedLessons} of {totalLessons} lessons</span>
@@ -301,7 +301,7 @@ const Lesson = () => {
                     <div className="flex-1 min-w-0">
                       <p
                         className={cn(
-                          "text-sm font-medium line-clamp-2",
+                          "text-sm font-medium break-words",
                           isCurrent ? "text-primary" : "text-foreground"
                         )}
                       >
@@ -362,14 +362,14 @@ const Lesson = () => {
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link to={`/courses/${course?.slug || courseId}`} className="text-muted-foreground hover:text-foreground max-w-[120px] sm:max-w-[200px] truncate">
+                    <Link to={`/courses/${course?.slug || courseId}`} className="text-muted-foreground hover:text-foreground">
                       {course?.title || "Course"}
                     </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="font-medium max-w-[100px] sm:max-w-[180px] truncate">
+                  <BreadcrumbPage className="font-medium">
                     {currentLesson.title}
                   </BreadcrumbPage>
                 </BreadcrumbItem>
@@ -392,7 +392,7 @@ const Lesson = () => {
                 <p className="text-sm text-muted-foreground">
                   Lesson {currentIndex + 1} of {totalLessons}
                 </p>
-                <h1 className="text-xl font-medium text-foreground line-clamp-2">
+                <h1 className="text-xl font-medium text-foreground break-words">
                   {currentLesson.title}
                 </h1>
               </div>
@@ -513,7 +513,7 @@ const Lesson = () => {
                             <IconComponent className="w-5 h-5 text-primary" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-medium text-foreground truncate">
+                            <h4 className="font-medium text-foreground break-words">
                               {resource.title}
                             </h4>
                             {resource.description && (
@@ -597,16 +597,16 @@ const Lesson = () => {
           <Separator className="my-8" />
 
           {/* Navigation */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch sm:justify-between">
             {prevLesson ? (
               <Button
                 variant="outline"
-                className="gap-2"
+                className="h-auto min-h-10 max-w-full gap-2 whitespace-normal py-2 text-left sm:max-w-[48%]"
                 onClick={() => navigate(`/courses/${courseId}/lesson/${prevLesson.id}`)}
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span className="hidden sm:inline">Previous:</span>
-                <span className="max-w-[150px] truncate">{prevLesson.title}</span>
+                <span className="hidden shrink-0 sm:inline">Previous:</span>
+                <span className="min-w-0 break-words">{prevLesson.title}</span>
               </Button>
             ) : (
               <div />
@@ -614,11 +614,11 @@ const Lesson = () => {
 
             {nextLesson ? (
               <Button
-                className="gap-2"
+                className="h-auto min-h-10 max-w-full gap-2 whitespace-normal py-2 text-left sm:max-w-[48%]"
                 onClick={() => navigate(`/courses/${courseId}/lesson/${nextLesson.id}`)}
               >
-                <span className="hidden sm:inline">Next:</span>
-                <span className="max-w-[150px] truncate">{nextLesson.title}</span>
+                <span className="hidden shrink-0 sm:inline">Next:</span>
+                <span className="min-w-0 break-words">{nextLesson.title}</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             ) : hasPassedLessonQuiz ? (

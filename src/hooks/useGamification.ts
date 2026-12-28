@@ -149,6 +149,7 @@ export interface LeaderboardEntry {
   profile?: {
     full_name: string | null;
     first_name: string | null;
+    last_name?: string | null;
     avatar_url: string | null;
   } | null;
 }
@@ -167,7 +168,7 @@ export const useLeaderboard = (limit = 10) => {
 
       const userIds = streaks.map(s => s.user_id);
       const { data: profiles, error: profilesError } = await from("profiles")
-        .select("user_id, full_name, first_name, avatar_url")
+        .select("user_id, full_name, first_name, last_name, avatar_url")
         .in("user_id", userIds);
       
       if (profilesError) throw profilesError;

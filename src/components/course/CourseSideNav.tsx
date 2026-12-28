@@ -99,7 +99,7 @@ const CourseSideNav = ({
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                      <p className="text-sm text-foreground break-words group-hover:text-primary transition-colors">
                         {lesson.title}
                       </p>
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -150,7 +150,7 @@ const CourseSideNav = ({
                     <ClipboardList className="w-3.5 h-3.5 text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                    <p className="text-sm text-foreground break-words group-hover:text-primary transition-colors">
                       {quiz.title}
                     </p>
                     <p className="text-xs text-muted-foreground">Practice Quiz</p>
@@ -194,7 +194,7 @@ const CourseSideNav = ({
                     <GraduationCap className="w-3.5 h-3.5 text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                    <p className="text-sm text-foreground break-words group-hover:text-primary transition-colors">
                       {quiz.title}
                     </p>
                     <p className="text-xs text-muted-foreground">Full Exam Simulation</p>

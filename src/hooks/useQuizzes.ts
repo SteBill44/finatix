@@ -66,6 +66,20 @@ export const useQuizzes = (courseId?: string, lessonId?: string, quizType?: stri
   });
 };
 
+/** Titles for a handful of quizzes, e.g. to label recent results. */
+export const useQuizTitles = (quizIds: string[]) => {
+  const ids = [...new Set(quizIds)].sort();
+  return useQuery({
+    queryKey: ["quiz_titles", ids],
+    queryFn: async () => {
+      const { data, error } = await from("quizzes").select("id, title").in("id", ids);
+      if (error) throw error;
+      return Object.fromEntries((data ?? []).map((q) => [q.id, q.title])) as Record<string, string>;
+    },
+    enabled: ids.length > 0,
+  });
+};
+
 export const useLessonQuizAttempts = (lessonId?: string) => {
   return useQuery({
     queryKey: ["lesson_quiz_attempts", lessonId],

@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CreditCard, Mail, User } from "lucide-react";
+import { profileDisplayName } from "@/lib/profile";
 import type { ProfileData } from "./types";
 
 interface ProfileSectionProps {
@@ -45,12 +46,17 @@ export function ProfileSection({ email, profile, setProfile }: ProfileSectionPro
           </div>
           <div className="space-y-2">
             <Label htmlFor="fullName">Full Name</Label>
+            {/* Always built from the two fields above, so the three can never disagree. */}
             <Input
               id="fullName"
-              value={profile.full_name || ""}
-              onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
-              placeholder="Enter your full name"
+              value={profileDisplayName(profile)}
+              readOnly
+              aria-describedby="fullNameHelp"
+              className="bg-muted"
             />
+            <p id="fullNameHelp" className="text-xs text-muted-foreground">
+              Taken from your first and last name.
+            </p>
           </div>
         </CardContent>
       </Card>

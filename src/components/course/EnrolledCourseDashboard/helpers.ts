@@ -59,6 +59,13 @@ export const splitAxisLabel = (title: string): { prefix: string; subtitle: strin
   return { prefix: "", subtitle: title.trim() };
 };
 
+/** Syllabus chart labels wrap in full; these sizes leave room for the longest area names. */
+export const RADAR_LABEL = {
+  maxLines: 5,
+  mobile: { maxChars: 14 },
+  desktop: { maxChars: 18 },
+} as const;
+
 /** Wrap a subtitle into up to `maxLines` lines, each ≤ `maxChars`, breaking on word boundaries. */
 export const wrapSubtitle = (text: string, maxChars: number, maxLines: number): string[] => {
   if (!text) return [];

@@ -6,7 +6,7 @@ import {
 import { AlertTriangle, CheckCircle, Brain } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/EmptyState";
-import { getScoreColor, wrapSubtitle, type SyllabusArea } from "./helpers";
+import { getScoreColor, wrapSubtitle, RADAR_LABEL } from "./helpers";
 
 interface RadarTickProps {
   x?: number;
@@ -31,10 +31,8 @@ interface RadarDatum {
 
 interface MasteryArea {
   id: string;
-  syllabus_area_index: number;
-  syllabus_area_title?: string | null;
-  mastery_score: number | string;
-  questions_attempted?: number | null;
+  title: string;
+  score: number;
 }
 
 interface Props {
@@ -89,14 +87,19 @@ export const MasteryRadar = ({
 
       {hasRadarData ? (
         <>
-          <div className="w-full -mx-2" style={{ height: isMobile ? 300 : 380 }}>
+          <div className="w-full" style={{ height: isMobile ? 360 : 460 }}>
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart
                 cx="50%"
                 cy="50%"
-                outerRadius={isMobile ? "70%" : "78%"}
+                outerRadius="92%"
                 data={radarData}
-                margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
+                // The margin is where the wrapped area names sit, so none are clipped.
+                margin={
+                  isMobile
+                    ? { top: 60, right: 78, bottom: 60, left: 78 }
+                    : { top: 72, right: 120, bottom: 72, left: 120 }
+                }
               >
                 <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
                 <PolarAngleAxis
@@ -117,8 +120,8 @@ export const MasteryRadar = ({
                     const datum = radarData[index];
                     const prefix: string = datum?.labelPrefix || "";
                     const subtitle: string = datum?.labelSubtitle || datum?.fullTitle || "";
-                    const maxChars = isMobile ? 12 : 16;
-                    const lines = wrapSubtitle(subtitle, maxChars, 2);
+                    const maxChars = (isMobile ? RADAR_LABEL.mobile : RADAR_LABEL.desktop).maxChars;
+                    const lines = wrapSubtitle(subtitle, maxChars, RADAR_LABEL.maxLines);
 
                     const prefixSize = isMobile ? 11 : 13;
                     const subSize = isMobile ? 9 : 10;
@@ -209,8 +212,8 @@ export const MasteryRadar = ({
                     if (!d) return null;
                     const aboveTarget = d.score >= 75;
                     return (
-                      <div className="bg-popover border border-border rounded-md px-2 py-1.5 shadow-md text-left min-w-[120px] max-w-[180px]">
-                        <p className="text-xs font-semibold text-foreground leading-tight mb-0.5 line-clamp-2">{d.fullTitle}</p>
+                      <div className="bg-popover border border-border rounded-md px-2 py-1.5 shadow-md text-left min-w-[120px] max-w-[240px]">
+                        <p className="text-xs font-semibold text-foreground leading-tight mb-0.5 break-words">{d.fullTitle}</p>
                         {d.weight && (
                           <p className="text-[10px] text-muted-foreground mb-1">Weight: {d.weight}</p>
                         )}
@@ -243,7 +246,7 @@ export const MasteryRadar = ({
 
           {/* Weak / strong legend */}
           {(weakestAreas.length > 0 || strongestAreas.length > 0) && (
-            <div className="grid grid-cols-2 gap-4 mt-3 pt-4 border-t border-border/50">
+            <div className="grid gap-4 sm:grid-cols-2 mt-3 pt-4 border-t border-border/50">
               {weakestAreas.length > 0 && (
                 <div>
                   <p className="text-xs font-semibold text-destructive mb-2 flex items-center gap-1">
@@ -251,12 +254,12 @@ export const MasteryRadar = ({
                   </p>
                   <div className="space-y-1.5">
                     {weakestAreas.map((area) => (
-                      <div key={area.id} className="flex items-center justify-between text-xs gap-2">
-                        <span className="text-muted-foreground truncate">
-                          {area.syllabus_area_title || `Area ${area.syllabus_area_index + 1}`}
+                      <div key={area.id} className="flex items-start justify-between text-xs gap-3">
+                        <span className="min-w-0 break-words text-muted-foreground">
+                          {area.title}
                         </span>
                         <span className="text-destructive font-semibold shrink-0">
-                          {Math.round(Number(area.mastery_score))}%
+                          {Math.round(area.score)}%
                         </span>
                       </div>
                     ))}
@@ -270,12 +273,12 @@ export const MasteryRadar = ({
                   </p>
                   <div className="space-y-1.5">
                     {strongestAreas.map((area) => (
-                      <div key={area.id} className="flex items-center justify-between text-xs gap-2">
-                        <span className="text-muted-foreground truncate">
-                          {area.syllabus_area_title || `Area ${area.syllabus_area_index + 1}`}
+                      <div key={area.id} className="flex items-start justify-between text-xs gap-3">
+                        <span className="min-w-0 break-words text-muted-foreground">
+                          {area.title}
                         </span>
                         <span className="text-accent font-semibold shrink-0">
-                          {Math.round(Number(area.mastery_score))}%
+                          {Math.round(area.score)}%
                         </span>
                       </div>
                     ))}

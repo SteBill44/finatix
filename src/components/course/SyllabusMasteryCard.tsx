@@ -7,7 +7,7 @@ import {
   getMasteryLevel, 
   useQuestionAttemptStats 
 } from "@/hooks/useSyllabusMastery";
-import { summarisePractice } from "@/lib/practiceStats";
+import { summarisePractice, classifyAreas } from "@/lib/practiceStats";
 import { Target, TrendingUp, Brain, BarChart3 } from "lucide-react";
 
 interface SyllabusMasteryCardProps {
@@ -77,6 +77,11 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
     };
   });
 
+  // Same split as the course page: an area is a focus area or a strength, never both.
+  const focusAreas = classifyAreas(
+    areasWithMastery.map((a) => ({ ...a, score: Number(a.mastery) })),
+  ).focus;
+
   return (
     <Card className="p-6">
       <div className="flex items-center gap-3 mb-6">
@@ -140,11 +145,11 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
             const level = getMasteryLevel(Number(area.mastery));
             return (
               <div key={area.index} className="space-y-1.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-foreground truncate max-w-[60%]">
+                <div className="flex items-start justify-between gap-3 text-sm">
+                  <span className="min-w-0 flex-1 break-words text-foreground">
                     {area.title}
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <span className={`font-medium ${level.color}`}>
                       {Math.round(Number(area.mastery))}%
                     </span>
@@ -169,14 +174,11 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
       )}
 
       {/* Weak Areas Alert */}
-      {areasWithMastery.some((a) => a.attempted > 0 && Number(a.mastery) < 50) && (
+      {focusAreas.length > 0 && (
         <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
           <p className="text-sm font-medium text-destructive">Focus Areas</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {areasWithMastery
-              .filter((a) => a.attempted > 0 && Number(a.mastery) < 50)
-              .map((a) => a.title)
-              .join(", ")}
+          <p className="text-xs text-muted-foreground mt-1 break-words">
+            {focusAreas.map((a) => a.title).join(", ")}
           </p>
         </div>
       )}

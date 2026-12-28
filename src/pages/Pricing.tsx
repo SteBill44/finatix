@@ -125,7 +125,7 @@ const Pricing = () => {
         toast.success(`Successfully enrolled in ${courseName}!`);
         navigate("/dashboard");
       } catch (error: unknown) {
-        toast.error(getErrorMessage(error, "Failed to enroll"));
+        toast.error(getErrorMessage(error, "Failed to enrol"));
       }
     });
   };

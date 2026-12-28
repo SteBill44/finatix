@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLeaderboard, LeaderboardEntry } from "@/hooks/useGamification";
 import { useAuth } from "@/contexts/auth-context";
 import { Trophy, ChevronRight, Flame } from "lucide-react";
+import { profileDisplayName } from "@/lib/profile";
 
 const LeaderboardPreview = () => {
   const { data: leaderboard } = useLeaderboard(5);
@@ -39,10 +40,11 @@ const LeaderboardPreview = () => {
           </div>
         </div>
         <Link 
-          to="/achievements" 
+          to="/achievements"
+          aria-label="View the full leaderboard"
           className="text-muted-foreground hover:text-primary transition-colors"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight aria-hidden="true" className="w-5 h-5" />
         </Link>
       </div>
 
@@ -50,7 +52,7 @@ const LeaderboardPreview = () => {
         {leaderboard.map((entry: LeaderboardEntry, index: number) => {
           const isCurrentUser = entry.user_id === user?.id;
           const profile = entry.profile;
-          const displayName = profile?.full_name || profile?.first_name || "Learner";
+          const displayName = profileDisplayName(profile, "Learner");
           const initials = displayName.substring(0, 2).toUpperCase();
 
           return (
@@ -70,7 +72,7 @@ const LeaderboardPreview = () => {
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-medium truncate ${isCurrentUser ? "text-primary" : "text-foreground"}`}>
+                <p className={`text-sm font-medium break-words ${isCurrentUser ? "text-primary" : "text-foreground"}`}>
                   {isCurrentUser ? "You" : displayName}
                 </p>
               </div>

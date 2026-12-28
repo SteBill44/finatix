@@ -16,7 +16,8 @@ import { Award, Calendar, Eye, Search, ExternalLink, FileX, Download } from "luc
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { formatDate } from "@/lib/formatDate";
+import { profileDisplayName } from "@/lib/profile";
 import CertificateTemplate from "@/components/certificate/CertificateTemplate";
 import CertificateDownloadButton from "@/components/certificate/CertificateDownloadButton";
 import { useCertificatePDF } from "@/hooks/useCertificatePDF";
@@ -128,9 +129,7 @@ const Certificates = () => {
     enabled: !!user,
   });
 
-  const userName = profile?.full_name || 
-    `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim() || 
-    "Certificate Holder";
+  const userName = profileDisplayName(profile, "Certificate Holder");
 
   const cleanCourseName = (name: string) => {
     return name.replace(/^[A-Z]+\d+\s*[-–]\s*/i, "");
@@ -223,7 +222,7 @@ const Certificates = () => {
                       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5" />
-                          {format(new Date(cert.issued_at), "MMM d, yyyy")}
+                          {formatDate(cert.issued_at)}
                         </div>
                         <Badge variant="outline" className="text-xs font-mono">
                           {cert.certificate_number}

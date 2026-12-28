@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/chart";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid } from "recharts";
 import { Trophy, Clock, TrendingUp, TrendingDown, Calendar, Target, Award } from "lucide-react";
-import { format } from "date-fns";
+import { formatDateTime, formatDayMonth } from "@/lib/formatDate";
 
 interface MockExamAttempt {
   id: string;
@@ -58,7 +58,7 @@ const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes }) 
     .reverse()
     .slice(-10)
     .map((attempt, idx) => ({
-      attempt: format(new Date(attempt.attempted_at), "MMM d"),
+      attempt: formatDayMonth(attempt.attempted_at),
       score: Math.round((attempt.score / attempt.max_score) * 100),
       examTitle: quizzes.find(q => q.id === attempt.quiz_id)?.title || "Exam",
     }));
@@ -191,13 +191,13 @@ const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes }) 
                 className="flex items-center justify-between p-4 bg-secondary/30 rounded-lg hover:bg-secondary/50 transition-colors"
               >
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground truncate">
+                  <p className="font-medium text-foreground break-words">
                     {quiz?.title || "Mock Exam"}
                   </p>
                   <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
-                      {format(new Date(attempt.attempted_at), "MMM d, yyyy h:mm a")}
+                      {formatDateTime(attempt.attempted_at)}
                     </span>
                     {attempt.time_taken_seconds && (
                       <span className="flex items-center gap-1">

@@ -37,7 +37,7 @@ const steps = [
   },
   {
     icon: Target,
-    title: "Practice with Quizzes",
+    title: "Practise with Quizzes",
     description:
       "Test your knowledge with practice quizzes and mock exams. Get instant feedback and detailed explanations.",
     color: "text-green-500",

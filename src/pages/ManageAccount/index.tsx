@@ -8,6 +8,7 @@ import { CreditCard, Loader2, Save, Shield } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/auth-context";
 import { supabase } from "@/integrations/supabase/client";
+import { profileDisplayName } from "@/lib/profile";
 import { useAccountData } from "./useAccountData";
 import { AvatarSection } from "./AvatarSection";
 import { ProfileSection } from "./ProfileSection";
@@ -35,7 +36,8 @@ const ManageAccount = () => {
       .upsert(
         {
           user_id: user.id,
-          full_name: profile.full_name,
+          // Kept in step with first and last name whenever the student saves.
+          full_name: profileDisplayName(profile) || null,
           first_name: profile.first_name,
           last_name: profile.last_name,
           cima_id: profile.cima_id,

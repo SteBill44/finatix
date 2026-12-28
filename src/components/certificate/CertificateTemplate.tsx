@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { Award, CheckCircle2 } from "lucide-react";
-import { format } from "date-fns";
+import { formatLongDate } from "@/lib/formatDate";
 import QRCode from "react-qr-code";
 
 interface CertificateTemplateProps {
@@ -29,10 +29,7 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
     ref
   ) => {
     const isEmbed = variant === "embed";
-    const formattedDate = format(
-      typeof issuedAt === "string" ? new Date(issuedAt) : issuedAt,
-      "MMMM d, yyyy"
-    );
+    const formattedDate = formatLongDate(issuedAt);
 
     // Remove course code prefix (e.g., "BA1 - ", "P1 - ", etc.)
     const cleanCourseName = courseName.replace(/^[A-Z]+\d+\s*[-–]\s*/i, "");

@@ -26,6 +26,8 @@ import { DashboardCardSkeleton } from "@/components/skeletons/ContentSkeletons";
 import OnboardingModal from "@/components/onboarding/OnboardingModal";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useFirstSignIn } from "@/hooks/useFirstSignIn";
+import { useQuizTitles } from "@/hooks/useQuizzes";
+import { formatDate } from "@/lib/formatDate";
 import {
   BookOpen,
   GraduationCap,
@@ -98,6 +100,9 @@ const Dashboard = () => {
   ).toLowerCase();
 
   const recentQuizAttempts = useMemo(() => quizAttempts?.slice(0, 3) ?? [], [quizAttempts]);
+  const { data: quizTitles } = useQuizTitles(
+    recentQuizAttempts.flatMap((a) => (a.quiz_id ? [a.quiz_id] : [])),
+  );
 
   if (enrollmentsLoading || firstSignInLoading || lastLessonLoading) {
     return (
@@ -175,7 +180,7 @@ const Dashboard = () => {
                   
                   return (
                     <div>
-                      <h2 className="text-sm font-semibold text-muted-foreground mb-3">
+                      <h2 className="text-xl md:text-2xl font-semibold text-foreground mb-3">
                         Your courses
                       </h2>
                       <Accordion type="multiple" defaultValue={currentLevel ? [currentLevel] : grouped.slice(0, 1).map((g) => g.key)} className="divide-y divide-border border-y border-border">
@@ -190,7 +195,7 @@ const Dashboard = () => {
                               <AccordionTrigger className="py-3 hover:no-underline">
                                 <div className="flex items-center gap-3 flex-1 min-w-0">
                                   <Icon className={`w-4 h-4 flex-shrink-0 ${g.color}`} />
-                                  <span className="text-sm font-medium text-foreground flex-1 text-left truncate">
+                                  <span className="text-sm font-medium text-foreground flex-1 text-left">
                                     {g.label}
                                   </span>
                                   <span className="text-xs text-muted-foreground flex-shrink-0">
@@ -215,8 +220,8 @@ const Dashboard = () => {
 
                 {completedCourses.length > 0 && (
                   <div>
-                    <h2 className="text-sm font-semibold text-muted-foreground mb-3">
-                      Completed - {completedCourses.length}
+                    <h2 className="text-xl md:text-2xl font-semibold text-foreground mb-3">
+                      Completed courses ({completedCourses.length})
                     </h2>
                     <div className="divide-y divide-border/60 border-y border-border">
                       {completedCourses.map((e) => (
@@ -231,9 +236,9 @@ const Dashboard = () => {
               <div className="space-y-4 min-w-0">
                 {/* Study Tools */}
                 <Card className="p-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground mb-2">
+                  <h2 className="text-xl md:text-2xl font-semibold text-foreground mb-3">
                     Study tools
-                  </h3>
+                  </h2>
                   <div className="space-y-0.5">
                     {STUDY_TOOLS.map(({ label, icon: Icon, to, color }) => (
                       <Link
@@ -243,7 +248,7 @@ const Dashboard = () => {
                       >
                         <Icon className={`w-4 h-4 flex-shrink-0 ${color}`} />
                         <span className="text-sm text-foreground flex-1">{label}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                       </Link>
                     ))}
                   </div>
@@ -252,28 +257,40 @@ const Dashboard = () => {
                 {/* Recent Quiz Results */}
                 {recentQuizAttempts.length > 0 && (
                   <Card className="p-4">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground mb-3">
-                      <Calendar className="w-3.5 h-3.5" />
+                    <h2 className="flex items-center gap-2 text-xl md:text-2xl font-semibold text-foreground mb-3">
+                      <Calendar aria-hidden="true" className="w-4 h-4 text-muted-foreground" />
                       Recent quiz results
-                    </div>
+                    </h2>
                     <div>
                       {recentQuizAttempts.map((attempt) => {
-                        const pct = Math.round((attempt.score / attempt.max_score) * 100);
+                        const pct =
+                          attempt.max_score > 0
+                            ? Math.round((attempt.score / attempt.max_score) * 100)
+                            : 0;
+                        const courseTitle = enrollments?.find(
+                          (e) => e.course_id === attempt.course_id,
+                        )?.courses?.title;
+                        const quizTitle = (attempt.quiz_id && quizTitles?.[attempt.quiz_id]) || "Quiz";
                         return (
                           <div
                             key={attempt.id}
-                            className="flex items-center justify-between border-t border-border py-2.5 first:border-t-0 first:pt-0"
+                            className="flex items-start justify-between gap-3 border-t border-border py-2.5 first:border-t-0 first:pt-0"
                           >
-                            <div>
-                              <p className="text-xs font-medium text-foreground">
-                                {attempt.score}/{attempt.max_score} correct
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-foreground break-words">
+                                {quizTitle}
                               </p>
-                              <p className="text-[10px] text-muted-foreground">
-                                {new Date(attempt.attempted_at).toLocaleDateString()}
+                              {courseTitle && (
+                                <p className="text-xs text-muted-foreground break-words">
+                                  {courseTitle}
+                                </p>
+                              )}
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                {attempt.score}/{attempt.max_score} correct · {formatDate(attempt.attempted_at)}
                               </p>
                             </div>
                             <span
-                              className={`text-sm font-bold ${
+                              className={`shrink-0 text-sm font-bold ${
                                 pct >= 80
                                   ? "text-accent"
                                   : pct >= 60

@@ -100,7 +100,7 @@ export function DangerZone({ signOut }: DangerZoneProps) {
                     <p>This will permanently delete your account and all your data, including:</p>
                     <ul className="list-disc list-inside text-sm space-y-1">
                       <li>Your profile information</li>
-                      <li>All course enrollments and progress</li>
+                      <li>All course enrolments and progress</li>
                       <li>Quiz attempts and scores</li>
                       <li>Certificates earned</li>
                       <li>Discussion posts and comments</li>

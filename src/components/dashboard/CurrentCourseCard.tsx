@@ -9,6 +9,7 @@ import { useCourseProgress, useQuizAttempts } from "@/hooks/useStudentProgress";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
 import { useQuizzes } from "@/hooks/useQuizzes";
 import { averageAttemptPercent, splitAttemptsByKind } from "@/lib/quizStats";
+import { courseActionLabel } from "@/lib/courseProgress";
 
 interface Props {
   courseId: string;
@@ -67,6 +68,7 @@ const CurrentCourseCard = ({
 
   const allComplete = totalLessons > 0 && completedLessons >= totalLessons;
   const levelLabel = courseLevel ? LEVEL_LABELS[courseLevel.toLowerCase()] : null;
+  const notStarted = courseActionLabel(percentage) === "Start";
 
   // Resume the lesson itself; the course overview stays one click away.
   const handleContinue = () => {
@@ -80,7 +82,7 @@ const CurrentCourseCard = ({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-1">
             <p className="text-xs font-semibold text-muted-foreground">
-              Continue where you left off
+              {notStarted ? "Your current course" : "Continue where you left off"}
             </p>
             {levelLabel && (
               <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
@@ -88,15 +90,15 @@ const CurrentCourseCard = ({
               </Badge>
             )}
           </div>
-          <h2 className="text-lg md:text-xl font-bold text-foreground truncate">
+          <h3 className="text-base md:text-lg font-semibold text-foreground break-words">
             {courseTitle}
-          </h2>
-          <p className="text-sm text-muted-foreground mt-0.5 truncate">
+          </h3>
+          <p className="text-sm text-muted-foreground mt-0.5 break-words">
             {allComplete ? (
               <span>All lessons complete. Revisit any lesson or retake a quiz.</span>
             ) : (
               <>
-                <span className="text-muted-foreground/70">Next lesson: </span>
+                <span>{notStarted ? "First lesson: " : "Next lesson: "}</span>
                 {nextLessonTitle}
               </>
             )}
@@ -110,7 +112,7 @@ const CurrentCourseCard = ({
           )}
           <Button onClick={handleContinue} className="gap-1.5">
             <Play className="w-3.5 h-3.5" />
-            {allComplete ? "Review course" : "Resume lesson"}
+            {allComplete ? "Review course" : notStarted ? "Start lesson" : "Resume lesson"}
           </Button>
         </div>
       </div>
@@ -136,7 +138,7 @@ const CurrentCourseCard = ({
           <p className={`text-xl font-bold ${readiness ? getScoreColor(readinessScore) : "text-foreground"}`}>
             {readiness ? `${readinessScore}%` : "–"}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{readiness ? readinessLabel : "Calculating"}</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5 break-words">{readiness ? readinessLabel : "Calculating"}</p>
         </div>
 
         <div className="border-l border-border pl-3 py-1">
@@ -147,7 +149,7 @@ const CurrentCourseCard = ({
           <p className={`text-xl font-bold ${quizAvg !== null ? getScoreColor(quizAvg) : "text-foreground"}`}>
             {quizAvg !== null ? `${quizAvg}%` : "-"}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
+          <p className="text-[11px] text-muted-foreground mt-0.5">
             {regularAttempts.length > 0
               ? `${regularAttempts.length} attempt${regularAttempts.length !== 1 ? "s" : ""}`
               : "no quizzes yet"}
@@ -162,7 +164,7 @@ const CurrentCourseCard = ({
           <p className={`text-xl font-bold ${mockAvg !== null ? getScoreColor(mockAvg) : "text-foreground"}`}>
             {mockAvg !== null ? `${mockAvg}%` : "-"}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
+          <p className="text-[11px] text-muted-foreground mt-0.5">
             {mockAttempts.length > 0
               ? `${mockAttempts.length} attempt${mockAttempts.length !== 1 ? "s" : ""}`
               : "no mocks yet"}

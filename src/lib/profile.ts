@@ -18,3 +18,21 @@ export function normaliseCimaId(v?: string | null): string | null {
   const t = (v ?? "").trim();
   return t ? t.slice(0, 20) : null;
 }
+
+export interface ProfileNameParts {
+  first_name?: string | null;
+  last_name?: string | null;
+  full_name?: string | null;
+}
+
+/**
+ * The name shown for a person. First and last name are what the student
+ * edits, so they win; the stored full name is only a fallback for older
+ * profiles that have no separate names.
+ */
+export function profileDisplayName(p?: ProfileNameParts | null, fallback = ""): string {
+  const first = p?.first_name?.trim() ?? "";
+  const last = p?.last_name?.trim() ?? "";
+  if (first && last) return `${first} ${last}`;
+  return p?.full_name?.trim() || first || last || fallback;
+}

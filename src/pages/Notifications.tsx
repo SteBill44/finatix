@@ -67,7 +67,7 @@ export default function Notifications() {
                 <EmptyState
                   icon={Bell}
                   title="No notifications yet"
-                  description="You'll receive notifications about your enrollments, quiz results, achievements, and announcements here."
+                  description="You'll receive notifications about your enrolments, quiz results, achievements, and announcements here."
                 />
               </CardContent>
             </Card>
@@ -91,7 +91,7 @@ export default function Notifications() {
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground">{n.message}</p>
-                      <p className="text-xs text-muted-foreground/60 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                       </p>
                     </div>

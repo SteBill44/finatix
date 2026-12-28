@@ -7,6 +7,7 @@ import { useLessons, useLessonProgress, useUnenrollFromCourse } from "@/hooks/us
 import { useReadinessScore } from "@/hooks/useReadinessScore";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandling";
+import { courseActionLabel } from "@/lib/courseProgress";
 import {
   Tooltip,
   TooltipContent,
@@ -79,7 +80,7 @@ const CourseProgressCard = ({ enrollment }: CourseProgressCardProps) => {
       toast.success(`Unenrolled from ${enrollment.courses.title}`);
       setShowUnenrollDialog(false);
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to unenroll"));
+      toast.error(getErrorMessage(error, "Failed to unenrol"));
     }
   };
 
@@ -87,7 +88,7 @@ const CourseProgressCard = ({ enrollment }: CourseProgressCardProps) => {
     <div className="p-4 bg-secondary/50 rounded-xl hover:bg-secondary/70 transition-all border border-transparent hover:border-primary/20 group w-full overflow-hidden">
       <div className="flex justify-between items-start mb-2 gap-2">
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-foreground text-sm line-clamp-1">
+          <h4 className="font-semibold text-foreground text-sm break-words">
             {enrollment.courses.title}
           </h4>
           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
@@ -164,7 +165,7 @@ const CourseProgressCard = ({ enrollment }: CourseProgressCardProps) => {
             }`}
           ><Link to={`/courses/${enrollment.courses.slug}`} className="flex-1">
             <Play className={`w-4 h-4 ${!isCompleted ? "animate-pulse" : ""}`} />
-            {isCompleted ? "Review" : "Continue"}
+            {courseActionLabel(percentage, isCompleted)}
             <ArrowRight className="w-4 h-4 ml-auto" />
           </Link></Button>
         
@@ -174,17 +175,17 @@ const CourseProgressCard = ({ enrollment }: CourseProgressCardProps) => {
               variant="ghost" 
               size="sm"
               className="px-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-              title="Unenroll from course"
+              title="Unenrol from course"
             >
               <UserMinus className="w-4 h-4" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Unenroll from course?</AlertDialogTitle>
+              <AlertDialogTitle>Unenrol from course?</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to unenroll from <strong>{enrollment.courses.title}</strong>? 
-                Your progress will be lost and you'll need to re-enroll to access the course again.
+                Are you sure you want to unenrol from <strong>{enrollment.courses.title}</strong>? 
+                Your progress will be lost and you'll need to re-enrol to access the course again.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -194,7 +195,7 @@ const CourseProgressCard = ({ enrollment }: CourseProgressCardProps) => {
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 disabled={unenrollMutation.isPending}
               >
-                {unenrollMutation.isPending ? "Unenrolling..." : "Unenroll"}
+                {unenrollMutation.isPending ? "Unenrolling..." : "Unenrol"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

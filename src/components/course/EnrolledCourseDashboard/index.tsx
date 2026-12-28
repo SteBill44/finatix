@@ -13,7 +13,7 @@ import {
   type AssessmentItem,
 } from "./helpers";
 import { StatsStrip } from "./StatsStrip";
-import { summarisePractice } from "@/lib/practiceStats";
+import { summarisePractice, classifyAreas } from "@/lib/practiceStats";
 import { MasteryRadar } from "./MasteryRadar";
 import { NextLessonCard } from "./NextLessonCard";
 import { AssessmentsPanel } from "./AssessmentsPanel";
@@ -103,21 +103,23 @@ const EnrolledCourseDashboard = ({
   const areasStarted = radarData.filter((d) => d.attempted > 0).length;
   const totalAreas = radarData.length;
 
-  const weakestAreas = useMemo(() => {
-    if (!masteryData?.length) return [];
-    return [...masteryData]
-      .filter((m) => (m.questions_attempted || 0) > 0)
-      .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score))
-      .slice(0, 3);
-  }, [masteryData]);
-
-  const strongestAreas = useMemo(() => {
-    if (!masteryData?.length) return [];
-    return [...masteryData]
-      .filter((m) => (m.questions_attempted || 0) > 0 && Number(m.mastery_score) >= 70)
-      .sort((a, b) => Number(b.mastery_score) - Number(a.mastery_score))
-      .slice(0, 3);
-  }, [masteryData]);
+  // One threshold splits the two lists, so an area is never in both.
+  const { focus: weakestAreas, strengths: strongestAreas } = useMemo(
+    () =>
+      classifyAreas(
+        (masteryData ?? []).map((m) => ({
+          id: m.id,
+          index: m.syllabus_area_index,
+          title:
+            syllabusAreas[m.syllabus_area_index]?.title ||
+            m.syllabus_area_title ||
+            `Area ${m.syllabus_area_index + 1}`,
+          score: Number(m.mastery_score),
+          attempted: m.questions_attempted || 0,
+        })),
+      ),
+    [masteryData, syllabusAreas],
+  );
 
   const assessments = useMemo(
     () => buildAssessments(quizzes, quizAttempts),

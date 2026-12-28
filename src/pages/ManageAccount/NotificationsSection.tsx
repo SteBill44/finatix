@@ -21,7 +21,7 @@ const FIELDS: Array<{
 }> = [
   {
     key: "enrollment_confirmation",
-    title: "Enrollment Confirmation",
+    title: "Enrolment Confirmation",
     description: "Receive confirmation when you enrol in a new course",
   },
   {

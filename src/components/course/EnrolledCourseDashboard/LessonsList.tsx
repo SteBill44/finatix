@@ -79,7 +79,7 @@ export const LessonsList = ({
                     {completed ? <CheckCircle className="w-3.5 h-3.5" /> : index + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm truncate ${completed ? "text-muted-foreground" : "text-foreground"}`}>
+                    <p className={`text-sm break-words ${completed ? "text-muted-foreground" : "text-foreground"}`}>
                       {lesson.title}
                     </p>
                   </div>
@@ -92,7 +92,7 @@ export const LessonsList = ({
                     <span className="text-xs text-muted-foreground shrink-0">{lesson.duration_minutes}m</span>
                   )}
                   {!completed && !isNext && (
-                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   )}
                 </div>
               );

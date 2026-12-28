@@ -25,14 +25,15 @@ const StreakWidget = () => {
           </div>
           <div>
             <h3 className="font-bold text-foreground">Study Streak</h3>
-            <p className="text-xs text-muted-foreground">Keep it going!</p>
+            <p className="text-xs text-muted-foreground">Counts each day you open Achievements</p>
           </div>
         </div>
         <Link 
-          to="/achievements" 
-          className="text-muted-foreground hover:text-primary transition-colors"
+          to="/achievements"
+          aria-label="View achievements and study streak"
+          className="shrink-0 rounded text-muted-foreground hover:text-primary transition-colors"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight aria-hidden="true" className="w-5 h-5" />
         </Link>
       </div>
 

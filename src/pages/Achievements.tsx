@@ -10,6 +10,8 @@ import { Flame, Trophy, Award, Target, Lock, Crown, Medal, Star } from "lucide-r
 import { useEffect } from "react";
 import BadgeIcon from "@/components/achievements/BadgeIcon";
 import { EmptyState } from "@/components/EmptyState";
+import { profileDisplayName } from "@/lib/profile";
+import { effectiveStreak } from "@/lib/studyActivity";
 
 const Achievements = () => {
   const navigate = useNavigate();
@@ -47,6 +49,9 @@ const Achievements = () => {
       </Layout>
     );
   }
+
+  // Same rule as the dashboard: a streak only counts while it is still alive.
+  const currentStreak = effectiveStreak(streak?.current_streak, streak?.last_activity_date);
 
   const earnedBadgeIds = userBadges?.map((ub) => ub.badge_id) || [];
   const categorizedBadges = allBadges?.reduce((acc, badge) => {
@@ -86,7 +91,7 @@ const Achievements = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Current Streak</p>
-                  <p className="text-3xl font-bold">{streak?.current_streak || 0} {(streak?.current_streak || 0) === 1 ? "day" : "days"}</p>
+                  <p className="text-3xl font-bold">{currentStreak} {currentStreak === 1 ? "day" : "days"}</p>
                 </div>
               </div>
             </CardContent>
@@ -147,7 +152,7 @@ const Achievements = () => {
                             className={`relative p-4 rounded-xl border text-center transition-all ${
                               isEarned
                                 ? "bg-primary/5 border-primary/30"
-                                : "bg-muted/30 border-border opacity-60"
+                                : "bg-muted/30 border-border"
                             }`}
                           >
                             {!isEarned && (
@@ -155,7 +160,8 @@ const Achievements = () => {
                                 <Lock className="w-4 h-4 text-muted-foreground" />
                               </div>
                             )}
-                            <div className="flex justify-center mb-2">
+                            {/* Only the artwork is dimmed when locked, so the text stays readable. */}
+                            <div className={`flex justify-center mb-2 ${isEarned ? "" : "opacity-50"}`}>
                               <BadgeIcon icon={badge.icon} isEarned={isEarned} size={48} />
                             </div>
                             <p className="font-medium text-sm">{badge.name}</p>
@@ -192,14 +198,13 @@ const Achievements = () => {
                   <EmptyState
                     icon={Trophy}
                     title="No leaderboard data yet"
-                    description="Complete quizzes and keep your streak going to climb the ranks."
+                    description="The leaderboard ranks students by their current study streak."
                     className="py-8"
                   />
                 ) : (
                   leaderboard?.map((entry, index) => {
                     const profile = entry.profile;
-                    const displayName = profile?.full_name || 
-                      profile?.first_name || "Anonymous";
+                    const displayName = profileDisplayName(profile, "Anonymous");
                     const isCurrentUser = entry.user_id === user?.id;
 
                     return (
@@ -216,10 +221,13 @@ const Achievements = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">
+                          <p className="font-medium text-sm break-words">
                             {displayName}
                             {isCurrentUser && (
-                              <span className="text-primary ml-1">(You)</span>
+                              <>
+                                {" "}
+                                <span className="text-primary">(You)</span>
+                              </>
                             )}
                           </p>
                           <div className="flex items-center gap-2 mt-1">
@@ -245,13 +253,12 @@ const Achievements = () => {
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Flame className="w-5 h-5 text-orange-500" />
-                  Streak Tips
+                  How your streak works
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <p>• Complete at least one lesson daily to maintain your streak</p>
-                <p>• Visit the platform daily to keep your streak alive</p>
-                <p>• Longer streaks unlock special achievements</p>
+                <p>Your streak grows by one for each day in a row that you open this Achievements page.</p>
+                <p>Miss a day and it starts again from 1.</p>
               </CardContent>
             </Card>
           </div>

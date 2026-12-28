@@ -95,7 +95,7 @@ export default function NotificationsBell() {
                 )}
               </div>
               <p className="text-xs text-muted-foreground line-clamp-2 ml-4">{n.message}</p>
-              <span className="text-[10px] text-muted-foreground/60 ml-4">
+              <span className="text-[11px] text-muted-foreground ml-4">
                 {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
               </span>
             </DropdownMenuItem>

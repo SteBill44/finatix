@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { CheckCircle2, XCircle, Loader2, Award, Calendar, User, BookOpen, Search, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { format } from "date-fns";
+import { formatLongDate } from "@/lib/formatDate";
 import CertificateTemplate from "@/components/certificate/CertificateTemplate";
 import CertificateDownloadButton from "@/components/certificate/CertificateDownloadButton";
 import { useCertificatePDF } from "@/hooks/useCertificatePDF";
@@ -239,7 +239,7 @@ const CertificateVerify = () => {
                 <div>
                   <p className="text-sm text-muted-foreground">Date of Issue</p>
                   <p className="font-medium text-foreground">
-                    {format(new Date(certificate.issued_at), "MMMM d, yyyy")}
+                    {formatLongDate(certificate.issued_at)}
                   </p>
                 </div>
               </div>

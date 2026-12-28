@@ -318,7 +318,7 @@ const CourseDetail = () => {
       if (getErrorMessage(error, "").includes("duplicate")) {
         toast.info("You're already enrolled in this course");
       } else {
-        toast.error(getErrorMessage(error, "Failed to enroll"));
+        toast.error(getErrorMessage(error, "Failed to enrol"));
       }
     }
   };
@@ -358,7 +358,7 @@ const CourseDetail = () => {
       toast.success(`Unenrolled from ${course.title}`);
       setShowUnenrollDialog(false);
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to unenroll"));
+      toast.error(getErrorMessage(error, "Failed to unenrol"));
     }
   };
 
@@ -473,7 +473,7 @@ const CourseDetail = () => {
                   {completed ? <CheckCircle className="w-5 h-5 text-primary-foreground" /> : isLocked ? <Lock className="w-5 h-5 text-muted-foreground" /> : <Play className="w-5 h-5 text-muted-foreground" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-foreground truncate">{lesson.title}</h3>
+                  <h3 className="font-medium text-foreground break-words">{lesson.title}</h3>
                   <p className="text-sm text-muted-foreground">{lesson.duration_minutes} min</p>
                 </div>
               </div>

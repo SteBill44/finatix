@@ -203,7 +203,7 @@ const PracticeMode = () => {
                     <div>
                       <h3 className="font-medium text-foreground">Weak-area focus</h3>
                       <p className="text-sm text-muted-foreground">
-                        Questions are weighted toward your weak areas to help you improve faster.
+                        Questions are weighted towards your weak areas to help you improve faster.
                         60% of questions will come from areas where you need the most practice.
                       </p>
                     </div>
@@ -212,7 +212,7 @@ const PracticeMode = () => {
 
                 {/* Configuration */}
                 <div className="space-y-4">
-                  <div className="grid sm:grid-cols-3 gap-4">
+                  <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Questions</label>
                       <Select 
@@ -234,13 +234,14 @@ const PracticeMode = () => {
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Focus Area</label>
                       <Select value={focusArea} onValueChange={setFocusArea}>
-                        <SelectTrigger>
+                        {/* Area names are long: let them wrap rather than cut them off. */}
+                        <SelectTrigger className="h-auto min-h-10 gap-2 text-left [&>span]:line-clamp-none [&>span]:whitespace-normal">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All areas (weighted to weak areas)</SelectItem>
+                        <SelectContent className="max-w-[min(32rem,calc(100vw-2rem))]">
+                          <SelectItem value="all" className="whitespace-normal">All areas (weighted to weak areas)</SelectItem>
                           {syllabusAreas.map((area, index) => (
-                            <SelectItem key={index} value={index.toString()}>
+                            <SelectItem key={index} value={index.toString()} className="whitespace-normal">
                               {area.title}
                             </SelectItem>
                           ))}
@@ -353,7 +354,7 @@ const PracticeMode = () => {
               </Button>
               <Button onClick={handleRestartSession}>
                 <RotateCcw className="h-4 w-4 mr-2" />
-                Practice Again
+                Practise Again
               </Button>
             </div>
           </Card>
@@ -387,9 +388,9 @@ const PracticeMode = () => {
         <div className="container mx-auto px-5 md:px-8 py-8 lg:py-12 max-w-3xl">
           <div key={currentQuestionIndex} className="animate-fade-in">
             {/* Question metadata */}
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
               {currentQuestion.syllabus_area_index !== null && (
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="whitespace-normal text-left">
                   {syllabusAreas[currentQuestion.syllabus_area_index]?.title ||
                     `Area ${currentQuestion.syllabus_area_index + 1}`}
                 </Badge>

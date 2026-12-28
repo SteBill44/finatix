@@ -11,7 +11,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useCourseReviews, useCourseRating, useUserReview, useSubmitReview, type CourseReview } from "@/hooks/useReviews";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandling";
-import { format } from "date-fns";
+import { formatDate } from "@/lib/formatDate";
 
 interface CourseReviewsProps {
   courseId: string;
@@ -174,7 +174,7 @@ const CourseReviews = ({ courseId, isEnrolled }: CourseReviewsProps) => {
 
           {user && !isEnrolled && (
             <p className="mt-6 pt-6 border-t border-border text-center text-muted-foreground">
-              Enroll in this course to leave a review
+              Enrol on this course to leave a review
             </p>
           )}
         </CardContent>
@@ -201,7 +201,7 @@ const CourseReviews = ({ courseId, isEnrolled }: CourseReviewsProps) => {
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Summarize your experience"
+                placeholder="Summarise your experience"
                 maxLength={100}
               />
             </div>
@@ -265,7 +265,7 @@ const CourseReviews = ({ courseId, isEnrolled }: CourseReviewsProps) => {
                         </Badge>
                       )}
                       <span className="text-sm text-muted-foreground">
-                        {format(new Date(review.created_at), "MMM d, yyyy")}
+                        {formatDate(review.created_at)}
                       </span>
                     </div>
 

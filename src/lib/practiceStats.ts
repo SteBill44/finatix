@@ -44,3 +44,40 @@ export function summarisePractice(
     recentAccuracy: logAnswered > 0 ? log!.recentAccuracy : null,
   };
 }
+
+/** At or above this mastery an area is a strength; below it, it still needs work. */
+export const STRENGTH_THRESHOLD = 75;
+
+export interface AreaScore {
+  /** Position of the area in the course syllabus. */
+  index: number;
+  /** Mastery as a percentage. */
+  score: number;
+  attempted: number;
+}
+
+/**
+ * Splits practised syllabus areas into focus areas and strengths. The two
+ * lists share one threshold, so an area can never appear in both, and each
+ * area is counted once even if it was recorded twice.
+ */
+export function classifyAreas<T extends AreaScore>(
+  areas: T[] | null | undefined,
+  limit = 3,
+): { focus: T[]; strengths: T[] } {
+  const seen = new Set<number>();
+  const practised = (areas ?? []).filter((a) => {
+    if (!(a.attempted > 0) || seen.has(a.index)) return false;
+    seen.add(a.index);
+    return true;
+  });
+  const strengths = practised
+    .filter((a) => a.score >= STRENGTH_THRESHOLD)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, limit);
+  const focus = practised
+    .filter((a) => a.score < STRENGTH_THRESHOLD)
+    .sort((a, b) => a.score - b.score || a.index - b.index)
+    .slice(0, limit);
+  return { focus, strengths };
+}

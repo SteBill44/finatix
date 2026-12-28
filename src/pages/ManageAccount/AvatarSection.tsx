@@ -115,7 +115,7 @@ export function AvatarSection({ user, profile, setProfile }: AvatarSectionProps)
           <Camera className="w-5 h-5" />
           Profile Picture
         </CardTitle>
-        <CardDescription>Upload a profile picture to personalize your account</CardDescription>
+        <CardDescription>Upload a profile picture to personalise your account</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-6">
