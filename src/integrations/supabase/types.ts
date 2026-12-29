@@ -1184,6 +1184,36 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_chapter_notes: {
+        Row: {
+          chapter_title: string
+          course_id: string
+          source_topic: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          chapter_title: string
+          course_id: string
+          source_topic: string
+          storage_path: string
+        }
+        Update: {
+          chapter_title?: string
+          course_id?: string
+          source_topic?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_chapter_notes_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_access_logs: {
         Row: {
           access_type: string
@@ -1321,6 +1351,8 @@ export type Database = {
       }
       quiz_questions: {
         Row: {
+          chapter_notes_path: string | null
+          chapter_notes_title: string | null
           correct_answer: number
           correct_answers: number[] | null
           created_at: string
@@ -1332,6 +1364,7 @@ export type Database = {
           id: string
           image_url: string | null
           is_practice_pool: boolean | null
+          lesson_id: string | null
           number_answer: number | null
           number_tolerance: number | null
           options: NonNullable<Json>
@@ -1346,6 +1379,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          chapter_notes_path?: string | null
+          chapter_notes_title?: string | null
           correct_answer: number
           correct_answers?: number[] | null
           created_at?: string
@@ -1357,6 +1392,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_practice_pool?: boolean | null
+          lesson_id?: string | null
           number_answer?: number | null
           number_tolerance?: number | null
           options?: NonNullable<Json>
@@ -1370,6 +1406,8 @@ export type Database = {
           times_shown?: number | null
         }
         Update: {
+          chapter_notes_path?: string | null
+          chapter_notes_title?: string | null
           correct_answer?: number
           correct_answers?: number[] | null
           created_at?: string
@@ -1381,6 +1419,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_practice_pool?: boolean | null
+          lesson_id?: string | null
           number_answer?: number | null
           number_tolerance?: number | null
           options?: NonNullable<Json>
@@ -1394,6 +1433,13 @@ export type Database = {
           times_shown?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "quiz_questions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "quiz_questions_quiz_id_fkey"
             columns: ["quiz_id"]
@@ -2225,6 +2271,10 @@ export type Database = {
         }
         Returns: number
       }
+      can_read_practice_notes: {
+        Args: { p_object_name: string }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           p_action_type: string
@@ -2377,6 +2427,13 @@ export type Database = {
           is_direct: boolean
           lesson_id: string
           lesson_title: string
+        }[]
+      }
+      get_practice_question_notes: {
+        Args: { p_question_id: string }
+        Returns: {
+          chapter_title: string
+          storage_path: string
         }[]
       }
       get_practice_session_focus: {

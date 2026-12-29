@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   useAdaptivePracticeQuestions,
+  useChapterNotes,
   usePracticePoolStats,
   usePracticeSessionFocus,
   useSubmitPracticeAnswer,
@@ -11,6 +12,7 @@ import {
 } from "@/hooks/useAdaptivePractice";
 import { useLessonMastery, useTopicMastery } from "@/hooks/useSyllabusMastery";
 import {
+  answerReference,
   buildSessionFocusSummary,
   difficultiesWithQuestions,
   lessonLinkLabel,
@@ -18,6 +20,7 @@ import {
   reviewNextItems,
   showDifficultyFilter,
   topicLabel,
+  type ChapterNotes,
   type PracticeLessonLink,
 } from "@/lib/practiceSession";
 import Layout from "@/components/layout/Layout";
@@ -30,6 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Answer } from "@/components/quiz/QuestionRenderer";
 import PracticeQuestionCard from "@/components/quiz/PracticeQuestionCard";
+import ChapterNotesLink from "@/components/quiz/ChapterNotesLink";
 import { isAnswerReady } from "@/lib/questionAnswers";
 import QuizFocusHeader from "@/components/quiz/QuizFocusHeader";
 import SyllabusMasteryCard from "@/components/course/SyllabusMasteryCard";
@@ -72,7 +76,10 @@ const PracticeMode = () => {
   const [resultLesson, setResultLesson] = useState<PracticeLessonLink | null>(null);
   const [resultTopic, setResultTopic] = useState<string | null>(null);
   const [missedLessons, setMissedLessons] = useState<PracticeLessonLink[]>([]);
+  const [resultNotes, setResultNotes] = useState<ChapterNotes | null>(null);
   const [missedTopics, setMissedTopics] = useState<string[]>([]);
+  // Chapter notes returned with this session's answers, by textbook chapter.
+  const [sessionNotes, setSessionNotes] = useState<Record<string, ChapterNotes>>({});
 
   // Fetch course
   const { data: course, isLoading: courseLoading } = useQuery({
@@ -148,12 +155,16 @@ const PracticeMode = () => {
   const { data: topicMastery } = useTopicMastery(course?.id);
   // On the setup screen: weak lessons and chapters. After a session: the same
   // list with what was missed in the session first, each entry shown once.
-  const toRevisit = reviewNextItems({ lessons: lessonMastery, topics: topicMastery });
+  // Chapter PDFs for textbook chapters that have no lesson.
+  const { data: chapterNotes } = useChapterNotes(course?.id);
+  const toRevisit = reviewNextItems({ lessons: lessonMastery, topics: topicMastery, chapterNotes, sessionNotes });
   const reviewNext = reviewNextItems({
     lessons: lessonMastery,
     topics: topicMastery,
     missedLessons,
     missedTopics,
+    chapterNotes,
+    sessionNotes,
   });
 
   // Submit answer mutation
@@ -177,15 +188,22 @@ const PracticeMode = () => {
       const correct = result.isCorrect;
       setIsCorrect(correct);
       setExplanation(result.explanation);
-      setResultLesson(result.lesson);
-      setResultTopic(result.topic);
-      if (!correct && result.topic) {
-        const topic = result.topic;
+      // A lesson is preferred: the chapter PDF is only offered without one.
+      const reference = answerReference(result);
+      setResultLesson(reference.lesson);
+      setResultTopic(reference.topic);
+      setResultNotes(reference.chapterNotes);
+      if (reference.topic && reference.chapterNotes) {
+        const { topic, chapterNotes: notes } = reference;
+        setSessionNotes((prev) => (prev[topic] ? prev : { ...prev, [topic]: notes }));
+      }
+      if (!correct && reference.topic && !reference.lesson) {
+        const topic = reference.topic;
         setMissedTopics((prev) => (prev.includes(topic) ? prev : [...prev, topic]));
       }
       setShowResult(true);
-      if (!correct && result.lesson) {
-        const lesson = result.lesson;
+      if (!correct && reference.lesson) {
+        const lesson = reference.lesson;
         setMissedLessons((prev) => (prev.some((l) => l.id === lesson.id) ? prev : [...prev, lesson]));
       }
 
@@ -214,6 +232,7 @@ const PracticeMode = () => {
     setExplanation(null);
     setResultLesson(null);
     setResultTopic(null);
+    setResultNotes(null);
   };
 
   const handleStartSession = () => {
@@ -266,6 +285,8 @@ const PracticeMode = () => {
                   >
                     {item.title}
                   </Link>
+                ) : item.notes ? (
+                  <ChapterNotesLink notes={item.notes} />
                 ) : (
                   <span className="break-words font-medium text-foreground">{topicLabel(item.title)}</span>
                 )}
@@ -655,11 +676,17 @@ const PracticeMode = () => {
                     <p className="mt-1 whitespace-pre-line text-sm text-foreground/90">{explanation}</p>
                   </div>
                 )}
-                {resultTopic && (
+                {resultTopic && !resultNotes && (
                   <p className="mt-3 flex items-start gap-2 break-words text-sm font-medium text-foreground">
                     <BookMarked className="mt-0.5 h-4 w-4 shrink-0" />
                     {topicLabel(resultTopic)}
                   </p>
+                )}
+                {!resultLesson && resultNotes && (
+                  <div className="mt-3 flex items-start gap-2 text-sm">
+                    <BookMarked className="mt-0.5 h-4 w-4 shrink-0" />
+                    <ChapterNotesLink notes={resultNotes} />
+                  </div>
                 )}
                 {resultLesson && (
                   <Link

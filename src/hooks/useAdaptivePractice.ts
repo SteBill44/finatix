@@ -2,7 +2,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
 import { HotspotRegion, DragItem, DragTarget, QuestionType } from "./useQuizzes";
-import type { PracticeLessonLink, SessionFocusRow } from "@/lib/practiceSession";
+import {
+  parseChapterNotes,
+  type ChapterNotes,
+  type ChapterNotesRow,
+  type PracticeLessonLink,
+  type SessionFocusRow,
+} from "@/lib/practiceSession";
 
 export interface PracticeQuestion {
   id: string;
@@ -131,7 +137,30 @@ export interface PracticeAnswerResult {
   lesson: PracticeLessonLink | null;
   /** Textbook chapter the question came from, when it has one. */
   topic: string | null;
+  /** Chapter notes PDF, offered only when the question has no lesson. */
+  chapterNotes: ChapterNotes | null;
   courseId: string;
+}
+
+/** The course's chapter notes catalogue: readable only with access to the course. */
+export function useChapterNotes(courseId?: string) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["practice-chapter-notes", courseId, user?.id],
+    queryFn: async (): Promise<ChapterNotesRow[]> => {
+      if (!courseId || !user) return [];
+      const { data, error } = await supabase
+        .from("practice_chapter_notes")
+        .select("source_topic, chapter_title, storage_path")
+        .eq("course_id", courseId)
+        .order("source_topic");
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!courseId && !!user,
+    staleTime: 5 * 60 * 1000,
+  });
 }
 
 function parseLesson(value: unknown): PracticeLessonLink | null {
@@ -181,6 +210,7 @@ export function useSubmitPracticeAnswer() {
           typeof data.explanation === "string" && data.explanation.trim() !== "" ? data.explanation : null,
         lesson: parseLesson(data.lesson),
         topic: typeof data.topic === "string" && data.topic.trim() !== "" ? data.topic.trim() : null,
+        chapterNotes: parseChapterNotes(data.chapterNotes),
         courseId,
       };
     },

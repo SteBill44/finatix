@@ -110,6 +110,29 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Chapter notes are only offered when the question has no lesson to open.
+    let chapterNotes: { title: string; path: string } | null = null;
+    if (!lesson && !lessonError) {
+      const { data: noteRows, error: notesError } = await adminClient.rpc("get_practice_question_notes", {
+        p_question_id: question.id,
+      });
+      if (notesError) {
+        console.error("Practice chapter notes lookup error:", notesError.message);
+      } else {
+        const note = Array.isArray(noteRows) ? noteRows[0] : noteRows;
+        const path = typeof note?.storage_path === "string" ? note.storage_path.trim() : "";
+        if (path) {
+          // A storage object path in the private resources bucket, never a URL.
+          chapterNotes = {
+            title: typeof note?.chapter_title === "string" && note.chapter_title.trim() !== ""
+              ? note.chapter_title.trim()
+              : "Chapter notes",
+            path,
+          };
+        }
+      }
+    }
+
     const explanation =
       typeof question.explanation === "string" && question.explanation.trim() !== ""
         ? question.explanation
@@ -122,7 +145,7 @@ Deno.serve(async (req) => {
         : null;
 
     // SECURITY: the correct answer itself is never returned.
-    return jsonResponse({ isCorrect, explanation, lesson, topic }, 200, corsHeaders);
+    return jsonResponse({ isCorrect, explanation, lesson, topic, chapterNotes }, 200, corsHeaders);
   } catch (_error) {
     return errorResponse("An unexpected error occurred", 500, corsHeaders);
   }

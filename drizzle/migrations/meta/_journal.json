@@ -85,6 +85,13 @@
       "when": 1798528814800,
       "tag": "0011_practice_live_testing_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798530516302,
+      "tag": "0012_question_lesson_links_and_chapter_notes",
+      "breakpoints": true
     }
   ]
 }

@@ -382,7 +382,7 @@ describe("answer checking function", () => {
   it("returns the explanation and lesson only after the answer is recorded", () => {
     const record = validateFn.indexOf('rpc("record_practice_answer"');
     const failure = validateFn.indexOf('errorResponse("Could not record practice attempt"');
-    const success = validateFn.indexOf("jsonResponse({ isCorrect, explanation, lesson, topic }");
+    const success = validateFn.indexOf("jsonResponse({ isCorrect, explanation, lesson, topic, chapterNotes }");
     expect(record).toBeGreaterThan(0);
     expect(failure).toBeGreaterThan(record);
     expect(success).toBeGreaterThan(failure);
@@ -630,7 +630,7 @@ describe("textbook-chapter topic mastery", () => {
   it("returns the topic only after the answer is recorded", () => {
     const record = validateFn.indexOf('rpc("record_practice_answer"');
     expect(validateFn.indexOf("const topic =")).toBeGreaterThan(record);
-    expect(validateFn).toMatch(/jsonResponse\(\{ isCorrect, explanation, lesson, topic \}/);
+    expect(validateFn).toMatch(/jsonResponse\(\{ isCorrect, explanation, lesson, topic, chapterNotes \}/);
     for (const error of [...validateFn.matchAll(/errorResponse\(([^;]*);/g)].map((m) => m[1])) {
       expect(error).not.toMatch(/topic/);
     }

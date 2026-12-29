@@ -148,6 +148,59 @@ export function topicLabel(topic: string | null | undefined): string | null {
   return name ? `Textbook chapter: ${name}` : null;
 }
 
+/** Chapter notes for a textbook chapter that has no lesson: a title and a private storage path. */
+export interface ChapterNotes {
+  title: string;
+  /** Object path in the private resources bucket, never a URL. */
+  path: string;
+}
+
+/** One row of practice_chapter_notes. */
+export interface ChapterNotesRow {
+  source_topic: string;
+  chapter_title: string;
+  storage_path: string;
+}
+
+/** Reads the chapterNotes part of a practice answer reply; anything malformed is ignored. */
+export function parseChapterNotes(value: unknown): ChapterNotes | null {
+  const notes = value as { title?: unknown; path?: unknown } | null;
+  if (!notes || typeof notes.path !== "string") return null;
+  const path = notes.path.trim();
+  if (!path || path.startsWith("/") || path.includes("://")) return null;
+  const title = typeof notes.title === "string" && notes.title.trim() !== "" ? notes.title.trim() : "Chapter notes";
+  return { title, path };
+}
+
+/** Chapter notes by textbook-chapter topic, from the course catalogue. */
+export function chapterNotesByTopic(rows: ChapterNotesRow[] | null | undefined): Map<string, ChapterNotes> {
+  const map = new Map<string, ChapterNotes>();
+  for (const row of rows ?? []) {
+    const topic = row.source_topic?.trim();
+    const path = row.storage_path?.trim();
+    if (!topic || !path) continue;
+    map.set(topic, { title: row.chapter_title?.trim() || topic, path });
+  }
+  return map;
+}
+
+/**
+ * What to point the student at after an answer. A lesson always wins: when
+ * the question has one, the chapter PDF is not offered as well.
+ */
+export function answerReference(result: {
+  lesson?: PracticeLessonLink | null;
+  topic?: string | null;
+  chapterNotes?: ChapterNotes | null;
+}): { lesson: PracticeLessonLink | null; topic: string | null; chapterNotes: ChapterNotes | null } {
+  const lesson = result.lesson ?? null;
+  return {
+    lesson,
+    topic: result.topic?.trim() || null,
+    chapterNotes: lesson ? null : (result.chapterNotes ?? null),
+  };
+}
+
 export interface LessonRevisitRow extends LessonMasteryLike {
   lesson_title?: string | null;
   questions_correct?: number | null;
@@ -242,6 +295,8 @@ export interface ReviewNextItem {
   title: string;
   /** Set for lessons, which can be opened. */
   lessonId: string | null;
+  /** Set for textbook chapters that have a notes PDF, which can be opened. */
+  notes: ChapterNotes | null;
   missedThisSession: boolean;
   /** One line saying where the student stands, e.g. "Missed in this session · 1 of 2 correct · Building a picture". */
   status: string;
@@ -259,9 +314,16 @@ export function reviewNextItems(input: {
   topics?: TopicMasteryLike[] | null;
   missedLessons?: Array<Pick<PracticeLessonLink, "id" | "title">> | null;
   missedTopics?: string[] | null;
+  /** The course's chapter notes catalogue (practice_chapter_notes). */
+  chapterNotes?: ChapterNotesRow[] | null;
+  /** Notes returned with answers in this session, by topic; used when the catalogue has none. */
+  sessionNotes?: Record<string, ChapterNotes> | null;
   limit?: number;
 }): ReviewNextItem[] {
   const limit = input.limit ?? 6;
+  const catalogue = chapterNotesByTopic(input.chapterNotes);
+  const notesFor = (topic: string): ChapterNotes | null =>
+    catalogue.get(topic) ?? input.sessionNotes?.[topic] ?? null;
   const lessonRows = new Map((input.lessons ?? []).map((l) => [l.lesson_id, l]));
   const topicRows = new Map(
     (input.topics ?? []).filter((t) => t.source_topic?.trim()).map((t) => [t.source_topic.trim(), t]),
@@ -287,6 +349,7 @@ export function reviewNextItems(input: {
       key: `lesson:${lesson.id}`,
       title: lesson.title?.trim() || row?.lesson_title?.trim() || "Lesson",
       lessonId: lesson.id,
+      notes: null,
       missedThisSession: true,
       status: missedStatus(row),
     });
@@ -299,6 +362,7 @@ export function reviewNextItems(input: {
       key: `topic:${topic}`,
       title: topic,
       lessonId: null,
+      notes: notesFor(topic),
       missedThisSession: true,
       status: missedStatus(topicRows.get(topic)),
     });
@@ -311,6 +375,7 @@ export function reviewNextItems(input: {
       key: item.key,
       title: item.title,
       lessonId: item.lessonId,
+      notes: item.kind === "topic" ? notesFor(item.title) : null,
       missedThisSession: false,
       status: masteryStatus(item.attempted, item.correct, item.score),
     });
