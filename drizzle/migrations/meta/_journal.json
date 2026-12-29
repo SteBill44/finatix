@@ -99,6 +99,13 @@
       "when": 1798540411802,
       "tag": "0013_quiz_question_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798552264014,
+      "tag": "0014_performance_logs_insert_own_rows",
+      "breakpoints": true
     }
   ]
 }
