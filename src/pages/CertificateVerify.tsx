@@ -18,6 +18,7 @@ import { formatLongDate } from "@/lib/formatDate";
 import CertificateTemplate from "@/components/certificate/CertificateTemplate";
 import CertificateDownloadButton from "@/components/certificate/CertificateDownloadButton";
 import { useCertificatePDF } from "@/hooks/useCertificatePDF";
+import { BrandText } from "@/components/BrandName";
 
 interface CertificateData {
   certificate_number: string;
@@ -152,7 +153,7 @@ const CertificateVerify = () => {
             Certificate Verification
           </h1>
           <p className="text-muted-foreground">
-            Verify the authenticity of a Finatix certificate
+            <BrandText text="Verify the authenticity of a Finatix certificate" />
           </p>
         </div>
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { BrandText } from "@/components/BrandName";
 
 const LESSONS = [
   { title: "Macroeconomic and institutional context", weight: "25%" },
@@ -33,7 +34,7 @@ export default function StudyWorkspacePreview() {
     <section id="workspace" aria-labelledby="workspace-title" className="section-space scroll-mt-24 border-b border-border bg-secondary/50">
       <div className="container px-5 md:px-8">
         <div className="max-w-2xl">
-          <h2 id="workspace-title" className="section-title">Inside a Finatix course</h2>
+          <h2 id="workspace-title" className="section-title"><BrandText text="Inside a Finatix course" /></h2>
           <p className="lede mt-4">
             A preview of the study workspace: lessons in syllabus order, a marked practice question, and a flashcard. This sample uses BA1 topics. No account is needed to look.
           </p>

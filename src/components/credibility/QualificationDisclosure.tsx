@@ -5,6 +5,7 @@ import {
   CERTIFICATE_MEANING,
 } from "@/lib/claims";
 import { SourceLink } from "./SourceLink";
+import { BrandText } from "@/components/BrandName";
 
 /**
  * The plain-English boundary between what Finatix provides and what CIMA
@@ -15,7 +16,7 @@ export function QualificationDisclosure({ compact = false }: { compact?: boolean
   if (compact) {
     return (
       <p className="text-xs text-muted-foreground">
-        {CIMA_RELATIONSHIP.shortStatement} {RESPONSIBILITIES.feesNotIncluded}{" "}
+        <BrandText text={CIMA_RELATIONSHIP.shortStatement} /> <BrandText text={RESPONSIBILITIES.feesNotIncluded} />{" "}
         <SourceLink source={RESPONSIBILITIES.feesSource} prefix="Official fees:" />
       </p>
     );
@@ -33,10 +34,10 @@ export function QualificationDisclosure({ compact = false }: { compact?: boolean
             id="qualification-disclosure-heading"
             className="text-lg font-semibold text-foreground"
           >
-            What Finatix is, and what CIMA awards
+            <BrandText text="What Finatix is, and what CIMA awards" />
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            {CIMA_RELATIONSHIP.shortStatement}
+            <BrandText text={CIMA_RELATIONSHIP.shortStatement} />
           </p>
         </div>
       </div>
@@ -48,7 +49,7 @@ export function QualificationDisclosure({ compact = false }: { compact?: boolean
             {RESPONSIBILITIES.finatixProvides.map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Check className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{item}</span>
+                <span><BrandText text={item} /></span>
               </li>
             ))}
           </ul>
@@ -61,7 +62,7 @@ export function QualificationDisclosure({ compact = false }: { compact?: boolean
             {RESPONSIBILITIES.studentArranges.map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                 <ArrowUpRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{item}</span>
+                <span><BrandText text={item} /></span>
               </li>
             ))}
           </ul>
@@ -69,10 +70,10 @@ export function QualificationDisclosure({ compact = false }: { compact?: boolean
       </div>
 
       <div className="mt-5 pt-5 border-t border-border space-y-2">
-        <p className="text-sm text-muted-foreground">{RESPONSIBILITIES.feesNotIncluded}</p>
+        <p className="text-sm text-muted-foreground"><BrandText text={RESPONSIBILITIES.feesNotIncluded} /></p>
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{CERTIFICATE_MEANING.title}:</span>{" "}
-          {CERTIFICATE_MEANING.is} {CERTIFICATE_MEANING.isNot}
+          <span className="font-medium text-foreground"><BrandText text={CERTIFICATE_MEANING.title} />:</span>{" "}
+          <BrandText text={`${CERTIFICATE_MEANING.is} ${CERTIFICATE_MEANING.isNot}`} />
         </p>
         <SourceLink source={RESPONSIBILITIES.feesSource} prefix="Official CIMA fees:" />
       </div>

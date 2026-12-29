@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { formatDate } from "@/lib/formatDate";
 import { CREDITS_TO_DISCOUNT_RATE, MAX_DISCOUNT_PERCENT } from '@/hooks/useReferrals';
 import { getErrorMessage } from '@/lib/errorHandling';
+import { BrandText } from '@/components/BrandName';
 
 // Discount tiers configuration
 const DISCOUNT_TIERS = [
@@ -297,7 +298,7 @@ export default function Referrals() {
                   Your Referral Code
                 </CardTitle>
                 <CardDescription>
-                  Share this code with friends to invite them to Finatix
+                  <BrandText text="Share this code with friends to invite them to Finatix" />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

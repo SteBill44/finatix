@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandling";
 import { User, CreditCard, Loader2 } from "lucide-react";
 import { z } from "zod";
+import { BrandName } from "@/components/BrandName";
 
 const cimaProfileSchema = z.object({
   cima_id: z.string().trim().max(20, "CIMA ID must be 20 characters or less").optional().or(z.literal("")),
@@ -95,7 +96,7 @@ const CIMAProfileModal = ({
           </DialogTitle>
           <DialogDescription>
             Add your CIMA student details so we can match your studies to the right papers and
-            sitting. We store this on your Finatix account only - we do not send it to CIMA and we
+            sitting. We store this on your <BrandName /> account only - we do not send it to CIMA and we
             cannot verify it with them.
           </DialogDescription>
         </DialogHeader>
@@ -180,7 +181,7 @@ const CIMAProfileModal = ({
           </div>
 
           <p className="text-xs text-muted-foreground text-center">
-            * Required fields. Your details stay on your Finatix account and are not shared with CIMA.
+            * Required fields. Your details stay on your <BrandName /> account and are not shared with CIMA.
           </p>
         </form>
       </DialogContent>

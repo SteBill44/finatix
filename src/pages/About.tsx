@@ -8,6 +8,7 @@ import PassRateEvidenceCard from "@/components/credibility/PassRateEvidence";
 import BusinessIdentity from "@/components/credibility/BusinessIdentity";
 import { QualificationDisclosure } from "@/components/credibility/QualificationDisclosure";
 import FinalCTA from "@/components/home/FinalCTA";
+import { BrandText } from "@/components/BrandName";
 
 /** Facts a visitor can check on the site itself; no learner numbers or results. */
 const AT_A_GLANCE = [
@@ -30,8 +31,8 @@ export default function About() {
 
       <section className="public-hero">
         <div className="container px-5 md:px-8">
-          <h1 className="public-title">About Finatix</h1>
-          <p className="lede mt-5">Finatix is an independent online study provider for the CIMA qualification. We publish a course for each of the sixteen exams, and keep your lessons, practice and progress in one account.</p>
+          <h1 className="public-title"><BrandText text="About Finatix" /></h1>
+          <p className="lede mt-5"><BrandText text="Finatix is an independent online study provider for the CIMA qualification. We publish a course for each of the sixteen exams, and keep your lessons, practice and progress in one account." /></p>
         </div>
       </section>
 
@@ -43,11 +44,11 @@ export default function About() {
             <div className="mt-6 space-y-5 text-muted-foreground">
               <p>Studying for CIMA takes commitment. Finding your materials, remembering where you stopped and keeping track of results shouldn't make it harder.</p>
               <p>Our courses follow the qualification's four levels, from Certificate to Strategic. Lessons, practice, personal notes and saved progress live together, so your study stays organised.</p>
-              <p>We are an independent study provider. CIMA sets the exams, confirms exemptions and awards the qualification; Finatix provides your study workspace.</p>
+              <p><BrandText text="We are an independent study provider. CIMA sets the exams, confirms exemptions and awards the qualification; Finatix provides your study workspace." /></p>
             </div>
           </div>
           <aside aria-label="Finatix at a glance" className="self-start border-t-2 border-primary bg-card p-6 lg:p-8">
-            <h3 className="card-title text-foreground">Finatix at a glance</h3>
+            <h3 className="card-title text-foreground"><BrandText text="Finatix at a glance" /></h3>
             <dl className="mt-5 divide-y divide-border">
               {AT_A_GLANCE.map(({ title, detail }) => (
                 <div key={title} className="py-4 first:pt-0 last:pb-0">
@@ -67,7 +68,7 @@ export default function About() {
             {PRINCIPLES.map(({ title, body }) => (
               <div key={title} className="border-t border-foreground pt-5">
                 <h3 className="card-title text-foreground">{title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{body}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><BrandText text={body} /></p>
               </div>
             ))}
           </div>
@@ -80,9 +81,9 @@ export default function About() {
       <section className="section-space border-t border-border bg-secondary/50">
         <div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-2">
           <div>
-            <h2 className="section-title">Who runs Finatix</h2>
+            <h2 className="section-title"><BrandText text="Who runs Finatix" /></h2>
             <p className="mt-4 text-muted-foreground">Our company details and how to reach us.</p>
-            <Button asChild variant="outline" className="mt-6"><Link to="/contact">Contact Finatix<ArrowUpRight /></Link></Button>
+            <Button asChild variant="outline" className="mt-6"><Link to="/contact"><BrandText text="Contact Finatix" /><ArrowUpRight /></Link></Button>
           </div>
           <div><BusinessIdentity /><div className="mt-6"><QualificationDisclosure /></div></div>
         </div>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { BrandName } from "@/components/BrandName";
 
 type LogoSize = "sm" | "md" | "lg" | "xl";
 
@@ -106,7 +107,7 @@ const FinatixLogo = ({
       "font-bold transition-colors duration-300 tracking-tight",
       config.text
     )}>
-      <span className={lightFin ? "text-white" : "text-foreground"}>Fin</span><span className="text-primary">atix</span>
+      <BrandName finClassName={lightFin ? "text-white" : undefined} />
     </span>
   );
 

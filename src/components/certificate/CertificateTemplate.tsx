@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { Award, CheckCircle2 } from "lucide-react";
 import { formatLongDate } from "@/lib/formatDate";
 import QRCode from "react-qr-code";
+import { BrandText } from "@/components/BrandName";
 
 interface CertificateTemplateProps {
   studentName: string;
@@ -151,7 +152,7 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
                 } font-light leading-tight tracking-wide mt-0.5 sm:mt-1`}
                 style={{ color: "hsl(174, 72%, 35%)" }}
               >
-                Finatix Certificate of Completion
+                <BrandText text="Finatix Certificate of Completion" />
               </h1>
             </div>
           </div>
@@ -201,14 +202,12 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
             </h3>
 
             <p className={`text-gray-500 px-4 ${isEmbed ? "hidden" : "text-[8px] sm:text-[10px] md:text-xs mt-1 sm:mt-2 hidden sm:block"}`}>
-              and passed its final assessment on the Finatix platform
+              <BrandText text="and passed its final assessment on the Finatix platform" />
             </p>
 
             {/* Unambiguous: this is not a CIMA award. */}
             <p className={`text-gray-500 px-4 ${isEmbed ? "hidden" : "text-[7px] sm:text-[9px] md:text-[10px] mt-1 sm:mt-2 hidden sm:block"}`}>
-              Finatix is an independent study provider. This certificate is not a CIMA
-              qualification, exam result, membership or professional designation, and carries no
-              exemption from any CIMA exam.
+              <BrandText text="Finatix is an independent study provider. This certificate is not a CIMA qualification, exam result, membership or professional designation, and carries no exemption from any CIMA exam." />
             </p>
           </div>
 
@@ -222,7 +221,7 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
                   isEmbed ? "text-[8px]" : "text-[8px] sm:text-[10px] md:text-xs"
                 } font-medium text-gray-600`}
               >
-                Finatix course completion
+                <BrandText text="Finatix course completion" />
               </span>
               <CheckCircle2 className={`text-green-500 ${isEmbed ? "w-2.5 h-2.5" : "w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4"}`} />
             </div>

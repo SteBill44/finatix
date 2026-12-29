@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";
 import FinatixLogo from "@/components/FinatixLogo";
+import { BrandText } from "@/components/BrandName";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -120,7 +121,7 @@ const CompleteProfile = () => {
         return;
       }
 
-      toast({ title: "Welcome to Finatix!", description: "Your profile is all set." });
+      toast({ title: <BrandText text="Welcome to Finatix!" />, description: "Your profile is all set." });
       // Use the chosen destination once, then clear it so it can't resurface later.
       // A page they were trying to open comes first, then the learning they chose.
       const dest = peekReturnTo() ?? learningContextDestination(loadLearningContext());

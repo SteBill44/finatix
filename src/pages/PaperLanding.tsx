@@ -10,6 +10,7 @@ import { useLearningContext } from "@/hooks/useLearningContext";
 import { journeyAnalytics } from "@/lib/analytics";
 import { LEVEL_LABELS, examFormatLabel, paperBySlugCode, papersByLevel } from "@/lib/papers";
 import TryQuestion from "@/components/home/TryQuestion";
+import { BrandText } from "@/components/BrandName";
 
 interface CurriculumRow {
   id: string;
@@ -116,8 +117,7 @@ const PaperLanding = () => {
             {!isLoading && !course && (
               <div className="mt-6 rounded-xl border border-border bg-secondary/40 p-5">
                 <p className="text-sm text-muted-foreground">
-                  This paper isn't published on Finatix yet, so there's nothing
-                  to buy or start here.
+                  <BrandText text="This paper isn't published on Finatix yet, so there's nothing to buy or start here." />
                 </p>
                 <Button asChild variant="outline" className="mt-4">
                   <Link to="/courses">See what is available</Link>
@@ -179,7 +179,7 @@ const PaperLanding = () => {
                 <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                   <li>
                     {isFree
-                      ? "Free. You need a Finatix account to open the lessons."
+                      ? <BrandText text="Free. You need a Finatix account to open the lessons." />
                       : "Open the exam course page for pricing and current access options."}
                   </li>
                   <li>Lessons, practice questions and explanations are included.</li>

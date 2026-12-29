@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import FinanceBackground from "./FinanceBackground";
+import { BrandText } from "@/components/BrandName";
 
 const Hero = () => {
   return (
@@ -19,7 +20,7 @@ const Hero = () => {
           </h1>
           <div className="max-w-3xl">
             <p className="mt-5 text-[0.9375rem] leading-relaxed text-muted-foreground sm:text-base md:text-lg">
-              Finatix is an independent study platform for all sixteen CIMA exams. Each course has lessons in syllabus order, marked practice questions and flashcards. The four Certificate courses are free.
+              <BrandText text="Finatix is an independent study platform for all sixteen CIMA exams. Each course has lessons in syllabus order, marked practice questions and flashcards. The four Certificate courses are free." />
             </p>
             <div className="mt-8 flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:items-center">
               <Button asChild size="lg">

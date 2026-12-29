@@ -8,6 +8,7 @@ import { CERTIFICATE_REQUIREMENT } from "@/lib/certificateRule";
 import { formatDate } from "@/lib/formatDate";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandling";
+import { BrandText } from "@/components/BrandName";
 
 interface Props {
   courseId: string;
@@ -52,7 +53,7 @@ export const CertificateStatusCard = ({ courseId, courseSlug, courseTitle }: Pro
           <h2 className="text-lg font-semibold text-foreground break-words">
             {courseTitle ? `${courseTitle} certificate` : "Course certificate"}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground break-words">{CERTIFICATE_REQUIREMENT}</p>
+          <p className="mt-1 text-sm text-muted-foreground break-words"><BrandText text={CERTIFICATE_REQUIREMENT} /></p>
 
           {status.state === "issued" && (
             <p className="mt-3 text-sm text-foreground break-words">

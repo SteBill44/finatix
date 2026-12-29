@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { RESOURCE_LINKS } from "@/lib/siteStructure";
+import { BrandText } from "@/components/BrandName";
 
 export default function ResourcesMenu({ active = false }: { active?: boolean }) {
   return (
@@ -17,7 +18,7 @@ export default function ResourcesMenu({ active = false }: { active?: boolean }) 
           <DropdownMenuItem key={link.path} asChild>
             <Link to={link.path} className="!flex-col !items-start gap-0.5 py-2.5 text-left">
               <span className="text-sm font-medium">{link.name}</span>
-              <span className="text-xs text-muted-foreground">{link.description}</span>
+              <span className="text-xs text-muted-foreground"><BrandText text={link.description ?? ""} /></span>
             </Link>
           </DropdownMenuItem>
         ))}
