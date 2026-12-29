@@ -1,4 +1,5 @@
 import React from "react";
+import { isPassingPercent } from "@/lib/passMark";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -82,15 +83,15 @@ const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes }) 
   };
 
   const getScoreColor = (percentage: number): string => {
-    if (percentage >= 80) return "text-green-500";
+    if (isPassingPercent(percentage)) return "text-green-500";
     if (percentage >= 60) return "text-yellow-500";
     return "text-destructive";
   };
 
   const getScoreBadge = (percentage: number) => {
-    if (percentage >= 80) return <Badge className="bg-green-500/10 text-green-500 border-green-500/20">Excellent</Badge>;
-    if (percentage >= 60) return <Badge className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20">Good</Badge>;
-    return <Badge className="bg-destructive/10 text-destructive border-destructive/20">Needs Work</Badge>;
+    if (isPassingPercent(percentage)) return <Badge className="bg-green-500/10 text-green-500 border-green-500/20">Passed</Badge>;
+    if (percentage >= 60) return <Badge className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20">Close to pass</Badge>;
+    return <Badge className="bg-destructive/10 text-destructive border-destructive/20">Not passed</Badge>;
   };
 
   return (

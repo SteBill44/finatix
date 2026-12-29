@@ -1,4 +1,5 @@
 import { PAPERS } from "@/lib/papers";
+import { isPassingPercent } from "@/lib/passMark";
 import { useMemo } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
@@ -291,7 +292,7 @@ const Dashboard = () => {
                             </div>
                             <span
                               className={`shrink-0 text-sm font-bold ${
-                                pct >= 80
+                                isPassingPercent(pct)
                                   ? "text-accent"
                                   : pct >= 60
                                   ? "text-primary"

@@ -50,6 +50,13 @@
       "when": 1798513760464,
       "tag": "0006_server_side_study_streaks",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798515976883,
+      "tag": "0007_quiz_pass_mark_80",
+      "breakpoints": true
     }
   ]
 }

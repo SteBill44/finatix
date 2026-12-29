@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { QUIZ_PASS_PERCENT } from "@/lib/passMark";
 import type { Database } from "@/integrations/supabase/types";
 import {
   PASS_PERCENT,
@@ -137,10 +138,10 @@ describe("quiz submission values", () => {
     expect(row.focus_violations).toBe(0);
   });
 
-  it("derives pass or fail from the score at a 50% pass mark", () => {
-    expect(PASS_PERCENT).toBe(50);
-    expect(hasPassed(5, 10)).toBe(true);
-    expect(hasPassed(4, 9)).toBe(false);
+  it("derives pass or fail from the score at the shared pass mark", () => {
+    expect(PASS_PERCENT).toBe(QUIZ_PASS_PERCENT);
+    expect(hasPassed(8, 10)).toBe(true);
+    expect(hasPassed(7, 9)).toBe(false);
     expect(hasPassed(9, 9)).toBe(true);
     expect(hasPassed(0, 0)).toBe(false);
     expect(percentage(5, 9)).toBe(56);

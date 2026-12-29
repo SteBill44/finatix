@@ -1,4 +1,5 @@
 import { trackEvent } from "@/lib/analytics";
+import { QUIZ_PASS_PERCENT, isQuizPass } from "@/lib/passMark";
 import { getErrorMessage } from "@/lib/errorHandling";
 import { useCourseContentStatus } from "@/hooks/useCourseContentStatus";
 import { useState, useEffect } from "react";
@@ -101,9 +102,9 @@ const Lesson = () => {
   // Use all lessons for sidebar, but use optimized data for current lesson details
   const lessons = allLessons;
 
-  // Check if user has passed the lesson quiz (score >= 50%)
+  // Check if user has passed the lesson quiz (Finatix pass mark)
   const hasPassedLessonQuiz = lessonQuizAttempts?.some(
-    (a) => a.score > 0 && a.max_score > 0 && (a.score / a.max_score) >= 0.5
+    (a) => isQuizPass(a.score, a.max_score)
   ) ?? false;
 
   // Handle resource download with tracking (private bucket -> signed URL)
@@ -634,7 +635,7 @@ const Lesson = () => {
                 className="gap-2"
                 variant="outline"
                 disabled
-                title="Pass the lesson quiz to complete the course"
+                title={`Score ${QUIZ_PASS_PERCENT}% or more in the lesson quiz to complete the course`}
               >
                 <ClipboardList className="w-4 h-4" />
                 Pass Quiz to Complete

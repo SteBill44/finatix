@@ -1,4 +1,5 @@
 import ResultSaveStatus from "@/components/quiz/ResultSaveStatus";
+import PassStatus from "@/components/quiz/PassStatus";
 import { trackEvent } from "@/lib/analytics";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -209,6 +210,7 @@ const Quiz = () => {
               <h2 className="text-2xl font-bold text-foreground mb-2">
                 You scored {score} out of {questions.length}
               </h2>
+              <PassStatus score={score} maxScore={questions.length} />
               <p className="text-muted-foreground mb-6">
                 {score === questions.length
                   ? "Every answer was correct. The explanations are below if you want to check your reasoning."

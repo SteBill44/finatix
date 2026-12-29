@@ -20,3 +20,4 @@
 - Lesson PDFs live in the private `resources` bucket under `lesson-pdfs/<course>/` and are opened through signed URLs (`parseStorageUrl`); never serve course notes from `public/`, because they are course-access content.
 - Progress figures (quiz averages, last active, streak days, practice totals) come only from `src/lib/quizStats.ts`, `studyActivity.ts` and `practiceStats.ts`; never recompute them in a component, because pages then disagree.
 - Student-facing dates go through `src/lib/formatDate.ts` (en-GB) and people's names through `profileDisplayName` in `src/lib/profile.ts`; never call `toLocaleDateString()` without a locale, because it renders US dates for some browsers.
+- The quiz pass mark lives in `supabase/functions/_shared/passMark.ts` (import-free, re-exported by `src/lib/passMark.ts`); never hard-code a pass percentage, because the app, the submission function and the badge check must agree.

@@ -6,8 +6,10 @@
  * Every key returned here must be a real column of the table it is written to.
  */
 
+import { QUIZ_PASS_PERCENT, isQuizPass } from "../_shared/passMark.ts";
+
 /** Pass mark for every quiz type, the same mark the badge evaluation uses. */
-export const PASS_PERCENT = 50;
+export const PASS_PERCENT = QUIZ_PASS_PERCENT;
 
 const INT4_MAX = 2147483647;
 
@@ -24,7 +26,7 @@ export function percentage(score: number, maxScore: number): number {
 
 /** Derived from score and max score; never stored. */
 export function hasPassed(score: number, maxScore: number): boolean {
-  return maxScore > 0 && (score / maxScore) * 100 >= PASS_PERCENT;
+  return isQuizPass(score, maxScore);
 }
 
 export interface AttemptInput {

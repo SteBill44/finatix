@@ -17,7 +17,7 @@ interface SubmitQuizResponse {
   maxScore: number;
   percentage: number;
   attemptId: string;
-  /** Derived by the server from score and max score (pass mark 50%). */
+  /** Derived by the server from score and max score (see src/lib/passMark.ts). */
   passed?: boolean;
   passingScorePct?: number;
 }

@@ -207,7 +207,7 @@ describe("buildAssessments", () => {
     expect(item.attemptsCount).toBe(3);
     expect(item.bestScorePct).toBe(80);
     expect(item.lastScorePct).toBe(70);
-    expect(item.passed).toBe(true); // best 80 ≥ PASS_THRESHOLD (70)
+    expect(item.passed).toBe(true); // best 80 ≥ PASS_THRESHOLD (80)
   });
 
   it("ignores attempts with max_score = 0", () => {
@@ -227,11 +227,11 @@ describe("buildAssessments", () => {
       { id: "p1", title: "Practice 1", quiz_type: "lesson_quiz" },
     ];
     const attempts: QuizAttempt[] = [
-      { quiz_id: "p1", score: 6, max_score: 10, attempted_at: "2025-01-01" }, // 60% < 70
+      { quiz_id: "p1", score: 7, max_score: 10, attempted_at: "2025-01-01" }, // 70% < 80
     ];
     const result = buildAssessments(quizzes, attempts);
     expect(result.practiceQuizzes[0].passed).toBe(false);
-    expect(PASS_THRESHOLD).toBe(70);
+    expect(PASS_THRESHOLD).toBe(80);
   });
 
   it("sorts quizzes by order_index", () => {

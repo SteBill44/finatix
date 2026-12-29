@@ -1,3 +1,4 @@
+import { QUIZ_PASS_PERCENT, isPassingPercent } from "@/lib/passMark";
 /**
  * Pure helpers for EnrolledCourseDashboard. No React, no I/O - easy to unit test.
  */
@@ -43,7 +44,8 @@ export type AssessmentItem = {
   passed: boolean;
 };
 
-export const PASS_THRESHOLD = 70;
+/** The Finatix quiz pass mark; one value for the whole app. */
+export const PASS_THRESHOLD = QUIZ_PASS_PERCENT;
 
 /**
  * Split a syllabus area title into a short prefix code (e.g. "A") and a subtitle.
@@ -159,7 +161,7 @@ export const buildAssessments = (
       bestScorePct: best,
       lastScorePct: last,
       lastAttemptedAt: sortedAttempts[0]?.attempted_at || null,
-      passed: best !== null && best >= PASS_THRESHOLD,
+      passed: isPassingPercent(best),
     };
   });
   return {
