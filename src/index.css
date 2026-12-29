@@ -98,8 +98,10 @@
     /* States */
     --success: 142 72% 40%;
     --success-foreground: 0 0% 100%;
+    --success-text: 142 72% 26%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
+    --warning-text: 32 90% 28%;
     --info: 199 89% 48%;
     --info-foreground: 0 0% 100%;
 
@@ -168,7 +170,9 @@
     --ring: 20 98% 50%;
 
     --success: 142 72% 50%;
+    --success-text: 142 72% 58%;
     --warning: 38 92% 55%;
+    --warning-text: 38 92% 62%;
     --info: 199 89% 58%;
 
     --charcoal: 30 15% 94%;

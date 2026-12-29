@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { ReadinessScore, WeakArea } from "@/hooks/useReadinessScore";
 import { useSyllabusMastery } from "@/hooks/useSyllabusMastery";
 import {
-  splitAxisLabel,
   computeScoreTrend,
   buildAssessments,
   type SyllabusArea,
@@ -13,13 +12,17 @@ import {
   type AssessmentItem,
 } from "./helpers";
 import { StatsStrip } from "./StatsStrip";
-import { summarisePractice, classifyAreas } from "@/lib/practiceStats";
-import { MasteryRadar } from "./MasteryRadar";
+import { summarisePractice } from "@/lib/practiceStats";
 import { NextLessonCard } from "./NextLessonCard";
 import { AssessmentsPanel } from "./AssessmentsPanel";
 import { useLearnerQuizzes } from "@/hooks/useLearnerQuizzes";
 import { ReadinessBreakdown } from "./ReadinessBreakdown";
 import { LessonsList } from "./LessonsList";
+import { CourseProgressSummary } from "@/components/course/CourseProgressSummary";
+import { SyllabusMasteryPanel } from "@/components/course/SyllabusMasteryPanel";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { RotateCcw } from "lucide-react";
 
 interface EnrolledCourseDashboardProps {
   course: {
@@ -39,7 +42,27 @@ interface EnrolledCourseDashboardProps {
   levelBgColor: string;
   onUnenroll: () => void;
   unenrollPending: boolean;
+  syllabusLoading?: boolean;
+  syllabusError?: boolean;
+  onRetrySyllabus?: () => void;
+  readinessLoading?: boolean;
+  readinessError?: boolean;
+  onRetryReadiness?: () => void;
+  masteryOverride?: Array<{
+    syllabus_area_index: number;
+    mastery_score: number;
+    questions_attempted: number;
+    questions_correct: number;
+  }>;
 }
+
+const emptyReadiness: ReadinessScore = {
+  overall: 0, lessonProgress: 0, quizPerformance: 0, mockExamPerformance: 0,
+  lessonsCompleted: 0, totalLessons: 0, quizzesTaken: 0, averageQuizScore: 0,
+  mockExamsTaken: 0, averageMockScore: 0, level: "not-started",
+  weakAreas: [] as WeakArea[], confidence: 0, confidenceLevel: "very-low",
+  lastActivityDays: null, dataPoints: 0,
+};
 
 const EnrolledCourseDashboard = ({
   course,
@@ -50,9 +73,17 @@ const EnrolledCourseDashboard = ({
   quizAttempts,
   quizzes,
   levelBgColor,
+  syllabusLoading = false,
+  syllabusError = false,
+  onRetrySyllabus,
+  readinessLoading = false,
+  readinessError = false,
+  onRetryReadiness,
+  masteryOverride,
 }: EnrolledCourseDashboardProps) => {
   const navigate = useNavigate();
-  const { data: masteryData } = useSyllabusMastery(course.id);
+  const masteryQuery = useSyllabusMastery(masteryOverride ? undefined : course.id);
+  const masteryData = masteryOverride ?? masteryQuery.data;
 
   const completedLessons = lessonProgress?.filter((p) => p.completed).length || 0;
   const totalLessons = lessons.length;
@@ -78,49 +109,19 @@ const EnrolledCourseDashboard = ({
     [quizAttempts]
   );
 
-  // Radar data - no demo/fake scores
-  const radarData = useMemo(() => {
-    if (!syllabusAreas.length) return [];
+  const masteryAreas = useMemo(() => {
     return syllabusAreas.map((area, index) => {
       const mastery = masteryData?.find((m) => m.syllabus_area_index === index);
       const attempted = mastery?.questions_attempted || 0;
       const score = attempted > 0 ? Math.round(Number(mastery!.mastery_score)) : 0;
-      const { prefix, subtitle } = splitAxisLabel(area.title);
       return {
-        area: prefix || subtitle,
-        labelPrefix: prefix,
-        labelSubtitle: subtitle,
-        fullTitle: area.title,
+        index,
+        title: area.title,
         score,
-        target: 75,
-        weight: area.weight,
         attempted,
-        fullMark: 100,
       };
     });
   }, [syllabusAreas, masteryData]);
-
-  const hasRadarData = radarData.some((d) => d.attempted > 0);
-  const areasStarted = radarData.filter((d) => d.attempted > 0).length;
-  const totalAreas = radarData.length;
-
-  // One threshold splits the two lists, so an area is never in both.
-  const { focus: weakestAreas, strengths: strongestAreas } = useMemo(
-    () =>
-      classifyAreas(
-        (masteryData ?? []).map((m) => ({
-          id: m.id,
-          index: m.syllabus_area_index,
-          title:
-            syllabusAreas[m.syllabus_area_index]?.title ||
-            m.syllabus_area_title ||
-            `Area ${m.syllabus_area_index + 1}`,
-          score: Number(m.mastery_score),
-          attempted: m.questions_attempted || 0,
-        })),
-      ),
-    [masteryData, syllabusAreas],
-  );
 
   const { quizzes: learnerQuizzes } = useLearnerQuizzes(quizzes);
   const assessments = useMemo(
@@ -136,31 +137,16 @@ const EnrolledCourseDashboard = ({
     }
   };
 
-  const readiness = readinessScore || {
-    overall: 0, lessonProgress: 0, quizPerformance: 0, mockExamPerformance: 0,
-    lessonsCompleted: 0, totalLessons: 0, quizzesTaken: 0, averageQuizScore: 0,
-    mockExamsTaken: 0, averageMockScore: 0, level: "not-started" as const,
-    weakAreas: [] as WeakArea[], confidence: 0, confidenceLevel: "very-low" as const,
-    lastActivityDays: null, dataPoints: 0,
-  };
-
-  // Radar fill/stroke colour tracks readiness - green when exam-ready, amber when building
-  const radarColor =
-    readiness.overall >= 75
-      ? "hsl(var(--accent))"
-      : readiness.overall >= 50
-      ? "hsl(var(--primary))"
-      : hasRadarData
-      ? "hsl(var(--primary))"
-      : "hsl(var(--primary))";
+  const readiness = readinessScore || emptyReadiness;
+  const masteryLoading = masteryOverride ? syllabusLoading : syllabusLoading || masteryQuery.isLoading;
+  const masteryError = masteryOverride ? syllabusError : syllabusError || masteryQuery.isError;
 
   return (
     <div className="space-y-4">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-medium text-foreground leading-tight">{course.title}</h1>
-          {readiness.lastActivityDays !== null && (
+          <h1 className="text-2xl md:text-3xl font-medium text-foreground leading-tight break-words">{course.title}</h1>
+          {readiness.lastActivityDays !== null && !readinessLoading && (
             <p className="text-sm text-muted-foreground mt-0.5">
               Last active{" "}
               {readiness.lastActivityDays === 0
@@ -173,8 +159,12 @@ const EnrolledCourseDashboard = ({
         </div>
       </div>
 
-      {/* Mobile/tablet: surface Start Lesson at the top */}
-      <div className="lg:hidden">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <CourseProgressSummary
+          completedLessons={completedLessons}
+          totalLessons={totalLessons}
+          progressPercentage={progressPercentage}
+        />
         <NextLessonCard
           courseId={course.id}
           nextLesson={nextLesson}
@@ -191,30 +181,43 @@ const EnrolledCourseDashboard = ({
         scoreTrend={scoreTrend}
         totalQuestionsAttempted={totalQuestionsAttempted}
         practiceQuestionsAnswered={summarisePractice(masteryData, null).answered}
+        loading={readinessLoading}
+        error={readinessError}
+        onRetry={onRetryReadiness}
       />
 
       <div className="grid lg:grid-cols-5 gap-6">
-        <MasteryRadar
-          radarData={radarData}
-          hasRadarData={hasRadarData}
-          totalAreas={totalAreas}
-          areasStarted={areasStarted}
-          radarColor={radarColor}
-          weakestAreas={weakestAreas}
-          strongestAreas={strongestAreas}
-        />
+        <div className="lg:col-span-3">
+          {syllabusLoading && syllabusAreas.length === 0 && !syllabusError ? (
+            <div className="rounded-lg border border-border bg-card p-4" aria-busy="true" aria-label="Loading syllabus">
+              <Skeleton className="mb-3 h-5 w-40" />
+              <Skeleton className="h-40 w-full" />
+            </div>
+          ) : syllabusError ? (
+            <div className="rounded-lg border border-destructive/30 bg-card p-4" role="alert">
+              <p className="text-sm text-foreground">The course syllabus could not be loaded.</p>
+              {onRetrySyllabus && (
+                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetrySyllabus}>
+                  <RotateCcw className="h-4 w-4" />
+                  Try again
+                </Button>
+              )}
+            </div>
+          ) : (
+            <SyllabusMasteryPanel
+              areas={masteryAreas}
+              courseSlug={course.slug}
+              loading={masteryLoading}
+              error={masteryError}
+              onRetry={() => {
+                onRetrySyllabus?.();
+                void masteryQuery.refetch();
+              }}
+            />
+          )}
+        </div>
 
         <div className="lg:col-span-2 space-y-4">
-          <div className="hidden lg:block">
-            <NextLessonCard
-              courseId={course.id}
-              nextLesson={nextLesson}
-              nextLessonIndex={nextLessonIndex}
-              totalLessons={totalLessons}
-            />
-          </div>
-
-
           <AssessmentsPanel
             practiceQuizzes={assessments.practiceQuizzes}
             mockExams={assessments.mockExams}
@@ -222,7 +225,12 @@ const EnrolledCourseDashboard = ({
             onLaunch={launchAssessment}
           />
 
-          <ReadinessBreakdown readiness={readiness} />
+          <ReadinessBreakdown
+            readiness={readiness}
+            loading={readinessLoading}
+            error={readinessError}
+            onRetry={onRetryReadiness}
+          />
         </div>
       </div>
 

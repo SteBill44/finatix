@@ -21,7 +21,7 @@ export const AssessmentsPanel = ({
   if (total === 0) return null;
 
   return (
-    <Card className="p-5">
+    <Card id="mock-exams" className="p-5">
       <div className="flex items-center gap-2 mb-4 text-xs font-medium text-foreground">
         <Trophy className="w-3.5 h-3.5 text-primary" />
         Assessments
