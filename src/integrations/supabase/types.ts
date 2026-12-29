@@ -2453,6 +2453,13 @@ export type Database = {
           weight: number
         }[]
       }
+      get_quiz_question_counts: {
+        Args: { p_quiz_ids: string[] }
+        Returns: {
+          question_count: number
+          quiz_id: string
+        }[]
+      }
       get_quiz_questions: {
         Args: { _quiz_id: string }
         Returns: {
