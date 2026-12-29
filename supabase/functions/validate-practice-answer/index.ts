@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     const { data: question, error: qError } = await adminClient
       .from("quiz_questions")
       .select(
-        "id, quiz_id, syllabus_area_index, explanation, correct_answer, correct_answers, question_type, number_answer, number_tolerance, hotspot_regions, drag_items, drag_targets",
+        "id, quiz_id, syllabus_area_index, explanation, source_topic, correct_answer, correct_answers, question_type, number_answer, number_tolerance, hotspot_regions, drag_items, drag_targets",
       )
       .eq("id", questionId)
       .single();
@@ -115,8 +115,14 @@ Deno.serve(async (req) => {
         ? question.explanation
         : null;
 
+    // The textbook chapter the question came from, when it has one.
+    const topic =
+      typeof question.source_topic === "string" && question.source_topic.trim() !== ""
+        ? question.source_topic.trim()
+        : null;
+
     // SECURITY: the correct answer itself is never returned.
-    return jsonResponse({ isCorrect, explanation, lesson }, 200, corsHeaders);
+    return jsonResponse({ isCorrect, explanation, lesson, topic }, 200, corsHeaders);
   } catch (_error) {
     return errorResponse("An unexpected error occurred", 500, corsHeaders);
   }

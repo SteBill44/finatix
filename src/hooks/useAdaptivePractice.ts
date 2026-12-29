@@ -129,6 +129,8 @@ export interface PracticeAnswerResult {
   /** Shown only after the answer has been recorded. */
   explanation: string | null;
   lesson: PracticeLessonLink | null;
+  /** Textbook chapter the question came from, when it has one. */
+  topic: string | null;
   courseId: string;
 }
 
@@ -178,6 +180,7 @@ export function useSubmitPracticeAnswer() {
         explanation:
           typeof data.explanation === "string" && data.explanation.trim() !== "" ? data.explanation : null,
         lesson: parseLesson(data.lesson),
+        topic: typeof data.topic === "string" && data.topic.trim() !== "" ? data.topic.trim() : null,
         courseId,
       };
     },
@@ -188,6 +191,9 @@ export function useSubmitPracticeAnswer() {
       });
       queryClient.invalidateQueries({
         queryKey: ["lesson-mastery", variables.courseId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["topic-mastery", variables.courseId],
       });
       queryClient.invalidateQueries({
         queryKey: ["question-attempt-stats", variables.courseId],

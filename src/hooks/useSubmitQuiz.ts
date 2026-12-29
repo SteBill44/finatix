@@ -85,6 +85,7 @@ export const useSubmitQuiz = () => {
       // Every quiz and mock updates syllabus and lesson mastery on the server.
       queryClient.invalidateQueries({ queryKey: ["syllabus-mastery"] });
       queryClient.invalidateQueries({ queryKey: ["lesson-mastery"] });
+      queryClient.invalidateQueries({ queryKey: ["topic-mastery"] });
       queryClient.invalidateQueries({ queryKey: ["question-attempt-stats"] });
     },
   });

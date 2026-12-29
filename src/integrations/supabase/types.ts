@@ -1339,6 +1339,7 @@ export type Database = {
           question: string
           question_type: string
           quiz_id: string
+          source_topic: string | null
           syllabus_area_index: number | null
           times_correct: number | null
           times_shown: number | null
@@ -1363,6 +1364,7 @@ export type Database = {
           question: string
           question_type?: string
           quiz_id: string
+          source_topic?: string | null
           syllabus_area_index?: number | null
           times_correct?: number | null
           times_shown?: number | null
@@ -1386,6 +1388,7 @@ export type Database = {
           question?: string
           question_type?: string
           quiz_id?: string
+          source_topic?: string | null
           syllabus_area_index?: number | null
           times_correct?: number | null
           times_shown?: number | null
@@ -2069,6 +2072,57 @@ export type Database = {
         }
         Relationships: []
       }
+      user_topic_mastery: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          last_attempted_at: string | null
+          mastery_score: number
+          questions_attempted: number
+          questions_correct: number
+          source_topic: string
+          syllabus_area_index: number | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          last_attempted_at?: string | null
+          mastery_score?: number
+          questions_attempted?: number
+          questions_correct?: number
+          source_topic: string
+          syllabus_area_index?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          last_attempted_at?: string | null
+          mastery_score?: number
+          questions_attempted?: number
+          questions_correct?: number
+          source_topic?: string
+          syllabus_area_index?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_topic_mastery_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       video_progress: {
         Row: {
           completed: boolean
@@ -2457,6 +2511,18 @@ export type Database = {
           pool_count: number
           session_mode: string
           weight: number
+        }[]
+      }
+      practice_topic_mastery: {
+        Args: { p_course_id: string; p_user_id: string }
+        Returns: {
+          answered_attempts: number
+          correct_attempts: number
+          distinct_questions: number
+          last_attempted_at: string
+          mastery_score: number
+          source_topic: string
+          syllabus_area_index: number
         }[]
       }
       quiz_attempt_passed: {

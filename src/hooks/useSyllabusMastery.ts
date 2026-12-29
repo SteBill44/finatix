@@ -95,6 +95,44 @@ export function useLessonMastery(courseId?: string) {
   });
 }
 
+export interface TopicMastery {
+  id: string;
+  course_id: string;
+  source_topic: string;
+  syllabus_area_index: number | null;
+  questions_attempted: number;
+  questions_correct: number;
+  mastery_score: number;
+  last_attempted_at: string | null;
+}
+
+/** Mastery per textbook-chapter topic, from questions that have no lesson of their own. */
+export function useTopicMastery(courseId?: string) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["topic-mastery", courseId, user?.id],
+    queryFn: async () => {
+      if (!courseId || !user) return [];
+      const result = await tracked("mastery:topics", () =>
+        from("user_topic_mastery")
+          .select(
+            "id, course_id, source_topic, syllabus_area_index, questions_attempted, questions_correct, mastery_score, last_attempted_at",
+          )
+          .eq("course_id", courseId)
+          .eq("user_id", user.id)
+          .order("mastery_score")
+          .order("source_topic")
+      );
+      if (result.error) throw result.error;
+      return (result.data ?? []).map(
+        (row) => ({ ...row, mastery_score: Number(row.mastery_score) }) satisfies TopicMastery,
+      );
+    },
+    enabled: !!courseId && !!user,
+  });
+}
+
 export function useQuestionAttemptStats(courseId?: string) {
   const { user } = useAuth();
 

@@ -23,7 +23,9 @@ import {
   difficultiesWithQuestions,
   lessonLinkLabel,
   practiceEmptyState,
+  revisitItems,
   showDifficultyFilter,
+  topicLabel,
   weakLessons,
   type SessionFocusRow,
 } from "@/lib/practiceSession";
@@ -380,7 +382,7 @@ describe("answer checking function", () => {
   it("returns the explanation and lesson only after the answer is recorded", () => {
     const record = validateFn.indexOf('rpc("record_practice_answer"');
     const failure = validateFn.indexOf('errorResponse("Could not record practice attempt"');
-    const success = validateFn.indexOf("jsonResponse({ isCorrect, explanation, lesson }");
+    const success = validateFn.indexOf("jsonResponse({ isCorrect, explanation, lesson, topic }");
     expect(record).toBeGreaterThan(0);
     expect(failure).toBeGreaterThan(record);
     expect(success).toBeGreaterThan(failure);
@@ -533,5 +535,111 @@ describe("practice screen wording", () => {
     expect(weakLessons(rows).map((r) => r.lesson_id)).toEqual(["b", "d"]);
     expect(weakLessons(rows, 1).map((r) => r.lesson_id)).toEqual(["b"]);
     expect(weakLessons(null)).toEqual([]);
+  });
+});
+
+describe("textbook-chapter topic mastery", () => {
+  const topicMigration = read("drizzle/migrations/0010_source_topic_mastery.sql");
+  const body = (name: string) => {
+    const start = topicMigration.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);
+    expect(start, name).toBeGreaterThanOrEqual(0);
+    return topicMigration.slice(start, topicMigration.indexOf("\n$$;", start));
+  };
+
+  it("labels a topic and ignores an empty one", () => {
+    expect(topicLabel("  Standard Costing ")).toBe("Textbook chapter: Standard Costing");
+    expect(topicLabel("")).toBeNull();
+    expect(topicLabel("   ")).toBeNull();
+    expect(topicLabel(null)).toBeNull();
+  });
+
+  it("lists weak lessons and topics together, lowest mastery first", () => {
+    const lessons = [
+      { lesson_id: "l1", lesson_title: "Marginal Costing", questions_attempted: 6, mastery_score: 55 },
+      { lesson_id: "l2", lesson_title: "Budgeting", questions_attempted: 4, mastery_score: 90 },
+      { lesson_id: "l3", lesson_title: "Variances", questions_attempted: 0, mastery_score: 0 },
+    ];
+    const topics = [
+      { source_topic: "Chapter 9: Standard Costing", questions_attempted: 8, mastery_score: 42.9 },
+      { source_topic: "Chapter 12: Budgeting", questions_attempted: 3, mastery_score: 74.9 },
+      { source_topic: "Chapter 3: Cost Behaviour", questions_attempted: 5, mastery_score: STRENGTH_THRESHOLD },
+      { source_topic: "Chapter 4: Unanswered", questions_attempted: 0, mastery_score: 0 },
+      { source_topic: "   ", questions_attempted: 2, mastery_score: 10 },
+    ];
+    const items = revisitItems(lessons, topics);
+    expect(items.map((i) => [i.kind, i.title, i.score])).toEqual([
+      ["topic", "Chapter 9: Standard Costing", 42.9],
+      ["lesson", "Marginal Costing", 55],
+      ["topic", "Chapter 12: Budgeting", 74.9],
+    ]);
+    // Only lessons can be opened; a textbook chapter has no page of its own.
+    expect(items.map((i) => i.lessonId)).toEqual([null, "l1", null]);
+    expect(revisitItems(lessons, topics, 1).map((i) => i.title)).toEqual(["Chapter 9: Standard Costing"]);
+  });
+
+  it("orders equal scores by name and copes with missing data", () => {
+    const topics = [
+      { source_topic: "B topic", questions_attempted: 1, mastery_score: 40 },
+      { source_topic: "A topic", questions_attempted: 1, mastery_score: 40 },
+    ];
+    expect(revisitItems(null, topics).map((i) => i.title)).toEqual(["A topic", "B topic"]);
+    expect(revisitItems(undefined, undefined)).toEqual([]);
+    expect(revisitItems([{ lesson_id: "x", questions_attempted: 2, mastery_score: "30" as unknown as number }], [])[0])
+      .toMatchObject({ kind: "lesson", title: "Lesson", score: 30 });
+  });
+
+  it("adds the topic field and a read-only table without loosening access", () => {
+    expect(topicMigration).toContain("ADD COLUMN IF NOT EXISTS source_topic text;");
+    expect(topicMigration).toContain("CREATE TABLE IF NOT EXISTS public.user_topic_mastery");
+    expect(topicMigration).toContain("UNIQUE (user_id, course_id, source_topic)");
+    expect(topicMigration).toContain("ALTER TABLE public.user_topic_mastery ENABLE ROW LEVEL SECURITY;");
+    expect(topicMigration).toContain("REVOKE ALL ON public.user_topic_mastery FROM PUBLIC, anon, authenticated;");
+    const policies = [...topicMigration.matchAll(/CREATE POLICY[\s\S]*?;/g)].map((m) => m[0]);
+    expect(policies.length).toBe(1);
+    expect(policies[0]).toMatch(/ON public\.user_topic_mastery\s+FOR SELECT\s+TO authenticated\s+USING \(\(select auth\.uid\(\)\) = user_id\)/);
+    expect(topicMigration).not.toMatch(/GRANT (INSERT|UPDATE|DELETE|ALL)[^;]*TO (authenticated|anon)/);
+    expect(topicMigration).not.toMatch(/ON public\.quiz_questions\s+FOR/);
+    expect(topicMigration).not.toMatch(/DROP FUNCTION/);
+    expect(types).toMatch(/user_topic_mastery: \{\s*Row: \{/);
+  });
+
+  it("uses the same mastery rule as areas and lessons, for unlinked questions only", () => {
+    const sql = body("practice_topic_mastery");
+    expect(sql).toContain("AND a.was_answered");
+    expect(sql).toContain("AND q.lesson_id IS NULL");
+    expect(sql).toContain("nullif(btrim(qq.source_topic), '') IS NOT NULL");
+    expect(sql).toMatch(/PARTITION BY btrim\(qq\.source_topic\), a\.question_id\s*ORDER BY a\.attempted_at DESC/);
+    expect(sql).toContain("public.smoothed_mastery(");
+    expect(sql).toContain("interval '7 days'");
+    expect(topicMigration).toContain(
+      "REVOKE ALL ON FUNCTION public.practice_topic_mastery(uuid, uuid) FROM PUBLIC, anon, authenticated;",
+    );
+  });
+
+  it("keeps the recalculation function's signature and still server-only", () => {
+    expect(body("refresh_practice_mastery")).toContain("INSERT INTO public.user_topic_mastery");
+    expect(topicMigration).toMatch(
+      /refresh_practice_mastery\(\s*p_user_id uuid, p_course_id uuid, p_area_indexes integer\[\], p_lesson_ids uuid\[\], p_area_title text DEFAULT NULL\s*\) RETURNS void/,
+    );
+    expect(topicMigration).toContain(
+      "REVOKE ALL ON FUNCTION public.refresh_practice_mastery(uuid, uuid, integer[], uuid[], text) FROM PUBLIC, anon, authenticated;",
+    );
+  });
+
+  it("returns the topic only after the answer is recorded", () => {
+    const record = validateFn.indexOf('rpc("record_practice_answer"');
+    expect(validateFn.indexOf("const topic =")).toBeGreaterThan(record);
+    expect(validateFn).toMatch(/jsonResponse\(\{ isCorrect, explanation, lesson, topic \}/);
+    for (const error of [...validateFn.matchAll(/errorResponse\(([^;]*);/g)].map((m) => m[1])) {
+      expect(error).not.toMatch(/topic/);
+    }
+  });
+
+  it("refreshes topic mastery after practice answers and quizzes, and clears it with the account", () => {
+    expect(hook).toContain('queryKey: ["topic-mastery", variables.courseId]');
+    expect(submitHook).toContain('queryKey: ["topic-mastery"]');
+    expect(read("src/hooks/useSyllabusMastery.ts")).toContain('queryKey: ["topic-mastery", courseId, user?.id]');
+    expect(read("supabase/functions/delete-account/index.ts")).toContain('"user_topic_mastery"');
+    expect(page).toContain("Lessons and topics to revisit");
   });
 });

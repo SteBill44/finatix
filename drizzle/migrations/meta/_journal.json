@@ -71,6 +71,13 @@
       "when": 1798525613188,
       "tag": "0009_adaptive_practice_improvements",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798526284221,
+      "tag": "0010_source_topic_mastery",
+      "breakpoints": true
     }
   ]
 }

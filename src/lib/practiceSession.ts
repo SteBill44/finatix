@@ -141,3 +141,64 @@ export function weakLessons<T extends LessonMasteryLike>(rows: T[] | null | unde
     .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score) || a.lesson_id.localeCompare(b.lesson_id))
     .slice(0, limit);
 }
+
+/** A question's source topic as shown after answering, e.g. "Textbook chapter: Standard Costing". */
+export function topicLabel(topic: string | null | undefined): string | null {
+  const name = topic?.trim();
+  return name ? `Textbook chapter: ${name}` : null;
+}
+
+export interface LessonRevisitRow extends LessonMasteryLike {
+  lesson_title?: string | null;
+}
+
+export interface TopicMasteryLike {
+  source_topic: string;
+  questions_attempted: number;
+  mastery_score: number;
+}
+
+export interface RevisitItem {
+  kind: "lesson" | "topic";
+  key: string;
+  title: string;
+  /** Mastery as a percentage. */
+  score: number;
+  /** Set for lessons, which can be opened; textbook chapters have no page of their own. */
+  lessonId: string | null;
+}
+
+/**
+ * Practised lessons and textbook-chapter topics below the strength line, in
+ * one list, lowest mastery first.
+ */
+export function revisitItems(
+  lessons: LessonRevisitRow[] | null | undefined,
+  topics: TopicMasteryLike[] | null | undefined,
+  limit = 5,
+): RevisitItem[] {
+  const weak = (attempted: number, score: number) => attempted > 0 && Number(score) < STRENGTH_THRESHOLD;
+  const items: RevisitItem[] = [
+    ...(lessons ?? [])
+      .filter((l) => weak(l.questions_attempted, l.mastery_score))
+      .map((l) => ({
+        kind: "lesson" as const,
+        key: `lesson:${l.lesson_id}`,
+        title: l.lesson_title?.trim() || "Lesson",
+        score: Number(l.mastery_score),
+        lessonId: l.lesson_id,
+      })),
+    ...(topics ?? [])
+      .filter((t) => t.source_topic?.trim() && weak(t.questions_attempted, t.mastery_score))
+      .map((t) => ({
+        kind: "topic" as const,
+        key: `topic:${t.source_topic.trim()}`,
+        title: t.source_topic.trim(),
+        score: Number(t.mastery_score),
+        lessonId: null,
+      })),
+  ];
+  return items
+    .sort((a, b) => a.score - b.score || a.title.localeCompare(b.title) || a.key.localeCompare(b.key))
+    .slice(0, limit);
+}

@@ -9,14 +9,15 @@ import {
   useSubmitPracticeAnswer,
   type PracticeSessionConfig,
 } from "@/hooks/useAdaptivePractice";
-import { useLessonMastery } from "@/hooks/useSyllabusMastery";
+import { useLessonMastery, useTopicMastery } from "@/hooks/useSyllabusMastery";
 import {
   buildSessionFocusSummary,
   difficultiesWithQuestions,
   lessonLinkLabel,
   practiceEmptyState,
+  revisitItems,
   showDifficultyFilter,
-  weakLessons,
+  topicLabel,
   type PracticeLessonLink,
 } from "@/lib/practiceSession";
 import Layout from "@/components/layout/Layout";
@@ -42,6 +43,7 @@ import {
   Filter,
   AlertTriangle,
   BookOpen,
+  BookMarked,
   Compass,
 } from "lucide-react";
 
@@ -65,7 +67,9 @@ const PracticeMode = () => {
   const [submitError, setSubmitError] = useState(false);
   const [explanation, setExplanation] = useState<string | null>(null);
   const [resultLesson, setResultLesson] = useState<PracticeLessonLink | null>(null);
+  const [resultTopic, setResultTopic] = useState<string | null>(null);
   const [missedLessons, setMissedLessons] = useState<PracticeLessonLink[]>([]);
+  const [missedTopics, setMissedTopics] = useState<string[]>([]);
 
   // Fetch course
   const { data: course, isLoading: courseLoading } = useQuery({
@@ -137,7 +141,9 @@ const PracticeMode = () => {
 
   // Lessons whose own questions the student gets wrong most.
   const { data: lessonMastery } = useLessonMastery(course?.id);
-  const lessonsToRevisit = weakLessons(lessonMastery);
+  // Textbook-chapter topics, for questions that have no lesson of their own.
+  const { data: topicMastery } = useTopicMastery(course?.id);
+  const toRevisit = revisitItems(lessonMastery, topicMastery);
 
   // Submit answer mutation
   const submitAnswer = useSubmitPracticeAnswer();
@@ -159,6 +165,11 @@ const PracticeMode = () => {
       setIsCorrect(correct);
       setExplanation(result.explanation);
       setResultLesson(result.lesson);
+      setResultTopic(result.topic);
+      if (!correct && result.topic) {
+        const topic = result.topic;
+        setMissedTopics((prev) => (prev.includes(topic) ? prev : [...prev, topic]));
+      }
       setShowResult(true);
       if (!correct && result.lesson) {
         const lesson = result.lesson;
@@ -189,6 +200,7 @@ const PracticeMode = () => {
     setSubmitError(false);
     setExplanation(null);
     setResultLesson(null);
+    setResultTopic(null);
   };
 
   const handleStartSession = () => {
@@ -197,6 +209,7 @@ const PracticeMode = () => {
     setCurrentQuestionIndex(0);
     resetQuestionState();
     setMissedLessons([]);
+    setMissedTopics([]);
     setSessionStats({ correct: 0, total: 0 });
   };
 
@@ -208,6 +221,38 @@ const PracticeMode = () => {
   };
 
   const lessonPath = (lessonId: string) => `/courses/${course?.id}/lesson/${lessonId}`;
+
+  // Weak lessons and textbook chapters in one list, lowest mastery first.
+  const revisitList =
+    toRevisit.length > 0 ? (
+      <>
+        <h2 className="font-semibold text-foreground">Lessons and topics to revisit</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Based on the questions you have answered, lowest score first.
+        </p>
+        <ul className="mt-4 space-y-3">
+          {toRevisit.map((item) => (
+                    <li key={item.key} className="flex items-start justify-between gap-3 text-sm">
+                      {item.lessonId ? (
+                        <Link
+                          to={lessonPath(item.lessonId)}
+                          className="min-w-0 break-words font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                          {item.title}
+                        </Link>
+                      ) : (
+                        <span className="min-w-0 break-words font-medium text-foreground">
+                          {topicLabel(item.title)}
+                        </span>
+                      )}
+                      <span className="shrink-0 tabular-nums text-muted-foreground">
+                        {Math.round(item.score)}%
+                      </span>
+                    </li>
+          ))}
+        </ul>
+      </>
+    ) : null;
 
   if (courseLoading) {
     return (
@@ -357,29 +402,7 @@ const PracticeMode = () => {
                 courseId={course.id} 
                 syllabusAreas={syllabusAreas}
               />
-              {lessonsToRevisit.length > 0 && (
-                <Card className="p-6">
-                  <h2 className="font-semibold text-foreground">Lessons to revisit</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Based on the questions from each lesson that you have answered.
-                  </p>
-                  <ul className="mt-4 space-y-3">
-                    {lessonsToRevisit.map((lesson) => (
-                      <li key={lesson.lesson_id} className="flex items-start justify-between gap-3 text-sm">
-                        <Link
-                          to={lessonPath(lesson.lesson_id)}
-                          className="min-w-0 break-words font-medium text-foreground underline-offset-4 hover:underline"
-                        >
-                          {lesson.lesson_title || "Lesson"}
-                        </Link>
-                        <span className="shrink-0 tabular-nums text-muted-foreground">
-                          {Math.round(lesson.mastery_score)}%
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              )}
+              {revisitList && <Card className="p-6">{revisitList}</Card>}
             </div>
           </div>
         </div>
@@ -476,10 +499,16 @@ const PracticeMode = () => {
               <Progress value={percentage} className="h-3" />
             </div>
 
-            {missedLessons.length > 0 && (
+            {(missedLessons.length > 0 || missedTopics.length > 0) && (
               <div className="mb-6 rounded-lg border border-border p-4 text-left">
-                <h3 className="font-medium text-foreground">Lessons to review from this session</h3>
+                <h3 className="font-medium text-foreground">Lessons and topics to review from this session</h3>
                 <ul className="mt-3 space-y-2 text-sm">
+                  {missedTopics.map((topic) => (
+                    <li key={topic} className="flex items-start gap-2 break-words text-foreground">
+                      <BookMarked className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      {topicLabel(topic)}
+                    </li>
+                  ))}
                   {missedLessons.map((lesson) => (
                     <li key={lesson.id}>
                       <Link
@@ -493,6 +522,10 @@ const PracticeMode = () => {
                   ))}
                 </ul>
               </div>
+            )}
+
+            {revisitList && (
+              <div className="mb-6 rounded-lg border border-border p-4 text-left">{revisitList}</div>
             )}
 
             <div className="flex flex-wrap gap-4 justify-center">
@@ -614,6 +647,12 @@ const PracticeMode = () => {
                     <h3 className="text-sm font-medium text-foreground">Explanation</h3>
                     <p className="mt-1 whitespace-pre-line text-sm text-foreground/90">{explanation}</p>
                   </div>
+                )}
+                {resultTopic && (
+                  <p className="mt-3 flex items-start gap-2 break-words text-sm font-medium text-foreground">
+                    <BookMarked className="mt-0.5 h-4 w-4 shrink-0" />
+                    {topicLabel(resultTopic)}
+                  </p>
                 )}
                 {resultLesson && (
                   <Link
