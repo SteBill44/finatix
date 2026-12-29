@@ -16,12 +16,22 @@ import { CheckCircle2, XCircle, Loader2, Award, Calendar, User, BookOpen, Search
 import { supabase } from "@/integrations/supabase/client";
 import { formatLongDate } from "@/lib/formatDate";
 import CertificateTemplate from "@/components/certificate/CertificateTemplate";
+import CertificateFrame from "@/components/certificate/CertificateFrame";
 import CertificateDownloadButton from "@/components/certificate/CertificateDownloadButton";
 import { useCertificatePDF } from "@/hooks/useCertificatePDF";
+import {
+  certificateFileStem,
+  formatCertificateCourseTitle,
+  resolveCertificateView,
+} from "@/lib/certificate";
 
 interface CertificateData {
   certificate_number: string;
   issued_at: string;
+  holder_name?: string | null;
+  course_title?: string | null;
+  template_version?: string | null;
+  passed_final_exam?: boolean | null;
   course: {
     title: string;
   };
@@ -39,14 +49,24 @@ const CertificateDownloadDialog = ({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
-  const cleanName = certificate.course.title.replace(/^[A-Z]+\d+\s*[-–]\s*/i, "").replace(/\s+/g, "-");
+  const view = resolveCertificateView(certificate, {
+    holderName: certificate.profile?.full_name,
+    courseTitle: certificate.course.title,
+  });
   const { certificateRef, isGenerating, downloadPDF, downloadImage } = useCertificatePDF({
-    fileName: `${cleanName}-certificate.pdf`,
+    fileName: `${certificateFileStem(view.courseTitle)}-certificate.pdf`,
+    certificate: {
+      studentName: view.studentName,
+      courseName: view.courseTitle,
+      certificateNumber: certificate.certificate_number,
+      issuedAt: certificate.issued_at,
+      passedFinalExam: view.passedFinalExam,
+    },
   });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Award className="w-5 h-5 text-primary" />
@@ -55,13 +75,16 @@ const CertificateDownloadDialog = ({
         </DialogHeader>
         <div className="space-y-4">
           <div className="rounded-lg overflow-hidden border">
-            <CertificateTemplate
-              ref={certificateRef}
-              studentName={certificate.profile?.full_name || "Certificate Holder"}
-              courseName={certificate.course.title}
-              certificateNumber={certificate.certificate_number}
-              issuedAt={certificate.issued_at}
-            />
+            <CertificateFrame>
+              <CertificateTemplate
+                ref={certificateRef}
+                studentName={view.studentName}
+                courseName={view.courseTitle}
+                certificateNumber={certificate.certificate_number}
+                issuedAt={certificate.issued_at}
+                passedFinalExam={view.passedFinalExam}
+              />
+            </CertificateFrame>
           </div>
           <div className="flex justify-end">
             <CertificateDownloadButton
@@ -111,6 +134,10 @@ const CertificateVerify = () => {
       setCertificate({
         certificate_number: row.certificate_number,
         issued_at: row.issued_at,
+        holder_name: row.holder_name,
+        course_title: row.course_title,
+        template_version: row.template_version ?? null,
+        passed_final_exam: row.passed_final_exam ?? null,
         course: row.course_title ? { title: row.course_title } : ({ title: "" } as { title: string }),
         profile: row.holder_name ? { full_name: row.holder_name } : null,
       });
@@ -132,11 +159,6 @@ const CertificateVerify = () => {
     if (searchInput.trim()) {
       setSearchParams({ cert: searchInput.trim() });
     }
-  };
-
-  // Clean course name (remove code prefix)
-  const cleanCourseName = (name: string) => {
-    return name.replace(/^[A-Z]+\d+\s*[-–]\s*/i, "");
   };
 
   return (
@@ -219,7 +241,10 @@ const CertificateVerify = () => {
                 <div>
                   <p className="text-sm text-muted-foreground">Issued to</p>
                   <p className="font-medium text-foreground">
-                    {certificate.profile?.full_name || "Certificate Holder"}
+                    {resolveCertificateView(certificate, {
+                      holderName: certificate.profile?.full_name,
+                      courseTitle: certificate.course.title,
+                    }).studentName}
                   </p>
                 </div>
               </div>
@@ -229,7 +254,9 @@ const CertificateVerify = () => {
                 <div>
                   <p className="text-sm text-muted-foreground">Course</p>
                   <p className="font-medium text-foreground">
-                    {cleanCourseName(certificate.course.title)}
+                    {formatCertificateCourseTitle(
+                      certificate.course_title || certificate.course.title,
+                    )}
                   </p>
                 </div>
               </div>

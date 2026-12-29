@@ -19,8 +19,14 @@ import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "@/lib/formatDate";
 import { profileDisplayName } from "@/lib/profile";
 import CertificateTemplate from "@/components/certificate/CertificateTemplate";
+import CertificateFrame from "@/components/certificate/CertificateFrame";
 import CertificateDownloadButton from "@/components/certificate/CertificateDownloadButton";
 import { useCertificatePDF } from "@/hooks/useCertificatePDF";
+import {
+  certificateFileStem,
+  formatCertificateCourseTitle,
+  resolveCertificateView,
+} from "@/lib/certificate";
 import { EmptyState } from "@/components/EmptyState";
 import { CERTIFICATE_MEANING } from "@/lib/claims";
 import { CERTIFICATE_REQUIREMENT } from "@/lib/certificateRule";
@@ -32,6 +38,10 @@ interface Certificate {
   course_id: string;
   certificate_number: string;
   issued_at: string;
+  holder_name?: string | null;
+  course_title?: string | null;
+  template_version?: string | null;
+  passed_final_exam?: boolean | null;
   course: {
     title: string;
     slug: string;
@@ -55,14 +65,26 @@ const CertificateDownloadDialog = ({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
-  const cleanName = certificate.course.title.replace(/^[A-Z]+\d+\s*[-–]\s*/i, "").replace(/\s+/g, "-");
+  const view = resolveCertificateView(certificate, {
+    holderName: userName,
+    courseTitle: certificate.course.title,
+    courseSlug: certificate.course.slug,
+  });
   const { certificateRef, isGenerating, downloadPDF, downloadImage } = useCertificatePDF({
-    fileName: `${cleanName}-certificate.pdf`,
+    fileName: `${certificateFileStem(view.courseTitle)}-certificate.pdf`,
+    certificate: {
+      studentName: view.studentName,
+      courseName: view.courseTitle,
+      certificateNumber: certificate.certificate_number,
+      issuedAt: certificate.issued_at,
+      passedFinalExam: view.passedFinalExam,
+      courseSlug: view.courseSlug,
+    },
   });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Award className="w-5 h-5 text-primary" />
@@ -71,13 +93,17 @@ const CertificateDownloadDialog = ({
         </DialogHeader>
         <div className="space-y-4">
           <div className="rounded-lg overflow-hidden border">
-            <CertificateTemplate
-              ref={certificateRef}
-              studentName={userName}
-              courseName={certificate.course.title}
-              certificateNumber={certificate.certificate_number}
-              issuedAt={certificate.issued_at}
-            />
+            <CertificateFrame>
+              <CertificateTemplate
+                ref={certificateRef}
+                studentName={view.studentName}
+                courseName={view.courseTitle}
+                certificateNumber={certificate.certificate_number}
+                issuedAt={certificate.issued_at}
+                passedFinalExam={view.passedFinalExam}
+                courseSlug={view.courseSlug}
+              />
+            </CertificateFrame>
           </div>
           <div className="flex justify-end">
             <CertificateDownloadButton
@@ -117,7 +143,26 @@ const Certificates = () => {
     queryKey: ["user-certificates", user?.id],
     queryFn: async () => {
       if (!user) return [];
-      const { data, error } = await supabase
+      const withSnapshot = await supabase
+        .from("certificates")
+        .select(`
+          id,
+          course_id,
+          certificate_number,
+          issued_at,
+          holder_name,
+          course_title,
+          template_version,
+          passed_final_exam,
+          course:courses(title, slug)
+        `)
+        .eq("user_id", user.id)
+        .order("issued_at", { ascending: false });
+
+      if (!withSnapshot.error) return withSnapshot.data as Certificate[];
+
+      // Existing databases without the snapshot columns still list certificates.
+      const fallback = await supabase
         .from("certificates")
         .select(`
           id,
@@ -129,23 +174,20 @@ const Certificates = () => {
         .eq("user_id", user.id)
         .order("issued_at", { ascending: false });
 
-      if (error) throw error;
-      return data as Certificate[];
+      if (fallback.error) throw fallback.error;
+      return fallback.data as Certificate[];
     },
     enabled: !!user,
   });
 
   const userName = profileDisplayName(profile, "Certificate Holder");
 
-  const cleanCourseName = (name: string) => {
-    return name.replace(/^[A-Z]+\d+\s*[-–]\s*/i, "");
-  };
-
   const filteredCertificates = certificates?.filter((cert) => {
     const query = searchQuery.toLowerCase();
+    const title = cert.course_title || cert.course.title;
     return (
       cert.certificate_number.toLowerCase().includes(query) ||
-      cert.course.title.toLowerCase().includes(query)
+      title.toLowerCase().includes(query)
     );
   });
 
@@ -247,7 +289,7 @@ const Certificates = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-foreground mb-1 break-words">
-                        {cleanCourseName(cert.course.title)}
+                        {formatCertificateCourseTitle(cert.course_title || cert.course.title, cert.course.slug)}
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-1">
