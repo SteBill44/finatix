@@ -1,13 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { QUIZ_PASS_PERCENT } from "@/lib/passMark";
 import type { Database } from "@/integrations/supabase/types";
 import {
-  PASS_PERCENT,
   buildAttemptRow,
   buildQuestionAttemptRows,
-  hasPassed,
+  passOutcome,
   percentage,
   toWholeNumber,
 } from "../../supabase/functions/submit-quiz/attempt";
@@ -138,12 +136,18 @@ describe("quiz submission values", () => {
     expect(row.focus_violations).toBe(0);
   });
 
-  it("derives pass or fail from the score at the shared pass mark", () => {
-    expect(PASS_PERCENT).toBe(QUIZ_PASS_PERCENT);
-    expect(hasPassed(8, 10)).toBe(true);
-    expect(hasPassed(7, 9)).toBe(false);
-    expect(hasPassed(9, 9)).toBe(true);
-    expect(hasPassed(0, 0)).toBe(false);
+  it("derives pass or fail from the score and returns the pass mark that applied", () => {
+    expect(passOutcome(8, 10, "lesson_quiz", "ba1-business-economics")).toMatchObject({
+      passed: true, passingScorePct: 80, passMarkLabel: "80%",
+    });
+    expect(passOutcome(7, 9, "practice", "ba1-business-economics").passed).toBe(false);
+    expect(passOutcome(40, 60, "mock_exam", "ba1-business-economics")).toMatchObject({
+      passed: true, passingScorePct: 66.67, passMarkLabel: "66.67%",
+    });
+    expect(passOutcome(8, 15, "mock_exam", "scs-strategic-case-study")).toMatchObject({
+      passed: true, passingScorePct: 53.33, passMarkLabel: "53.33%",
+    });
+    expect(passOutcome(0, 0, "mock_exam", null).passed).toBe(false);
     expect(percentage(5, 9)).toBe(56);
     expect(percentage(0, 0)).toBe(0);
   });

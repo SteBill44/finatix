@@ -19,7 +19,9 @@ interface SubmitQuizResponse {
   attemptId: string;
   /** Derived by the server from score and max score (see src/lib/passMark.ts). */
   passed?: boolean;
+  /** The pass mark that applied, e.g. 80, 66.67 (objective-test mock) or 53.33 (case-study mock). */
   passingScorePct?: number;
+  passMarkLabel?: string;
 }
 
 /** The server's own message for a failed submission, when it sent one. */

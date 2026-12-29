@@ -358,7 +358,12 @@ const MockExam = () => {
             <h2 className="text-2xl font-bold text-foreground mb-2">
               You scored {score} out of {questions.length}
             </h2>
-            <PassStatus score={score} maxScore={questions.length} />
+            <PassStatus
+              score={score}
+              maxScore={questions.length}
+              quizType={quiz.quiz_type}
+              courseSlug={(quiz as { courses?: { slug?: string | null } | null }).courses?.slug}
+            />
             <p className="text-muted-foreground mb-4">
               {score === questions.length
                 ? "Every answer was correct. The explanations are below if you want to check your reasoning."

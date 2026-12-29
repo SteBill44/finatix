@@ -6,10 +6,7 @@
  * Every key returned here must be a real column of the table it is written to.
  */
 
-import { QUIZ_PASS_PERCENT, isQuizPass } from "../_shared/passMark.ts";
-
-/** Pass mark for every quiz type, the same mark the badge evaluation uses. */
-export const PASS_PERCENT = QUIZ_PASS_PERCENT;
+import { formatPassMark, meetsPassRule, passMarkPercent, passRuleFor } from "../_shared/passMark.ts";
 
 const INT4_MAX = 2147483647;
 
@@ -24,9 +21,24 @@ export function percentage(score: number, maxScore: number): number {
   return maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
 }
 
-/** Derived from score and max score; never stored. */
-export function hasPassed(score: number, maxScore: number): boolean {
-  return isQuizPass(score, maxScore);
+/**
+ * Pass or fail for a submission, derived from the raw score; never stored.
+ * quizType and courseSlug must come from the database, never from the client.
+ */
+export function passOutcome(
+  score: number,
+  maxScore: number,
+  quizType: string | null | undefined,
+  courseSlug: string | null | undefined,
+) {
+  const rule = passRuleFor(quizType, courseSlug);
+  return {
+    passed: meetsPassRule(score, maxScore, rule),
+    /** Applicable pass mark as a percentage, to two decimal places. */
+    passingScorePct: passMarkPercent(rule),
+    passMarkLabel: formatPassMark(rule),
+    passRule: rule.key,
+  };
 }
 
 export interface AttemptInput {

@@ -543,7 +543,7 @@ const CourseDetail = () => {
         Mock Exam History
         <span className="text-xs bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded-full">Admin View</span>
       </h2>
-      {quizAttempts && quizzes && <MockExamHistory attempts={quizAttempts} quizzes={quizzes} />}
+      {quizAttempts && quizzes && <MockExamHistory attempts={quizAttempts} quizzes={quizzes} courseSlug={course.slug} />}
     </div>
   );
 

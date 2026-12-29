@@ -66,15 +66,17 @@ export const useQuizzes = (courseId?: string, lessonId?: string, quizType?: stri
   });
 };
 
-/** Titles for a handful of quizzes, e.g. to label recent results. */
-export const useQuizTitles = (quizIds: string[]) => {
+/** Title and type for a handful of quizzes, e.g. to label recent results and pick their pass mark. */
+export const useQuizInfo = (quizIds: string[]) => {
   const ids = [...new Set(quizIds)].sort();
   return useQuery({
-    queryKey: ["quiz_titles", ids],
+    queryKey: ["quiz_info", ids],
     queryFn: async () => {
-      const { data, error } = await from("quizzes").select("id, title").in("id", ids);
+      const { data, error } = await from("quizzes").select("id, title, quiz_type").in("id", ids);
       if (error) throw error;
-      return Object.fromEntries((data ?? []).map((q) => [q.id, q.title])) as Record<string, string>;
+      return Object.fromEntries(
+        (data ?? []).map((q) => [q.id, { title: q.title, quizType: q.quiz_type }]),
+      ) as Record<string, { title: string; quizType: string }>;
     },
     enabled: ids.length > 0,
   });
@@ -93,7 +95,7 @@ export const useLessonQuizAttempts = (lessonId?: string) => {
 
       const quizIds = quizzes.map(q => q.id);
       const { data: attempts, error: attemptsError } = await from("quiz_attempts")
-        .select("*, quizzes(title)")
+        .select("*, quizzes(title, quiz_type)")
         .in("quiz_id", quizIds)
         .order("attempted_at", { ascending: false });
       if (attemptsError) throw attemptsError;

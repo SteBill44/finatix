@@ -6,7 +6,6 @@ import {
   getReadinessLabel,
   computeScoreTrend,
   buildAssessments,
-  PASS_THRESHOLD,
   type AssessmentQuiz,
   type QuizAttempt,
 } from "./helpers";
@@ -207,7 +206,7 @@ describe("buildAssessments", () => {
     expect(item.attemptsCount).toBe(3);
     expect(item.bestScorePct).toBe(80);
     expect(item.lastScorePct).toBe(70);
-    expect(item.passed).toBe(true); // best 80 ≥ PASS_THRESHOLD (80)
+    expect(item.passed).toBe(true); // best 80% meets the 80% pass mark
   });
 
   it("ignores attempts with max_score = 0", () => {
@@ -222,7 +221,7 @@ describe("buildAssessments", () => {
     expect(result.practiceQuizzes[0].bestScorePct).toBeNull();
   });
 
-  it("marks passed=false when best score is below PASS_THRESHOLD", () => {
+  it("marks passed=false when best score is below the pass mark", () => {
     const quizzes: AssessmentQuiz[] = [
       { id: "p1", title: "Practice 1", quiz_type: "lesson_quiz" },
     ];
@@ -231,7 +230,38 @@ describe("buildAssessments", () => {
     ];
     const result = buildAssessments(quizzes, attempts);
     expect(result.practiceQuizzes[0].passed).toBe(false);
-    expect(PASS_THRESHOLD).toBe(80);
+    expect(result.practiceQuizzes[0].passMark).toBe("80%");
+  });
+
+  it("uses CIMA's proportional pass mark for mock exams, by course", () => {
+    const quizzes: AssessmentQuiz[] = [
+      { id: "m1", title: "Mock 1", quiz_type: "mock_exam" },
+      { id: "f1", title: "Final", quiz_type: "final_exam" },
+    ];
+    const attempts: QuizAttempt[] = [
+      { quiz_id: "m1", score: 40, max_score: 60, attempted_at: "2025-01-01" }, // 66.67%
+      { quiz_id: "f1", score: 40, max_score: 60, attempted_at: "2025-01-01" },
+    ];
+    const objective = buildAssessments(quizzes, attempts, "ba1-business-economics");
+    expect(objective.mockExams[0].passed).toBe(true);
+    expect(objective.mockExams[0].passMark).toBe("66.67%");
+    expect(objective.finalExams[0].passed).toBe(false); // final exams stay at 80%
+    expect(objective.finalExams[0].passMark).toBe("80%");
+
+    const oneShort = buildAssessments(
+      quizzes,
+      [{ quiz_id: "m1", score: 39, max_score: 60, attempted_at: "2025-01-01" }],
+      "ba1-business-economics",
+    );
+    expect(oneShort.mockExams[0].passed).toBe(false);
+
+    const caseStudy = buildAssessments(
+      quizzes,
+      [{ quiz_id: "m1", score: 8, max_score: 15, attempted_at: "2025-01-01" }], // 53.33%
+      "ocs-operational-case-study",
+    );
+    expect(caseStudy.mockExams[0].passed).toBe(true);
+    expect(caseStudy.mockExams[0].passMark).toBe("53.33%");
   });
 
   it("sorts quizzes by order_index", () => {

@@ -104,7 +104,7 @@ const Lesson = () => {
 
   // Check if user has passed the lesson quiz (Finatix pass mark)
   const hasPassedLessonQuiz = lessonQuizAttempts?.some(
-    (a) => isQuizPass(a.score, a.max_score)
+    (a) => isQuizPass(a.score, a.max_score, a.quizzes?.quiz_type, course?.slug)
   ) ?? false;
 
   // Handle resource download with tracking (private bucket -> signed URL)

@@ -1,5 +1,5 @@
 import React from "react";
-import { isPassingPercent } from "@/lib/passMark";
+import { formatPassMark, meetsPassRule, passRuleFor } from "@/lib/passMark";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -23,10 +23,12 @@ interface MockExamAttempt {
 
 interface MockExamHistoryProps {
   attempts: MockExamAttempt[];
-  quizzes: Array<{ id: string; title: string; lesson_id?: string | null }>;
+  quizzes: Array<{ id: string; title: string; lesson_id?: string | null; quiz_type?: string | null }>;
+  /** Decides which mock pass mark applies (case study or objective test). */
+  courseSlug?: string | null;
 }
 
-const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes }) => {
+const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes, courseSlug }) => {
   // Filter to only mock exam attempts (quizzes without lesson_id)
   const mockExamQuizIds = quizzes.filter(q => !q.lesson_id).map(q => q.id);
   const mockExamAttempts = attempts
@@ -82,17 +84,8 @@ const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes }) 
     return `${mins}m ${secs}s`;
   };
 
-  const getScoreColor = (percentage: number): string => {
-    if (isPassingPercent(percentage)) return "text-green-500";
-    if (percentage >= 60) return "text-yellow-500";
-    return "text-destructive";
-  };
-
-  const getScoreBadge = (percentage: number) => {
-    if (isPassingPercent(percentage)) return <Badge className="bg-green-500/10 text-green-500 border-green-500/20">Passed</Badge>;
-    if (percentage >= 60) return <Badge className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20">Close to pass</Badge>;
-    return <Badge className="bg-destructive/10 text-destructive border-destructive/20">Not passed</Badge>;
-  };
+  const ruleFor = (quizId: string) =>
+    passRuleFor(quizzes.find((q) => q.id === quizId)?.quiz_type, courseSlug);
 
   return (
     <div className="space-y-6">
@@ -177,15 +170,22 @@ const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes }) 
 
       {/* Individual Exam History */}
       <Card className="p-5">
-        <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="font-semibold text-foreground mb-2 flex items-center gap-2">
           <Calendar className="w-5 h-5 text-primary" />
           Attempt History
         </h3>
+        <p className="mb-4 text-xs text-muted-foreground">
+          Mock exam pass marks follow CIMA's pass standard, applied in proportion to your raw score. They are an
+          approximation, not CIMA scaled scores.
+        </p>
         <div className="space-y-3 max-h-[400px] overflow-y-auto">
           {mockExamAttempts.slice(0, 20).map((attempt) => {
             const quiz = quizzes.find(q => q.id === attempt.quiz_id);
             const percentage = Math.round((attempt.score / attempt.max_score) * 100);
-            
+            // Compare the raw score with the exact pass mark, never the rounded percentage.
+            const rule = ruleFor(attempt.quiz_id);
+            const passed = meetsPassRule(attempt.score, attempt.max_score, rule);
+
             return (
               <div
                 key={attempt.id}
@@ -210,14 +210,18 @@ const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes }) 
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <div className="text-right">
-                    <p className={`text-lg font-bold ${getScoreColor(percentage)}`}>
+                    <p className={`text-lg font-bold ${passed ? "text-green-500" : "text-destructive"}`}>
                       {percentage}%
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {attempt.score}/{attempt.max_score}
+                      {attempt.score}/{attempt.max_score} · pass {formatPassMark(rule)}
                     </p>
                   </div>
-                  {getScoreBadge(percentage)}
+                  {passed ? (
+                    <Badge className="bg-green-500/10 text-green-500 border-green-500/20">Passed</Badge>
+                  ) : (
+                    <Badge className="bg-destructive/10 text-destructive border-destructive/20">Not passed</Badge>
+                  )}
                 </div>
               </div>
             );

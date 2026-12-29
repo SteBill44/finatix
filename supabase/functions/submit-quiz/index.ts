@@ -8,10 +8,9 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 import { isAnswerCorrect, type GradableQuestion } from "../_shared/grading.ts";
 import {
-  PASS_PERCENT,
   buildAttemptRow,
   buildQuestionAttemptRows,
-  hasPassed,
+  passOutcome,
   percentage,
 } from "./attempt.ts";
 
@@ -79,12 +78,24 @@ serve(async (req) => {
     // Get quiz details
     const { data: quiz, error: quizError } = await supabaseAdmin
       .from("quizzes")
-      .select("id, course_id")
+      .select("id, course_id, quiz_type")
       .eq("id", quizId)
       .single();
 
     if (quizError || !quiz) {
       return errorResponse("Quiz not found", 400, corsHeaders);
+    }
+
+    // The course decides which mock pass mark applies (case study or objective test).
+    const { data: course, error: courseError } = await supabaseAdmin
+      .from("courses")
+      .select("slug")
+      .eq("id", quiz.course_id)
+      .maybeSingle();
+
+    if (courseError || !course) {
+      console.error("Course fetch error:", courseError);
+      return errorResponse("Could not load the course for this quiz", 500, corsHeaders);
     }
 
     // Verify enrollment
@@ -142,8 +153,10 @@ serve(async (req) => {
       });
     });
 
-    // Pass/fail is derived from the score; it is not a stored column.
-    const passed = hasPassed(score, maxScore);
+    // Pass/fail is derived from the score; it is not a stored column. The quiz
+    // type and course come from the database, never from the request.
+    const outcome = passOutcome(score, maxScore, quiz.quiz_type, course.slug);
+    const passed = outcome.passed;
 
     // Record the attempt. The database trigger on quiz_attempts advances the streak.
     const { data: attempt, error: insertError } = await supabaseAdmin
@@ -231,7 +244,7 @@ serve(async (req) => {
     }
     if (masteryFailed) statsErrors.push("syllabus_mastery");
 
-    console.log(`Quiz submitted: ${score}/${maxScore} (${passed ? "PASS" : "FAIL"})`);
+    console.log(`Quiz submitted: ${score}/${maxScore} (${passed ? "PASS" : "FAIL"}, ${outcome.passRule})`);
 
     return jsonResponse(
       {
@@ -240,7 +253,9 @@ serve(async (req) => {
         maxScore,
         percentage: percentage(score, maxScore),
         passed,
-        passingScorePct: PASS_PERCENT,
+        passingScorePct: outcome.passingScorePct,
+        passMarkLabel: outcome.passMarkLabel,
+        passRule: outcome.passRule,
         attemptId: attempt.id,
         statsSaved: statsErrors.length === 0,
         questionResults: questionResults.map((r, i) => ({

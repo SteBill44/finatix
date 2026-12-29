@@ -1,5 +1,5 @@
 import { PAPERS } from "@/lib/papers";
-import { isPassingPercent } from "@/lib/passMark";
+import { isQuizPass } from "@/lib/passMark";
 import { useMemo } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
@@ -27,7 +27,7 @@ import { DashboardCardSkeleton } from "@/components/skeletons/ContentSkeletons";
 import OnboardingModal from "@/components/onboarding/OnboardingModal";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useFirstSignIn } from "@/hooks/useFirstSignIn";
-import { useQuizTitles } from "@/hooks/useQuizzes";
+import { useQuizInfo } from "@/hooks/useQuizzes";
 import { formatDate } from "@/lib/formatDate";
 import {
   BookOpen,
@@ -101,7 +101,7 @@ const Dashboard = () => {
   ).toLowerCase();
 
   const recentQuizAttempts = useMemo(() => quizAttempts?.slice(0, 3) ?? [], [quizAttempts]);
-  const { data: quizTitles } = useQuizTitles(
+  const { data: quizInfo } = useQuizInfo(
     recentQuizAttempts.flatMap((a) => (a.quiz_id ? [a.quiz_id] : [])),
   );
 
@@ -268,10 +268,20 @@ const Dashboard = () => {
                           attempt.max_score > 0
                             ? Math.round((attempt.score / attempt.max_score) * 100)
                             : 0;
-                        const courseTitle = enrollments?.find(
+                        const attemptCourse = enrollments?.find(
                           (e) => e.course_id === attempt.course_id,
-                        )?.courses?.title;
-                        const quizTitle = (attempt.quiz_id && quizTitles?.[attempt.quiz_id]) || "Quiz";
+                        )?.courses;
+                        const courseTitle = attemptCourse?.title;
+                        const info = attempt.quiz_id ? quizInfo?.[attempt.quiz_id] : undefined;
+                        const quizTitle = info?.title || "Quiz";
+                        // The pass mark depends on the quiz type, so wait for it before colouring.
+                        const passKnown = !attempt.quiz_id || !!info;
+                        const passed = isQuizPass(
+                          attempt.score,
+                          attempt.max_score,
+                          info?.quizType,
+                          attemptCourse?.slug,
+                        );
                         return (
                           <div
                             key={attempt.id}
@@ -292,10 +302,10 @@ const Dashboard = () => {
                             </div>
                             <span
                               className={`shrink-0 text-sm font-bold ${
-                                isPassingPercent(pct)
+                                !passKnown
+                                  ? "text-foreground"
+                                  : passed
                                   ? "text-accent"
-                                  : pct >= 60
-                                  ? "text-primary"
                                   : "text-destructive"
                               }`}
                             >

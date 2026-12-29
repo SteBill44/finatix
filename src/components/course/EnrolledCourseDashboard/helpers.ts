@@ -1,4 +1,4 @@
-import { QUIZ_PASS_PERCENT, isPassingPercent } from "@/lib/passMark";
+import { formatPassMark, meetsPassRule, passRuleFor } from "@/lib/passMark";
 /**
  * Pure helpers for EnrolledCourseDashboard. No React, no I/O - easy to unit test.
  */
@@ -42,10 +42,10 @@ export type AssessmentItem = {
   lastScorePct: number | null;
   lastAttemptedAt: string | null;
   passed: boolean;
+  /** Pass mark that applies to this quiz, ready to show, e.g. "80%" or "66.67%". */
+  passMark: string;
 };
 
-/** The Finatix quiz pass mark; one value for the whole app. */
-export const PASS_THRESHOLD = QUIZ_PASS_PERCENT;
 
 /**
  * Split a syllabus area title into a short prefix code (e.g. "A") and a subtitle.
@@ -126,7 +126,8 @@ export const computeScoreTrend = (quizAttempts: QuizAttempt[] | null | undefined
 /** Group quizzes by type and attach attempt history. */
 export const buildAssessments = (
   quizzes: AssessmentQuiz[] | null | undefined,
-  quizAttempts: QuizAttempt[] | null | undefined
+  quizAttempts: QuizAttempt[] | null | undefined,
+  courseSlug?: string | null,
 ) => {
   const empty = {
     practiceQuizzes: [] as AssessmentItem[],
@@ -152,6 +153,8 @@ export const buildAssessments = (
       rawType === "mock_exam" || rawType === "final_exam" || rawType === "lesson_quiz"
         ? rawType
         : "other";
+    // Pass marks differ by quiz type; compare raw scores, never the rounded percentage.
+    const rule = passRuleFor(rawType, courseSlug);
     return {
       id: q.id,
       title: q.title,
@@ -161,7 +164,8 @@ export const buildAssessments = (
       bestScorePct: best,
       lastScorePct: last,
       lastAttemptedAt: sortedAttempts[0]?.attempted_at || null,
-      passed: isPassingPercent(best),
+      passed: attempts.some((a) => meetsPassRule(a.score, a.max_score, rule)),
+      passMark: formatPassMark(rule),
     };
   });
   return {

@@ -122,8 +122,8 @@ const EnrolledCourseDashboard = ({
   );
 
   const assessments = useMemo(
-    () => buildAssessments(quizzes, quizAttempts),
-    [quizzes, quizAttempts]
+    () => buildAssessments(quizzes, quizAttempts, course.slug),
+    [quizzes, quizAttempts, course.slug]
   );
 
   const launchAssessment = (item: AssessmentItem) => {

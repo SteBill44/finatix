@@ -2323,6 +2323,15 @@ export type Database = {
         Args: { p_access_type?: string; p_profile_user_id: string }
         Returns: undefined
       }
+      quiz_attempt_passed: {
+        Args: {
+          p_course_slug: string
+          p_max_score: number
+          p_quiz_type: string
+          p_score: number
+        }
+        Returns: boolean
+      }
       record_study_day: { Args: { p_user_id: string }; Returns: undefined }
       restore_purchase_access: {
         Args: {

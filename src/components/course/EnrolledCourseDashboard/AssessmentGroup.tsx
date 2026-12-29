@@ -19,6 +19,8 @@ interface Props {
   getScoreColor: (score: number) => string;
   highlight?: boolean;
   defaultOpen?: boolean;
+  /** Pass mark for this group, ready to show, e.g. "80%". */
+  passMark?: string;
 }
 
 export const AssessmentGroup = ({
@@ -29,6 +31,7 @@ export const AssessmentGroup = ({
   getScoreColor,
   highlight = false,
   defaultOpen = false,
+  passMark,
 }: Props) => {
   const [open, setOpen] = useState(defaultOpen);
   const completedCount = items.filter((i) => i.passed).length;
@@ -47,8 +50,8 @@ export const AssessmentGroup = ({
             {label}
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-muted-foreground">
-              {completedCount}/{items.length} passed
+            <span className="text-[11px] text-muted-foreground text-right">
+              {completedCount}/{items.length} passed{passMark ? ` · pass ≥ ${passMark}` : ""}
             </span>
             <ChevronDown
               className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${
