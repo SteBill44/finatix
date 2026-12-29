@@ -15,7 +15,8 @@ describe("homepage study preview", () => {
     expect(screen.getByRole("tab", { name: "Lessons" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Practice" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Flashcards" })).toBeInTheDocument();
-    expect(screen.getByText("Macroeconomic and institutional context")).toBeInTheDocument();
+    expect(screen.getByText("Role of the finance function")).toBeInTheDocument();
+    expect(screen.getByText("E1 · Operational")).toBeInTheDocument();
   });
 
   it("states the self-paced offer in plain language", () => {

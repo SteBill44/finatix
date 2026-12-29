@@ -5,22 +5,24 @@ import { Button } from "@/components/ui/button";
 import { BrandText } from "@/components/BrandName";
 
 const LESSONS = [
-  { title: "Macroeconomic and institutional context", weight: "25%" },
-  { title: "Microeconomic and organisational context", weight: "30%" },
-  { title: "Informational context of business", weight: "20%" },
-  { title: "Financial context of business", weight: "25%" },
+  { title: "Role of the finance function", weight: "20%" },
+  { title: "Technology in a digital world", weight: "20%" },
+  { title: "Data and information in a digital world", weight: "20%" },
+  { title: "Shape and structure of the finance function", weight: "20%" },
+  { title: "Finance interacting with the organisation", weight: "20%" },
 ];
 
 const QUESTION = {
-  prompt: "What is the formula for GDP using the expenditure method?",
-  options: ["C + I + G + (X − M)", "C + I + G − X + M", "C − I + G + X", "C + I − G + X − M"],
+  prompt: "Which technology gives organisations a shared, tamper-proof record of transactions without a central intermediary?",
+  options: ["Blockchain", "Robotic process automation", "Cloud computing", "Business intelligence"],
   correctIndex: 0,
-  explanation: "GDP = Consumption + Investment + Government Spending + (Exports − Imports).",
+  explanation:
+    "Blockchain keeps a distributed ledger that every participant can see and that no single party can alter. Robotic process automation handles repetitive tasks, cloud computing supplies hosted computing resources, and business intelligence turns data into reports.",
 };
 
 const FLASHCARD = {
-  front: "What does the circular flow of income show?",
-  back: "How money moves between households and firms through spending, income and output.",
+  front: "What does Mendelow's matrix map?",
+  back: "Stakeholders by their power and their interest, so you can decide how much attention to give each.",
 };
 
 /** Static preview of the study workspace. No account or database call. */
@@ -36,15 +38,15 @@ export default function StudyWorkspacePreview() {
         <div className="max-w-2xl">
           <h2 id="workspace-title" className="section-title"><BrandText text="Inside a Finatix course" /></h2>
           <p className="lede mt-4">
-            A preview of the study workspace: lessons in syllabus order, a marked practice question, and a flashcard. This sample uses BA1 topics. No account is needed to look.
+            A preview of the study workspace: lessons in syllabus order, a marked practice question, and a flashcard. This sample uses E1 topics. No account is needed to look.
           </p>
         </div>
 
         <div className="mt-10 overflow-hidden rounded-md border border-border bg-card">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-5 py-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">BA1 · Certificate</p>
-              <p className="text-sm font-medium text-foreground">Fundamentals of Business Economics</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">E1 · Operational</p>
+              <p className="text-sm font-medium text-foreground">Managing Finance</p>
             </div>
             <p className="text-xs text-muted-foreground">Study workspace preview</p>
           </div>
@@ -57,7 +59,7 @@ export default function StudyWorkspacePreview() {
             </TabsList>
 
             <TabsContent value="lessons" className="mt-5">
-              <p className="text-sm text-muted-foreground">BA1 syllabus areas, in the order CIMA sets them.</p>
+              <p className="text-sm text-muted-foreground">E1 syllabus areas, in the order CIMA sets them.</p>
               <ol className="mt-4 divide-y divide-border border-y border-border">
                 {LESSONS.map((lesson, index) => (
                   <li key={lesson.title} className="flex items-start gap-4 py-3.5">
