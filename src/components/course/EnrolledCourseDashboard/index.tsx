@@ -17,6 +17,7 @@ import { summarisePractice, classifyAreas } from "@/lib/practiceStats";
 import { MasteryRadar } from "./MasteryRadar";
 import { NextLessonCard } from "./NextLessonCard";
 import { AssessmentsPanel } from "./AssessmentsPanel";
+import { useLearnerQuizzes } from "@/hooks/useLearnerQuizzes";
 import { ReadinessBreakdown } from "./ReadinessBreakdown";
 import { LessonsList } from "./LessonsList";
 
@@ -121,9 +122,10 @@ const EnrolledCourseDashboard = ({
     [masteryData, syllabusAreas],
   );
 
+  const { quizzes: learnerQuizzes } = useLearnerQuizzes(quizzes);
   const assessments = useMemo(
-    () => buildAssessments(quizzes, quizAttempts, course.slug),
-    [quizzes, quizAttempts, course.slug]
+    () => buildAssessments(learnerQuizzes, quizAttempts, course.slug),
+    [learnerQuizzes, quizAttempts, course.slug]
   );
 
   const launchAssessment = (item: AssessmentItem) => {

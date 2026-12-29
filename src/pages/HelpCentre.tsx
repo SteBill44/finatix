@@ -52,7 +52,7 @@ const helpCategories = [
       },
       {
         question: "What happens when I complete a course?",
-        answer: "You'll receive a Finatix certificate of completion that you can download and share, and your achievement appears in your profile. It records the Finatix study you finished - it is not a CIMA qualification, exam result or membership."
+        answer: "Complete every lesson and, where the course has a final exam with questions, pass that exam. Then claim the certificate from the course page or Your certificates. You can download and share it. It records the Finatix study you finished - it is not a CIMA qualification, exam result or membership."
       }
     ]
   },

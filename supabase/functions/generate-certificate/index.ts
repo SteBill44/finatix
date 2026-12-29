@@ -1,6 +1,14 @@
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  FINAL_EXAM_CHECK_FAILED,
+  FINAL_EXAM_NOT_PASSED,
+  FINAL_EXAM_QUIZ_TYPE,
+  certificateState,
+  type AttemptScore,
+  type FinalExamInfo,
+} from "../_shared/certificateRule.ts";
 
 
 
@@ -52,6 +60,21 @@ serve(async (req) => {
       throw new Error("Enrollment not found");
     }
 
+    // Existing certificates stay valid even if the course later gains a final exam.
+    const { data: existingCert } = await supabase
+      .from("certificates")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("course_id", courseId)
+      .maybeSingle();
+
+    if (existingCert) {
+      return new Response(JSON.stringify({ certificate: existingCert }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (!enrollment.completed_at) {
       throw new Error("Course not completed yet");
     }
@@ -74,19 +97,60 @@ serve(async (req) => {
       throw new Error("Course not completed yet");
     }
 
-    // Check if certificate already exists
-    const { data: existingCert } = await supabase
-      .from("certificates")
-      .select("*")
-      .eq("user_id", user.id)
+    const { data: finalQuizzes, error: finalsError } = await supabase
+      .from("quizzes")
+      .select("id")
       .eq("course_id", courseId)
-      .single();
+      .eq("quiz_type", FINAL_EXAM_QUIZ_TYPE);
+    if (finalsError) {
+      throw new Error(FINAL_EXAM_CHECK_FAILED);
+    }
 
-    if (existingCert) {
-      return new Response(JSON.stringify({ certificate: existingCert }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const finalIds = (finalQuizzes ?? []).map((q: { id: string }) => q.id);
+    let finals: FinalExamInfo[] = [];
+    let attempts: AttemptScore[] = [];
+    if (finalIds.length > 0) {
+      const { data: countRows, error: countError } = await supabase.rpc("get_quiz_question_counts", {
+        p_quiz_ids: finalIds,
       });
+      if (countError) {
+        throw new Error(FINAL_EXAM_CHECK_FAILED);
+      }
+      const counts = Object.fromEntries(
+        ((countRows ?? []) as Array<{ quiz_id: string; question_count: number }>).map((row) => [
+          row.quiz_id,
+          Number(row.question_count) || 0,
+        ]),
+      );
+      finals = finalIds.map((id) => ({ id, questionCount: counts[id] ?? 0 }));
+
+      const populatedIds = finals.filter((f) => f.questionCount > 0).map((f) => f.id);
+      if (populatedIds.length > 0) {
+        const { data: attemptRows, error: attemptsError } = await supabase
+          .from("quiz_attempts")
+          .select("quiz_id, score, max_score")
+          .eq("user_id", user.id)
+          .in("quiz_id", populatedIds);
+        if (attemptsError) {
+          throw new Error(FINAL_EXAM_CHECK_FAILED);
+        }
+        attempts = (attemptRows ?? []) as AttemptScore[];
+      }
+    }
+
+    const issueState = certificateState({
+      hasCertificate: false,
+      lessonsTotal: lessonIds.length,
+      lessonsCompleted: lessonIds.filter((id: string) => completedIds.has(id)).length,
+      finals,
+      attempts,
+      courseSlug: enrollment.courses?.slug ?? null,
+    });
+    if (issueState === "final_exam_required") {
+      throw new Error(FINAL_EXAM_NOT_PASSED);
+    }
+    if (issueState !== "eligible") {
+      throw new Error("Course not completed yet");
     }
 
     // Get user profile
@@ -147,6 +211,8 @@ serve(async (req) => {
       "Enrollment not found",
       "Course not completed yet",
       "Failed to create certificate",
+      FINAL_EXAM_NOT_PASSED,
+      FINAL_EXAM_CHECK_FAILED,
     ]);
     console.error("Error generating certificate:", error instanceof Error ? error.name : "unknown");
     return new Response(

@@ -22,10 +22,12 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
+import { hideEmptyMocks, isMockExam, tryLoadQuizQuestionCounts } from "@/lib/quizAvailability";
 
 interface SearchResult {
   id: string;
   type: "course" | "lesson" | "quiz";
+  quizType?: string | null;
   title: string;
   description?: string | null;
   parentTitle?: string;
@@ -45,7 +47,7 @@ const GlobalSearch = ({ trigger }: GlobalSearchProps) => {
 
   // Search query
   const { data: results, isLoading } = useQuery({
-    queryKey: ["global-search", query],
+    queryKey: ["global-search", query, user?.id],
     queryFn: async () => {
       if (!query || query.length < 2) return [];
 
@@ -95,13 +97,21 @@ const GlobalSearch = ({ trigger }: GlobalSearchProps) => {
       // Search quizzes
       const { data: quizzes } = await supabase
         .from("quizzes")
-        .select("id, title, description, course_id, courses(title, slug)")
+        .select("id, title, description, course_id, quiz_type, courses(title, slug)")
         .or(`title.ilike.${searchTerm},description.ilike.${searchTerm}`)
-        .limit(5);
+        .limit(10);
 
       if (quizzes) {
+        // Signed-out search cannot ask for question counts, so mock exams stay
+        // off the list. Signed-in search hides only mocks known to be empty.
+        const sessionQuizzes = user
+          ? quizzes
+          : quizzes.filter((q) => !isMockExam(q));
+        const mockIds = sessionQuizzes.filter(isMockExam).map((q) => q.id);
+        const counts = user ? await tryLoadQuizQuestionCounts(mockIds) : {};
+        const visibleQuizzes = hideEmptyMocks(sessionQuizzes, counts);
         results.push(
-          ...quizzes.map((q) => ({
+          ...visibleQuizzes.map((q) => ({
             id: q.id,
             type: "quiz" as const,
             title: q.title,
@@ -109,6 +119,7 @@ const GlobalSearch = ({ trigger }: GlobalSearchProps) => {
             parentTitle: (q.courses as unknown as { title: string })?.title,
             courseId: q.course_id,
             courseSlug: (q.courses as unknown as { slug: string })?.slug,
+            quizType: q.quiz_type,
           }))
         );
       }
@@ -144,7 +155,7 @@ const GlobalSearch = ({ trigger }: GlobalSearchProps) => {
         navigate(`/courses/${result.courseId}/lesson/${result.id}`);
         break;
       case "quiz":
-        navigate(`/quiz/${result.id}`);
+        navigate(result.quizType === "mock_exam" || result.quizType === "final_exam" ? `/mock-exam/${result.id}` : `/quiz/${result.id}`);
         break;
     }
   };

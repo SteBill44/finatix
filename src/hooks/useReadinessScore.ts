@@ -3,6 +3,7 @@ import { from } from "@/lib/api/client";
 import { useAuth } from "@/contexts/auth-context";
 import { isExamQuiz, meanAttemptPercent, splitAttemptsByKind } from "@/lib/quizStats";
 import { daysSinceLatestActivity } from "@/lib/studyActivity";
+import { hideEmptyMocks, mockExamIds as mockExamQuizIds, tryLoadQuizQuestionCounts } from "@/lib/quizAvailability";
 
 export interface WeakArea {
   type: "lesson" | "quiz" | "mock";
@@ -152,10 +153,14 @@ export const useReadinessScore = (courseId: string) => {
       const { data: quizzes } = await from("quizzes")
         .select("id, title, quiz_type, lesson_id").eq("course_id", courseId);
 
+      // Empty mocks must not drag readiness down. Unknown counts keep every mock.
+      const mockCounts = await tryLoadQuizQuestionCounts(mockExamQuizIds(quizzes));
+      const learnerQuizzes = hideEmptyMocks(quizzes, mockCounts);
+
       const isExam = isExamQuiz;
 
-      const regularQuizzes = quizzes?.filter((q) => !isExam(q)) || [];
-      const mockExams = quizzes?.filter((q) => isExam(q)) || [];
+      const regularQuizzes = learnerQuizzes.filter((q) => !isExam(q));
+      const mockExams = learnerQuizzes.filter((q) => isExam(q));
       const regularQuizIds = regularQuizzes.map((q) => q.id);
       const mockExamIds = mockExams.map((q) => q.id);
 
@@ -189,7 +194,7 @@ export const useReadinessScore = (courseId: string) => {
       const takenQuizSum = Array.from(quizScores.values()).reduce((sum, q) => sum + q.score, 0);
       // Displayed averages use the shared helper (mean of every attempt), so
       // this figure always matches the dashboard's for the same attempts.
-      const attemptsByKind = splitAttemptsByKind(quizAttempts, quizzes);
+      const attemptsByKind = splitAttemptsByKind(quizAttempts, learnerQuizzes);
       const averageQuizScore = meanAttemptPercent(attemptsByKind.regular) ?? 0;
       // Coverage-adjusted (untaken quizzes count as 0) — this feeds the overall score
       const effectiveQuizScore = coverageAdjustedScore(takenQuizSum, regularQuizzes.length);

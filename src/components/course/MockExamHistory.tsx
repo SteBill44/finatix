@@ -29,8 +29,11 @@ interface MockExamHistoryProps {
 }
 
 const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes, courseSlug }) => {
-  // Filter to only mock exam attempts (quizzes without lesson_id)
-  const mockExamQuizIds = quizzes.filter(q => !q.lesson_id).map(q => q.id);
+  // Mock exams only: finals have their own assessment, and empty mocks are
+  // already removed by the caller before this history is shown.
+  const mockExamQuizIds = quizzes
+    .filter((q) => (q.quiz_type ? q.quiz_type === "mock_exam" : !q.lesson_id))
+    .map((q) => q.id);
   const mockExamAttempts = attempts
     .filter(a => mockExamQuizIds.includes(a.quiz_id))
     .sort((a, b) => new Date(b.attempted_at).getTime() - new Date(a.attempted_at).getTime());
