@@ -78,8 +78,11 @@ Deno.serve(async (req) => {
       "study_sessions",
       "user_badges",
       "user_learning_paths",
+      "user_lesson_mastery",
+      "user_question_attempts",
       "user_roles",
       "user_streaks",
+      "user_syllabus_mastery",
     ];
 
     for (const table of tablesToClean) {

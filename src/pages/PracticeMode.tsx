@@ -1,9 +1,24 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAdaptivePracticeQuestions, useSubmitPracticeAnswer } from "@/hooks/useAdaptivePractice";
-import { useSyllabusMastery } from "@/hooks/useSyllabusMastery";
+import {
+  useAdaptivePracticeQuestions,
+  usePracticePoolStats,
+  usePracticeSessionFocus,
+  useSubmitPracticeAnswer,
+  type PracticeSessionConfig,
+} from "@/hooks/useAdaptivePractice";
+import { useLessonMastery } from "@/hooks/useSyllabusMastery";
+import {
+  buildSessionFocusSummary,
+  difficultiesWithQuestions,
+  lessonLinkLabel,
+  practiceEmptyState,
+  showDifficultyFilter,
+  weakLessons,
+  type PracticeLessonLink,
+} from "@/lib/practiceSession";
 import Layout from "@/components/layout/Layout";
 import { ContentSkeleton } from "@/components/RouteLoader";
 import SEOHead from "@/components/SEOHead";
@@ -25,7 +40,12 @@ import {
   RotateCcw,
   Lightbulb,
   Filter,
+  AlertTriangle,
+  BookOpen,
+  Compass,
 } from "lucide-react";
+
+const DIFFICULTY_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 const PracticeMode = () => {
   const { courseSlug } = useParams<{ courseSlug: string }>();
@@ -41,6 +61,11 @@ const PracticeMode = () => {
   const [focusArea, setFocusArea] = useState<string>("all");
   const [difficulty, setDifficulty] = useState<string>("all");
   const [sessionStarted, setSessionStarted] = useState(false);
+  const [sessionId, setSessionId] = useState(0);
+  const [submitError, setSubmitError] = useState(false);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [resultLesson, setResultLesson] = useState<PracticeLessonLink | null>(null);
+  const [missedLessons, setMissedLessons] = useState<PracticeLessonLink[]>([]);
 
   // Fetch course
   const { data: course, isLoading: courseLoading } = useQuery({
@@ -75,24 +100,44 @@ const PracticeMode = () => {
 
   const syllabusAreas = (syllabus?.syllabus_areas as Array<{ title: string; weight: number }>) || [];
 
-  // Fetch adaptive practice questions
-  const { 
-    data: questions = [], 
-    isLoading: questionsLoading,
-    refetch: refetchQuestions,
-  } = useAdaptivePracticeQuestions(
+  // What the course's practice pool holds: drives the Difficulty filter and the empty state.
+  const { data: poolStats } = usePracticePoolStats(course?.id);
+  const difficultyLevels = difficultiesWithQuestions(poolStats?.difficultyDistribution);
+  const canFilterDifficulty = showDifficultyFilter(poolStats?.difficultyDistribution);
+  // A difficulty can only be applied while the filter is on offer.
+  const activeDifficulty =
+    canFilterDifficulty && difficulty !== "all" ? (difficulty as "easy" | "medium" | "hard") : undefined;
+  const focusAreaIndex = focusArea !== "all" ? parseInt(focusArea) : undefined;
+
+  const sessionConfig: PracticeSessionConfig | null =
     sessionStarted && course?.id
       ? {
           courseId: course.id,
           questionCount,
-          focusSyllabusArea: focusArea !== "all" ? parseInt(focusArea) : undefined,
-          difficultyFilter: difficulty !== "all" ? difficulty as "easy" | "medium" | "hard" : undefined,
+          focusSyllabusArea: focusAreaIndex,
+          difficultyFilter: activeDifficulty,
+          sessionId,
         }
-      : null
+      : null;
+
+  // Fetch adaptive practice questions
+  const {
+    data: questions = [],
+    isLoading: questionsLoading,
+    isError: questionsFailed,
+    refetch: refetchQuestions,
+  } = useAdaptivePracticeQuestions(sessionConfig);
+
+  // Why this session contains these questions (read once, when it starts).
+  const { data: sessionFocus } = usePracticeSessionFocus(sessionConfig);
+  const focusSummary = buildSessionFocusSummary(
+    sessionFocus,
+    syllabusAreas.map((area) => area.title),
   );
 
-  // Mastery data
-  const { data: mastery } = useSyllabusMastery(course?.id);
+  // Lessons whose own questions the student gets wrong most.
+  const { data: lessonMastery } = useLessonMastery(course?.id);
+  const lessonsToRevisit = weakLessons(lessonMastery);
 
   // Submit answer mutation
   const submitAnswer = useSubmitPracticeAnswer();
@@ -100,8 +145,9 @@ const PracticeMode = () => {
   const currentQuestion = questions[currentQuestionIndex];
 
   const handleAnswerSubmit = async () => {
-    if (!currentQuestion || selectedAnswer === null || !course?.id) return;
+    if (!currentQuestion || selectedAnswer === null || !course?.id || submitAnswer.isPending) return;
 
+    setSubmitError(false);
     try {
       const result = await submitAnswer.mutateAsync({
         questionId: currentQuestion.id,
@@ -111,7 +157,13 @@ const PracticeMode = () => {
 
       const correct = result.isCorrect;
       setIsCorrect(correct);
+      setExplanation(result.explanation);
+      setResultLesson(result.lesson);
       setShowResult(true);
+      if (!correct && result.lesson) {
+        const lesson = result.lesson;
+        setMissedLessons((prev) => (prev.some((l) => l.id === lesson.id) ? prev : [...prev, lesson]));
+      }
 
       setSessionStats((prev) => ({
         correct: prev.correct + (correct ? 1 : 0),
@@ -119,33 +171,43 @@ const PracticeMode = () => {
       }));
     } catch (error) {
       console.error("Failed to validate/record attempt:", error);
-      // Fallback: still show the result UI so user isn't stuck
-      setShowResult(true);
+      // The answer was not checked or saved: say so and let the student try
+      // again. Never show a Correct/Incorrect result that did not come back.
+      setSubmitError(true);
     }
   };
 
   const handleNext = () => {
     // Advancing past the last question intentionally triggers the results screen
     setCurrentQuestionIndex((prev) => prev + 1);
+    resetQuestionState();
+  };
+
+  const resetQuestionState = () => {
     setSelectedAnswer(null);
     setShowResult(false);
+    setSubmitError(false);
+    setExplanation(null);
+    setResultLesson(null);
   };
 
   const handleStartSession = () => {
+    setSessionId((id) => id + 1);
     setSessionStarted(true);
     setCurrentQuestionIndex(0);
-    setSelectedAnswer(null);
-    setShowResult(false);
+    resetQuestionState();
+    setMissedLessons([]);
     setSessionStats({ correct: 0, total: 0 });
   };
 
   const handleRestartSession = () => {
     setSessionStarted(false);
     setCurrentQuestionIndex(0);
-    setSelectedAnswer(null);
-    setShowResult(false);
+    resetQuestionState();
     setSessionStats({ correct: 0, total: 0 });
   };
+
+  const lessonPath = (lessonId: string) => `/courses/${course?.id}/lesson/${lessonId}`;
 
   if (courseLoading) {
     return (
@@ -201,10 +263,11 @@ const PracticeMode = () => {
                   <div className="flex items-start gap-3">
                     <Lightbulb className="w-5 h-5 text-yellow-500 mt-0.5" />
                     <div>
-                      <h3 className="font-medium text-foreground">Weak-area focus</h3>
+                      <h3 className="font-medium text-foreground">How questions are chosen</h3>
                       <p className="text-sm text-muted-foreground">
-                        Questions are weighted towards your weak areas to help you improve faster.
-                        60% of questions will come from areas where you need the most practice.
+                        Your first sessions are a balanced starter set across every syllabus area.
+                        After that, questions lean towards your weaker and less-practised areas,
+                        and questions you missed come back for review before new ones.
                       </p>
                     </div>
                   </div>
@@ -212,7 +275,13 @@ const PracticeMode = () => {
 
                 {/* Configuration */}
                 <div className="space-y-4">
-                  <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+                  <div
+                    className={`grid items-start gap-4 ${
+                      canFilterDifficulty
+                        ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]"
+                        : "sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+                    }`}
+                  >
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Questions</label>
                       <Select 
@@ -249,20 +318,25 @@ const PracticeMode = () => {
                       </Select>
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Difficulty</label>
-                      <Select value={difficulty} onValueChange={setDifficulty}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All Difficulties</SelectItem>
-                          <SelectItem value="easy">Easy</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="hard">Hard</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    {/* Only offered when the course has questions at two or more levels. */}
+                    {canFilterDifficulty && (
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Difficulty</label>
+                        <Select value={difficulty} onValueChange={setDifficulty}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">All difficulties</SelectItem>
+                            {difficultyLevels.map((level) => (
+                              <SelectItem key={level} value={level}>
+                                {DIFFICULTY_LABELS[level]}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
 
                   <Button 
@@ -278,11 +352,34 @@ const PracticeMode = () => {
             </div>
 
             {/* Mastery Card */}
-            <div>
+            <div className="space-y-6">
               <SyllabusMasteryCard 
                 courseId={course.id} 
                 syllabusAreas={syllabusAreas}
               />
+              {lessonsToRevisit.length > 0 && (
+                <Card className="p-6">
+                  <h2 className="font-semibold text-foreground">Lessons to revisit</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Based on the questions from each lesson that you have answered.
+                  </p>
+                  <ul className="mt-4 space-y-3">
+                    {lessonsToRevisit.map((lesson) => (
+                      <li key={lesson.lesson_id} className="flex items-start justify-between gap-3 text-sm">
+                        <Link
+                          to={lessonPath(lesson.lesson_id)}
+                          className="min-w-0 break-words font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                          {lesson.lesson_title || "Lesson"}
+                        </Link>
+                        <span className="shrink-0 tabular-nums text-muted-foreground">
+                          {Math.round(lesson.mastery_score)}%
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
             </div>
           </div>
         </div>
@@ -304,21 +401,53 @@ const PracticeMode = () => {
     );
   }
 
+  // Questions could not be loaded: say so rather than claiming there are none.
+  if (questionsFailed) {
+    return (
+      <Layout>
+        <div className="container mx-auto py-10 lg:py-12 px-5 md:px-8">
+          <Card className="p-8 text-center" role="alert">
+            <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-4" />
+            <h2 className="text-xl font-bold mb-2">Practice questions could not be loaded</h2>
+            <p className="text-muted-foreground mb-4">
+              Something went wrong while choosing your questions. Please try again.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Button variant="outline" onClick={handleRestartSession}>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to setup
+              </Button>
+              <Button onClick={() => refetchQuestions()}>
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Try again
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
+
   // No questions available
   if (questions.length === 0) {
+    const emptyState = practiceEmptyState({
+      poolTotal: poolStats?.totalQuestions,
+      focusAreaTitle:
+        focusAreaIndex !== undefined
+          ? syllabusAreas[focusAreaIndex]?.title || `Area ${focusAreaIndex + 1}`
+          : null,
+      difficulty: activeDifficulty ? DIFFICULTY_LABELS[activeDifficulty].toLowerCase() : null,
+    });
     return (
       <Layout>
         <div className="container mx-auto py-10 lg:py-12 px-5 md:px-8">
           <Card className="p-8 text-center">
             <Filter className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-bold mb-2">No Practice Questions Available</h2>
-            <p className="text-muted-foreground mb-4">
-              There are no questions in the practice pool for this course yet.
-              {focusArea !== "all" && " Try selecting 'All Areas' instead."}
-            </p>
+            <h2 className="text-xl font-bold mb-2">{emptyState.title}</h2>
+            <p className="text-muted-foreground mb-4">{emptyState.message}</p>
             <Button onClick={handleRestartSession}>
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Setup
+              Back to setup
             </Button>
           </Card>
         </div>
@@ -347,7 +476,26 @@ const PracticeMode = () => {
               <Progress value={percentage} className="h-3" />
             </div>
 
-            <div className="flex gap-4 justify-center">
+            {missedLessons.length > 0 && (
+              <div className="mb-6 rounded-lg border border-border p-4 text-left">
+                <h3 className="font-medium text-foreground">Lessons to review from this session</h3>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {missedLessons.map((lesson) => (
+                    <li key={lesson.id}>
+                      <Link
+                        to={lessonPath(lesson.id)}
+                        className="inline-flex items-start gap-2 break-words text-foreground underline-offset-4 hover:underline"
+                      >
+                        <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        {lessonLinkLabel(lesson)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-4 justify-center">
               <Button variant="outline" onClick={() => navigate(`/courses/${courseSlug}`)}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Course
@@ -386,6 +534,13 @@ const PracticeMode = () => {
 
       <div className="flex-1 overflow-y-auto">
         <div className="container mx-auto px-5 md:px-8 py-8 lg:py-12 max-w-3xl">
+          {focusSummary && (
+            <p className="mb-6 flex items-start gap-2 rounded-lg border border-border bg-background p-3 text-sm text-muted-foreground">
+              <Compass className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <span>{focusSummary}</span>
+            </p>
+          )}
+
           <div key={currentQuestionIndex} className="animate-fade-in">
             {/* Question metadata */}
             <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -395,7 +550,7 @@ const PracticeMode = () => {
                     `Area ${currentQuestion.syllabus_area_index + 1}`}
                 </Badge>
               )}
-              <Badge variant="outline">{currentQuestion.difficulty_level}</Badge>
+              {canFilterDifficulty && <Badge variant="outline">{currentQuestion.difficulty_level}</Badge>}
             </div>
 
             {/* Question */}
@@ -411,9 +566,33 @@ const PracticeMode = () => {
               }}
               answer={selectedAnswer}
               onAnswerChange={(answer) => setSelectedAnswer(answer)}
-              showResult={showResult}
-              disabled={showResult}
+              // The correct answer is never sent to the browser, so the options
+              // must not be marked right or wrong; the banner below gives the result.
+              showResult={false}
+              disabled={showResult || submitAnswer.isPending}
             />
+
+            {/* The answer could not be checked or saved */}
+            {submitError && !showResult && (
+              <div
+                role="alert"
+                className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4"
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+                  <div>
+                    <p className="font-medium text-foreground">Your answer could not be checked</p>
+                    <p className="text-sm text-muted-foreground">
+                      It has not been marked or saved. Check your connection and try again.
+                    </p>
+                  </div>
+                </div>
+                <Button variant="outline" onClick={handleAnswerSubmit} disabled={submitAnswer.isPending}>
+                  <RotateCcw className="h-4 w-4 mr-2" />
+                  Try again
+                </Button>
+              </div>
+            )}
 
             {/* Result feedback */}
             {showResult && (
@@ -427,9 +606,24 @@ const PracticeMode = () => {
                     <XCircle className="h-5 w-5 text-destructive" />
                   )}
                   <span className={`font-medium ${isCorrect ? "text-success" : "text-destructive"}`}>
-                    {isCorrect ? "Correct!" : "Incorrect"}
+                    {isCorrect ? "Correct" : "Incorrect"}
                   </span>
                 </div>
+                {explanation && (
+                  <div className="mt-3">
+                    <h3 className="text-sm font-medium text-foreground">Explanation</h3>
+                    <p className="mt-1 whitespace-pre-line text-sm text-foreground/90">{explanation}</p>
+                  </div>
+                )}
+                {resultLesson && (
+                  <Link
+                    to={lessonPath(resultLesson.id)}
+                    className="mt-3 inline-flex items-start gap-2 break-words text-sm font-medium text-foreground underline underline-offset-4"
+                  >
+                    <BookOpen className="mt-0.5 h-4 w-4 shrink-0" />
+                    {lessonLinkLabel(resultLesson)}
+                  </Link>
+                )}
               </div>
             )}
           </div>
@@ -445,9 +639,9 @@ const PracticeMode = () => {
           {!showResult ? (
             <Button
               onClick={handleAnswerSubmit}
-              disabled={selectedAnswer === null}
+              disabled={selectedAnswer === null || submitAnswer.isPending}
             >
-              Submit Answer
+              {submitAnswer.isPending ? "Checking…" : submitError ? "Try again" : "Submit Answer"}
             </Button>
           ) : (
             <Button onClick={handleNext} className="gap-2">

@@ -4,10 +4,12 @@ import { describe, expect, it } from "vitest";
 import type { Database } from "@/integrations/supabase/types";
 import {
   buildAttemptRow,
-  buildQuestionAttemptRows,
+  buildOutcomePayload,
+  buildSubmissionDetailsArgs,
   passOutcome,
   percentage,
   toWholeNumber,
+  wasAnswered,
 } from "../../supabase/functions/submit-quiz/attempt";
 
 type Tables = Database["public"]["Tables"];
@@ -33,21 +35,25 @@ const attempt = buildAttemptRow({
   timeTakenSeconds: 61.7,
   focusViolations: 2,
 });
-const questionRows = buildQuestionAttemptRows(
-  "u",
-  "c",
-  [
-    { questionId: "q1", syllabusAreaIndex: 0, isCorrect: true },
-    { questionId: "q2", syllabusAreaIndex: null, isCorrect: false },
-  ],
-  61.7,
+const outcomes = [
+  { questionId: "q1", syllabusAreaIndex: 0, isCorrect: true, wasAnswered: true },
+  { questionId: "q2", syllabusAreaIndex: null, isCorrect: false, wasAnswered: false },
+];
+const detailsArgs = buildSubmissionDetailsArgs("u", "c", "q", outcomes, 61.7);
+const migration = readFileSync(
+  join(root, "drizzle/migrations/0009_adaptive_practice_improvements.sql"),
+  "utf8",
 );
 
 // Compile-time check as well: the typecheck fails if a written field is not a column.
 const _attemptFitsSchema: Tables["quiz_attempts"]["Insert"] = attempt;
-const _questionRowsFitSchema: Tables["user_question_attempts"]["Insert"][] = questionRows;
+type DetailsArgs = Database["public"]["Functions"]["record_quiz_submission_details"]["Args"];
+// The time is optional in practice: the database function accepts NULL for it.
+const _detailsArgsFitFunction: Omit<DetailsArgs, "p_time_taken_seconds"> & {
+  p_time_taken_seconds: number | null;
+} = detailsArgs;
 void _attemptFitsSchema;
-void _questionRowsFitSchema;
+void _detailsArgsFitFunction;
 
 describe("quiz submission matches the database", () => {
   it("reads the live quiz_attempts columns from the generated types", () => {
@@ -72,16 +78,33 @@ describe("quiz submission matches the database", () => {
     expect(attempt).not.toHaveProperty("passed");
   });
 
-  it("writes only real user_question_attempts columns", () => {
-    const columns = columnsOf("user_question_attempts");
-    expect(columns.length).toBeGreaterThan(0);
-    for (const key of Object.keys(questionRows[0])) expect(columns).toContain(key);
+  it("records per-question details through one database call with the arguments it takes", () => {
+    const declared = types.slice(types.indexOf("record_quiz_submission_details: {"));
+    const args = [...declared.slice(0, declared.indexOf("Returns")).matchAll(/(p_\w+)\??:/g)].map((m) => m[1]);
+    expect(args.length).toBe(5);
+    expect(Object.keys(detailsArgs).sort()).toEqual(args.sort());
+    expect(fn).toMatch(/rpc\(\s*"record_quiz_submission_details",\s*buildSubmissionDetailsArgs\(/);
+    // No per-question loops or direct writes to the answer log or mastery remain.
+    expect(fn).not.toContain('from("user_question_attempts")');
+    expect(fn).not.toContain('rpc("update_syllabus_mastery"');
+    expect(fn).not.toMatch(/from\("quiz_questions"\)\s*\.update/);
   });
 
-  it("saves through the shared row builders, never an inline object", () => {
+  it("sends outcomes in the shape the database function reads", () => {
+    const payload = buildOutcomePayload(outcomes);
+    expect(Object.keys(payload[0]).sort()).toEqual(
+      ["is_correct", "question_id", "syllabus_area_index", "was_answered"],
+    );
+    for (const key of ["question_id", "was_answered", "is_correct"]) {
+      expect(migration).toContain(`e ->> '${key}'`);
+    }
+    // The answer log column the function writes exists in the live schema.
+    expect(columnsOf("user_question_attempts")).toContain("was_answered");
+  });
+
+  it("saves the attempt through the shared row builder, never an inline object", () => {
     expect(fn).toMatch(/\.from\("quiz_attempts"\)\s*\.insert\(\s*buildAttemptRow\(/);
-    expect(fn).toMatch(/\.from\("user_question_attempts"\)\s*\.insert\(buildQuestionAttemptRows\(/);
-    expect(fn.match(/\.insert\(/g)?.length).toBe(2);
+    expect(fn.match(/\.insert\(/g)?.length).toBe(1);
   });
 
   it("only touches tables and columns that exist", () => {
@@ -99,19 +122,6 @@ describe("quiz submission matches the database", () => {
         expect(columns, `${m[1]}.${col}`).toContain(col);
       }
     }
-    const update = fn.match(/\.from\("quiz_questions"\)\s*\.update\(\{([\s\S]*?)\}\)/);
-    expect(update).not.toBeNull();
-    for (const m of update![1].matchAll(/^\s*(\w+):/gm)) {
-      expect(columnsOf("quiz_questions")).toContain(m[1]);
-    }
-  });
-
-  it("calls update_syllabus_mastery with the arguments the database function takes", () => {
-    const args = types.slice(types.indexOf("update_syllabus_mastery: {"));
-    const declared = [...args.slice(0, args.indexOf("Returns")).matchAll(/(p_\w+)\??:/g)].map((m) => m[1]);
-    const call = fn.slice(fn.indexOf('rpc("update_syllabus_mastery"'));
-    const sent = [...call.slice(0, call.indexOf("})")).matchAll(/(p_\w+):/g)].map((m) => m[1]);
-    expect(sent.sort()).toEqual(declared.sort());
   });
 });
 
@@ -119,7 +129,8 @@ describe("quiz submission values", () => {
   it("stores whole numbers in the integer columns", () => {
     expect(attempt.time_taken_seconds).toBe(62);
     expect(attempt.focus_violations).toBe(2);
-    expect(questionRows[0].time_taken_seconds).toBe(31);
+    expect(detailsArgs.p_time_taken_seconds).toBe(62);
+    expect(buildSubmissionDetailsArgs("u", "c", "q", outcomes, 0).p_time_taken_seconds).toBeNull();
     expect(toWholeNumber(12.4)).toBe(12);
     expect(toWholeNumber("90.6")).toBe(91);
     expect(toWholeNumber(-3)).toBeNull();
@@ -150,5 +161,27 @@ describe("quiz submission values", () => {
     expect(passOutcome(0, 0, "mock_exam", null).passed).toBe(false);
     expect(percentage(5, 9)).toBe(56);
     expect(percentage(0, 0)).toBe(0);
+  });
+});
+
+describe("blank answers", () => {
+  it("tells a blank answer from a given one", () => {
+    for (const blank of [null, undefined, "", "   ", [], {}, Number.NaN]) expect(wasAnswered(blank)).toBe(false);
+    for (const given of [0, 2, "12.5", "region-1", [0], ["a", "b"], { a: "t1" }]) expect(wasAnswered(given)).toBe(true);
+  });
+
+  it("records a blank answer as unanswered and never as correct", () => {
+    const payload = buildOutcomePayload([
+      { questionId: "q1", syllabusAreaIndex: 1, isCorrect: true, wasAnswered: false },
+      { questionId: "q2", syllabusAreaIndex: 1, isCorrect: false, wasAnswered: true },
+    ]);
+    expect(payload[0]).toEqual({ question_id: "q1", syllabus_area_index: 1, is_correct: false, was_answered: false });
+    expect(payload[1].was_answered).toBe(true);
+  });
+
+  it("still scores a blank answer as zero, so quiz scores and pass marks are unchanged", () => {
+    expect(fn).toMatch(/const isCorrect = answered && isAnswerCorrect\(/);
+    expect(fn).toMatch(/if \(isCorrect\) score\+\+/);
+    expect(fn).toContain("const maxScore = questions.length");
   });
 });

@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     const { data: question, error: qError } = await adminClient
       .from("quiz_questions")
       .select(
-        "id, quiz_id, syllabus_area_index, correct_answer, correct_answers, question_type, number_answer, number_tolerance, hotspot_regions, drag_items, drag_targets",
+        "id, quiz_id, syllabus_area_index, explanation, correct_answer, correct_answers, question_type, number_answer, number_tolerance, hotspot_regions, drag_items, drag_targets",
       )
       .eq("id", questionId)
       .single();
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
 
     const { data: quiz } = await adminClient
       .from("quizzes")
-      .select("course_id")
+      .select("course_id, lesson_id")
       .eq("id", question.quiz_id)
       .maybeSingle();
 
@@ -76,47 +76,47 @@ Deno.serve(async (req) => {
 
     const isCorrect = isAnswerCorrect(question as unknown as GradableQuestion, answer);
 
-    const { error: attemptError } = await adminClient.from("user_question_attempts").insert({
-      user_id: user.id,
-      question_id: question.id,
-      course_id: quiz.course_id,
-      syllabus_area_index: question.syllabus_area_index,
-      is_correct: isCorrect,
-      time_taken_seconds: parsedTimeTaken,
+    // The answer, the question statistics and the syllabus and lesson
+    // mastery are saved together: either all of it is recorded or none of it.
+    const { error: recordError } = await adminClient.rpc("record_practice_answer", {
+      p_user_id: user.id,
+      p_course_id: quiz.course_id,
+      p_question_id: question.id,
+      p_syllabus_area_index: question.syllabus_area_index,
+      p_lesson_id: quiz.lesson_id,
+      p_is_correct: isCorrect,
+      p_time_taken_seconds: parsedTimeTaken,
+      p_area_title: null,
     });
 
-    if (attemptError) {
-      console.error("Practice attempt insert error:", attemptError.message);
+    if (recordError) {
+      console.error("Practice answer record error:", recordError.message);
+      // SECURITY: nothing about the answer is returned when it was not recorded.
       return errorResponse("Could not record practice attempt", 500, corsHeaders);
     }
 
-    if (question.syllabus_area_index !== null && question.syllabus_area_index !== undefined) {
-      const { data: syllabus } = await adminClient
-        .from("course_syllabuses")
-        .select("syllabus_areas")
-        .eq("course_id", quiz.course_id)
-        .maybeSingle();
-
-      const areas = (syllabus?.syllabus_areas as Array<{ title: string }>) || [];
-      const areaTitle =
-        areas[question.syllabus_area_index]?.title || `Area ${question.syllabus_area_index + 1}`;
-
-      const { error: masteryError } = await adminClient.rpc("update_syllabus_mastery", {
-        p_user_id: user.id,
-        p_course_id: quiz.course_id,
-        p_syllabus_area_index: question.syllabus_area_index,
-        p_syllabus_area_title: areaTitle,
-        p_is_correct: isCorrect,
-      });
-
-      if (masteryError) {
-        console.error("Syllabus mastery update error:", masteryError.message);
-        return errorResponse("Could not update syllabus mastery", 500, corsHeaders);
+    // From here on the answer is recorded, so the explanation may be shown.
+    let lesson: { id: string; title: string; isDirect: boolean } | null = null;
+    const { data: lessonRows, error: lessonError } = await adminClient.rpc("get_practice_question_lesson", {
+      p_question_id: question.id,
+    });
+    if (lessonError) {
+      // A missing lesson link never turns a recorded answer into an error.
+      console.error("Practice lesson lookup error:", lessonError.message);
+    } else {
+      const row = Array.isArray(lessonRows) ? lessonRows[0] : lessonRows;
+      if (row?.lesson_id) {
+        lesson = { id: row.lesson_id, title: row.lesson_title ?? "", isDirect: row.is_direct === true };
       }
     }
 
-    // SECURITY: Never return the correct answer or explanation in the response.
-    return jsonResponse({ isCorrect }, 200, corsHeaders);
+    const explanation =
+      typeof question.explanation === "string" && question.explanation.trim() !== ""
+        ? question.explanation
+        : null;
+
+    // SECURITY: the correct answer itself is never returned.
+    return jsonResponse({ isCorrect, explanation, lesson }, 200, corsHeaders);
   } catch (_error) {
     return errorResponse("An unexpected error occurred", 500, corsHeaders);
   }

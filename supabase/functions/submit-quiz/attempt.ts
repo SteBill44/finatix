@@ -69,23 +69,56 @@ export interface QuestionOutcome {
   questionId: string;
   syllabusAreaIndex: number | null;
   isCorrect: boolean;
+  /** False when the question was left blank (skipped or timed out). */
+  wasAnswered: boolean;
 }
 
-/** Rows for public.user_question_attempts. */
-export function buildQuestionAttemptRows(
+/**
+ * Whether the student gave any answer at all. A blank answer still scores
+ * zero for the quiz, but it is not treated as a wrong answer for mastery.
+ */
+export function wasAnswered(answer: unknown): boolean {
+  if (answer === null || answer === undefined) return false;
+  if (typeof answer === "string") return answer.trim() !== "";
+  if (typeof answer === "number") return Number.isFinite(answer);
+  if (Array.isArray(answer)) return answer.length > 0;
+  if (typeof answer === "object") return Object.keys(answer as object).length > 0;
+  return true;
+}
+
+/** One outcome as public.record_quiz_submission_details reads it. */
+export type OutcomePayloadItem = {
+  question_id: string;
+  syllabus_area_index: number | null;
+  is_correct: boolean;
+  was_answered: boolean;
+};
+
+/** The p_outcomes argument of public.record_quiz_submission_details. */
+export function buildOutcomePayload(outcomes: QuestionOutcome[]): OutcomePayloadItem[] {
+  return outcomes.map((o) => ({
+    question_id: o.questionId,
+    syllabus_area_index: o.syllabusAreaIndex,
+    // A blank answer is never correct, whatever the marking returned.
+    is_correct: o.isCorrect && o.wasAnswered,
+    was_answered: o.wasAnswered,
+  }));
+}
+
+/** Arguments of public.record_quiz_submission_details. */
+export function buildSubmissionDetailsArgs(
   userId: string,
   courseId: string,
+  quizId: string,
   outcomes: QuestionOutcome[],
   timeTakenSeconds: unknown,
 ) {
   const time = toWholeNumber(timeTakenSeconds);
-  const perQuestion = time && outcomes.length > 0 ? Math.floor(time / outcomes.length) : null;
-  return outcomes.map((o) => ({
-    user_id: userId,
-    question_id: o.questionId,
-    course_id: courseId,
-    syllabus_area_index: o.syllabusAreaIndex,
-    is_correct: o.isCorrect,
-    time_taken_seconds: perQuestion,
-  }));
+  return {
+    p_user_id: userId,
+    p_course_id: courseId,
+    p_quiz_id: quizId,
+    p_time_taken_seconds: time && time > 0 ? time : null,
+    p_outcomes: buildOutcomePayload(outcomes),
+  };
 }

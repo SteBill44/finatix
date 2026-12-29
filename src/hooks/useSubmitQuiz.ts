@@ -82,6 +82,10 @@ export const useSubmitQuiz = () => {
       queryClient.invalidateQueries({ queryKey: ["quiz"] });
       // The database advances the streak when a quiz is submitted.
       queryClient.invalidateQueries({ queryKey: STREAK_QUERY_KEY });
+      // Every quiz and mock updates syllabus and lesson mastery on the server.
+      queryClient.invalidateQueries({ queryKey: ["syllabus-mastery"] });
+      queryClient.invalidateQueries({ queryKey: ["lesson-mastery"] });
+      queryClient.invalidateQueries({ queryKey: ["question-attempt-stats"] });
     },
   });
 };

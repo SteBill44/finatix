@@ -9,9 +9,10 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 import { isAnswerCorrect, type GradableQuestion } from "../_shared/grading.ts";
 import {
   buildAttemptRow,
-  buildQuestionAttemptRows,
+  buildSubmissionDetailsArgs,
   passOutcome,
   percentage,
+  wasAnswered,
 } from "./attempt.ts";
 
 interface QuizAnswer {
@@ -23,7 +24,7 @@ interface QuestionResult {
   questionId: string;
   syllabusAreaIndex: number | null;
   isCorrect: boolean;
-  userAnswer: unknown;
+  wasAnswered: boolean;
 }
 
 serve(async (req) => {
@@ -126,16 +127,6 @@ serve(async (req) => {
       return errorResponse("This quiz has no questions yet", 400, corsHeaders);
     }
 
-    // Get syllabus for title mapping
-    const { data: syllabus } = await supabaseAdmin
-      .from("course_syllabuses")
-      .select("syllabus_areas")
-      .eq("course_id", quiz.course_id)
-      .maybeSingle();
-
-    const rawAreas = syllabus?.syllabus_areas;
-    const syllabusAreas = (Array.isArray(rawAreas) ? rawAreas : []) as Array<{ title?: string }>;
-
     // Calculate score — server-side only
     let score = 0;
     const maxScore = questions.length;
@@ -143,13 +134,16 @@ serve(async (req) => {
 
     questions.forEach((question, index) => {
       const userAnswer = (answers as Record<number, unknown>)[index];
-      const isCorrect = isAnswerCorrect(question as unknown as GradableQuestion, userAnswer);
+      // A blank answer scores nothing, exactly as before, but is recorded as
+      // unanswered so it does not count as a wrong answer for mastery.
+      const answered = wasAnswered(userAnswer);
+      const isCorrect = answered && isAnswerCorrect(question as unknown as GradableQuestion, userAnswer);
       if (isCorrect) score++;
       questionResults.push({
         questionId: question.id,
         syllabusAreaIndex: question.syllabus_area_index,
         isCorrect,
-        userAnswer,
+        wasAnswered: answered,
       });
     });
 
@@ -184,65 +178,17 @@ serve(async (req) => {
     // are logged and reported, but never turn a saved attempt into an error.
     const statsErrors: string[] = [];
 
-    // Track per-question attempts
-    const { error: attemptInsertError } = await supabaseAdmin
-      .from("user_question_attempts")
-      .insert(buildQuestionAttemptRows(user.id, quiz.course_id, questionResults, timeTakenSeconds));
+    // Per-question answers, question statistics and syllabus and lesson
+    // mastery are saved together: either all of it is recorded or none of it.
+    const { error: detailsError } = await supabaseAdmin.rpc(
+      "record_quiz_submission_details",
+      buildSubmissionDetailsArgs(user.id, quiz.course_id, quiz.id, questionResults, timeTakenSeconds),
+    );
 
-    if (attemptInsertError) {
-      console.error("Question attempts insert error:", attemptInsertError);
-      statsErrors.push("question_attempts");
+    if (detailsError) {
+      console.error("Quiz submission details error:", detailsError);
+      statsErrors.push("submission_details");
     }
-
-    // Update question statistics
-    let questionStatsFailed = false;
-    for (const result of questionResults) {
-      const { data: current, error: readError } = await supabaseAdmin
-        .from("quiz_questions")
-        .select("times_shown, times_correct")
-        .eq("id", result.questionId)
-        .maybeSingle();
-
-      if (readError) {
-        console.error("Question statistics read error:", readError);
-        questionStatsFailed = true;
-        continue;
-      }
-      if (current) {
-        const { error: updateError } = await supabaseAdmin
-          .from("quiz_questions")
-          .update({
-            times_shown: (current.times_shown || 0) + 1,
-            times_correct: (current.times_correct || 0) + (result.isCorrect ? 1 : 0),
-          })
-          .eq("id", result.questionId);
-        if (updateError) {
-          console.error("Question statistics update error:", updateError);
-          questionStatsFailed = true;
-        }
-      }
-    }
-    if (questionStatsFailed) statsErrors.push("question_statistics");
-
-    // Update syllabus mastery per area
-    let masteryFailed = false;
-    for (const result of questionResults) {
-      const areaIndex = result.syllabusAreaIndex;
-      if (areaIndex === null || areaIndex === undefined) continue;
-      const areaTitle = syllabusAreas[areaIndex]?.title || `Area ${areaIndex + 1}`;
-      const { error: masteryError } = await supabaseAdmin.rpc("update_syllabus_mastery", {
-        p_user_id: user.id,
-        p_course_id: quiz.course_id,
-        p_syllabus_area_index: areaIndex,
-        p_syllabus_area_title: areaTitle,
-        p_is_correct: result.isCorrect,
-      });
-      if (masteryError) {
-        console.error("Syllabus mastery update error:", masteryError);
-        masteryFailed = true;
-      }
-    }
-    if (masteryFailed) statsErrors.push("syllabus_mastery");
 
     console.log(`Quiz submitted: ${score}/${maxScore} (${passed ? "PASS" : "FAIL"}, ${outcome.passRule})`);
 
@@ -261,6 +207,7 @@ serve(async (req) => {
         questionResults: questionResults.map((r, i) => ({
           index: i,
           isCorrect: r.isCorrect,
+          wasAnswered: r.wasAnswered,
         })),
       },
       200,

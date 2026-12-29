@@ -46,6 +46,55 @@ export function useSyllabusMastery(courseId?: string) {
   });
 }
 
+export interface LessonMastery {
+  id: string;
+  course_id: string;
+  lesson_id: string;
+  questions_attempted: number;
+  questions_correct: number;
+  mastery_score: number;
+  last_attempted_at: string | null;
+  lesson_title: string | null;
+  lesson_order: number | null;
+}
+
+/** Mastery per lesson, from questions that belong to a lesson's own quiz. */
+export function useLessonMastery(courseId?: string) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["lesson-mastery", courseId, user?.id],
+    queryFn: async () => {
+      if (!courseId || !user) return [];
+      const result = await tracked("mastery:lessons", () =>
+        from("user_lesson_mastery")
+          .select(
+            "id, course_id, lesson_id, questions_attempted, questions_correct, mastery_score, last_attempted_at, lessons(title, order_index)",
+          )
+          .eq("course_id", courseId)
+          .eq("user_id", user.id)
+          .order("mastery_score")
+      );
+      if (result.error) throw result.error;
+      return (result.data ?? []).map((row) => {
+        const lesson = row.lessons as { title?: string | null; order_index?: number | null } | null;
+        return {
+          id: row.id,
+          course_id: row.course_id,
+          lesson_id: row.lesson_id,
+          questions_attempted: row.questions_attempted,
+          questions_correct: row.questions_correct,
+          mastery_score: Number(row.mastery_score),
+          last_attempted_at: row.last_attempted_at,
+          lesson_title: lesson?.title ?? null,
+          lesson_order: lesson?.order_index ?? null,
+        } satisfies LessonMastery;
+      });
+    },
+    enabled: !!courseId && !!user,
+  });
+}
+
 export function useQuestionAttemptStats(courseId?: string) {
   const { user } = useAuth();
 
@@ -64,7 +113,8 @@ export function useQuestionAttemptStats(courseId?: string) {
           .order("attempted_at", { ascending: false })
       );
       if (result.error) throw result.error;
-      const attempts = result.data || [];
+      // Blank answers (skipped or timed out in a quiz) are not answered questions.
+      const attempts = (result.data || []).filter((a) => a.was_answered !== false);
 
       const totalAttempted = attempts.length;
       const totalCorrect = attempts.filter((a) => a.is_correct).length;

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
 import { HotspotRegion, DragItem, DragTarget, QuestionType } from "./useQuizzes";
+import type { PracticeLessonLink, SessionFocusRow } from "@/lib/practiceSession";
 
 export interface PracticeQuestion {
   id: string;
@@ -23,28 +24,46 @@ export interface PracticeSessionConfig {
   questionCount?: number;
   focusSyllabusArea?: number; // Optional: focus on specific area
   difficultyFilter?: "easy" | "medium" | "hard"; // Optional: specific difficulty
+  /** Changes with every new session, so a new session never reuses the last one's questions. */
+  sessionId?: number;
+}
+
+/** Arguments shared by the question selection and the session plan. */
+function selectionArgs(config: PracticeSessionConfig) {
+  return {
+    p_course_id: config.courseId,
+    p_count: config.questionCount || 10,
+    p_syllabus_area_index: config.focusSyllabusArea ?? undefined,
+    p_difficulty_level: config.difficultyFilter ?? undefined,
+  };
 }
 
 export function useAdaptivePracticeQuestions(config: PracticeSessionConfig | null) {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["adaptive-practice", config?.courseId, config?.questionCount, config?.focusSyllabusArea],
+    queryKey: [
+      "adaptive-practice",
+      config?.courseId,
+      config?.questionCount,
+      config?.focusSyllabusArea,
+      config?.difficultyFilter,
+      config?.sessionId,
+      user?.id,
+    ],
     queryFn: async () => {
       if (!config || !user) return [];
 
-      // Try to use the adaptive function first
+      // Area and difficulty are filtered in the database, before selection,
+      // so a filtered session is still filled to the requested length.
       const { data: adaptiveData, error: adaptiveError } = await supabase.rpc(
         "get_adaptive_practice_questions",
-        {
-          p_course_id: config.courseId,
-          p_count: config.questionCount || 10,
-        }
+        selectionArgs(config),
       );
 
       if (adaptiveError) throw adaptiveError;
 
-      let questions = ((adaptiveData as unknown[]) || []).map((q: unknown) => {
+      const questions = ((adaptiveData as unknown[]) || []).map((q: unknown) => {
         const item = q as Record<string, unknown>;
         return {
           id: item.id as string,
@@ -62,17 +81,65 @@ export function useAdaptivePracticeQuestions(config: PracticeSessionConfig | nul
         };
       }) as PracticeQuestion[];
 
-      if (config.focusSyllabusArea !== undefined) {
-        questions = questions.filter((q) => q.syllabus_area_index === config.focusSyllabusArea);
-      }
-      if (config.difficultyFilter) {
-        questions = questions.filter((q) => q.difficulty_level === config.difficultyFilter);
-      }
       return questions;
     },
     enabled: !!config && !!user,
-    staleTime: 0, // Always get fresh questions
+    // One set of questions per session: never swap them while it is in progress.
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
+}
+
+/** The plan behind a session (mode and per-area weighting), read once when it starts. */
+export function usePracticeSessionFocus(config: PracticeSessionConfig | null) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: [
+      "practice-session-focus",
+      config?.courseId,
+      config?.questionCount,
+      config?.focusSyllabusArea,
+      config?.difficultyFilter,
+      config?.sessionId,
+      user?.id,
+    ],
+    queryFn: async () => {
+      if (!config || !user) return [];
+      const { data, error } = await supabase.rpc("get_practice_session_focus", selectionArgs(config));
+      if (error) throw error;
+      return ((data ?? []) as SessionFocusRow[]).map((row) => ({
+        ...row,
+        mastery_score: Number(row.mastery_score),
+        weight: Number(row.weight),
+      }));
+    },
+    enabled: !!config && !!user,
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+export interface PracticeAnswerResult {
+  isCorrect: boolean;
+  /** Shown only after the answer has been recorded. */
+  explanation: string | null;
+  lesson: PracticeLessonLink | null;
+  courseId: string;
+}
+
+function parseLesson(value: unknown): PracticeLessonLink | null {
+  const lesson = value as { id?: unknown; title?: unknown; isDirect?: unknown } | null;
+  if (!lesson || typeof lesson.id !== "string") return null;
+  return {
+    id: lesson.id,
+    title: typeof lesson.title === "string" ? lesson.title : "",
+    isDirect: lesson.isDirect === true,
+  };
 }
 
 export function useSubmitPracticeAnswer() {
@@ -90,7 +157,7 @@ export function useSubmitPracticeAnswer() {
       courseId: string;
       answer: unknown;
       timeTakenSeconds?: number;
-    }) => {
+    }): Promise<PracticeAnswerResult> => {
       if (!user) throw new Error("Not authenticated");
 
       const { data, error } = await supabase.functions.invoke("validate-practice-answer", {
@@ -103,13 +170,24 @@ export function useSubmitPracticeAnswer() {
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
+      // A reply without a result is a failure, never an "incorrect" answer.
+      if (typeof data?.isCorrect !== "boolean") throw new Error("No result returned");
 
-      return { isCorrect: Boolean(data?.isCorrect), courseId };
+      return {
+        isCorrect: data.isCorrect,
+        explanation:
+          typeof data.explanation === "string" && data.explanation.trim() !== "" ? data.explanation : null,
+        lesson: parseLesson(data.lesson),
+        courseId,
+      };
     },
     onSuccess: (_, variables) => {
       // Invalidate mastery queries
       queryClient.invalidateQueries({
         queryKey: ["syllabus-mastery", variables.courseId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["lesson-mastery", variables.courseId],
       });
       queryClient.invalidateQueries({
         queryKey: ["question-attempt-stats", variables.courseId],

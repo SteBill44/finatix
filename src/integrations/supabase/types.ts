@@ -1876,6 +1876,61 @@ export type Database = {
           },
         ]
       }
+      user_lesson_mastery: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          last_attempted_at: string | null
+          lesson_id: string
+          mastery_score: number
+          questions_attempted: number
+          questions_correct: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          last_attempted_at?: string | null
+          lesson_id: string
+          mastery_score?: number
+          questions_attempted?: number
+          questions_correct?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          last_attempted_at?: string | null
+          lesson_id?: string
+          mastery_score?: number
+          questions_attempted?: number
+          questions_correct?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_lesson_mastery_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_lesson_mastery_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_question_attempts: {
         Row: {
           attempted_at: string
@@ -1886,6 +1941,7 @@ export type Database = {
           syllabus_area_index: number | null
           time_taken_seconds: number | null
           user_id: string
+          was_answered: boolean
         }
         ComputedFields: never
         Insert: {
@@ -1897,6 +1953,7 @@ export type Database = {
           syllabus_area_index?: number | null
           time_taken_seconds?: number | null
           user_id: string
+          was_answered?: boolean
         }
         Update: {
           attempted_at?: string
@@ -1907,6 +1964,7 @@ export type Database = {
           syllabus_area_index?: number | null
           time_taken_seconds?: number | null
           user_id?: string
+          was_answered?: boolean
         }
         Relationships: [
           {
@@ -2186,7 +2244,12 @@ export type Database = {
         Returns: string
       }
       get_adaptive_practice_questions: {
-        Args: { p_count?: number; p_course_id: string }
+        Args: {
+          p_count?: number
+          p_course_id: string
+          p_difficulty_level?: string
+          p_syllabus_area_index?: number
+        }
         Returns: {
           difficulty_level: string
           drag_items: Json
@@ -2252,6 +2315,31 @@ export type Database = {
           difficulty_level: string
           question_count: number
           syllabus_area_index: number
+        }[]
+      }
+      get_practice_question_lesson: {
+        Args: { p_question_id: string }
+        Returns: {
+          is_direct: boolean
+          lesson_id: string
+          lesson_title: string
+        }[]
+      }
+      get_practice_session_focus: {
+        Args: {
+          p_count?: number
+          p_course_id: string
+          p_difficulty_level?: string
+          p_syllabus_area_index?: number
+        }
+        Returns: {
+          allocation: number
+          distinct_answered: number
+          mastery_score: number
+          pool_count: number
+          session_mode: string
+          syllabus_area_index: number
+          weight: number
         }[]
       }
       get_quiz_questions: {
@@ -2323,6 +2411,54 @@ export type Database = {
         Args: { p_access_type?: string; p_profile_user_id: string }
         Returns: undefined
       }
+      practice_area_mastery: {
+        Args: { p_course_id: string; p_user_id: string }
+        Returns: {
+          answered_attempts: number
+          correct_attempts: number
+          distinct_questions: number
+          last_attempted_at: string
+          mastery_score: number
+          syllabus_area_index: number
+        }[]
+      }
+      practice_area_weight: {
+        Args: { p_distinct_answered: number; p_mastery: number }
+        Returns: number
+      }
+      practice_lesson_mastery: {
+        Args: { p_course_id: string; p_user_id: string }
+        Returns: {
+          answered_attempts: number
+          correct_attempts: number
+          distinct_questions: number
+          last_attempted_at: string
+          lesson_id: string
+          mastery_score: number
+        }[]
+      }
+      practice_review_tier: {
+        Args: { p_last_at: string; p_last_correct: boolean; p_now: string }
+        Returns: number
+      }
+      practice_session_plan: {
+        Args: {
+          p_count: number
+          p_course_id: string
+          p_difficulty_level: string
+          p_syllabus_area_index: number
+          p_user_id: string
+        }
+        Returns: {
+          allocation: number
+          area_key: number
+          distinct_answered: number
+          mastery_score: number
+          pool_count: number
+          session_mode: string
+          weight: number
+        }[]
+      }
       quiz_attempt_passed: {
         Args: {
           p_course_slug: string
@@ -2332,7 +2468,40 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_practice_answer: {
+        Args: {
+          p_area_title?: string
+          p_course_id: string
+          p_is_correct: boolean
+          p_lesson_id: string
+          p_question_id: string
+          p_syllabus_area_index: number
+          p_time_taken_seconds?: number
+          p_user_id: string
+        }
+        Returns: string
+      }
+      record_quiz_submission_details: {
+        Args: {
+          p_course_id: string
+          p_outcomes: Json
+          p_quiz_id: string
+          p_time_taken_seconds: number
+          p_user_id: string
+        }
+        Returns: number
+      }
       record_study_day: { Args: { p_user_id: string }; Returns: undefined }
+      refresh_practice_mastery: {
+        Args: {
+          p_area_indexes: number[]
+          p_area_title?: string
+          p_course_id: string
+          p_lesson_ids: string[]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       restore_purchase_access: {
         Args: {
           p_environment: string
@@ -2347,6 +2516,15 @@ export type Database = {
           p_new_status: string
           p_payment_intent_id?: string
           p_session_id?: string
+        }
+        Returns: number
+      }
+      smoothed_mastery: {
+        Args: {
+          p_all_correct: number
+          p_all_total: number
+          p_recent_correct: number
+          p_recent_total: number
         }
         Returns: number
       }
