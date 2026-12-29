@@ -63,6 +63,25 @@
     --band-foreground: 30 20% 96%;
     --band-muted: 30 8% 70%;
 
+    /* Homepage Courses panels: pastel fills stay the same in both themes */
+    --courses-bg: 30 20% 96%;
+    --courses-fg: 20 10% 10%;
+    --courses-muted: 20 5% 32%;
+    --courses-panel-ink: 24 31% 17%;
+    --courses-tile: 37 100% 96%;
+    --courses-code: 31 100% 95%;
+    --courses-btn: 24 75% 66%;
+    --courses-btn-hover: 24 80% 71%;
+    --courses-btn-fg: 23 33% 14%;
+    --courses-panel-certificate: 24 78% 72%;
+    --courses-panel-operational: 38 60% 78%;
+    --courses-panel-management: 143 19% 77%;
+    --courses-panel-strategic: 260 20% 79%;
+    --courses-code-certificate: 23 51% 26%;
+    --courses-code-operational: 37 52% 26%;
+    --courses-code-management: 151 28% 25%;
+    --courses-code-strategic: 263 19% 31%;
+
     /* Kept for older components that still read them */
     --teal: 174 72% 40%;
     --teal-dark: 174 72% 35%;
@@ -155,6 +174,24 @@
     --band: 20 7% 10%;
     --band-foreground: 30 15% 96%;
     --band-muted: 30 6% 66%;
+
+    --courses-bg: 26 14% 10%;
+    --courses-fg: 32 36% 90%;
+    --courses-muted: 30 23% 76%;
+    --courses-panel-ink: 24 31% 17%;
+    --courses-tile: 37 100% 96%;
+    --courses-code: 31 100% 95%;
+    --courses-btn: 24 75% 66%;
+    --courses-btn-hover: 24 80% 71%;
+    --courses-btn-fg: 23 33% 14%;
+    --courses-panel-certificate: 24 78% 72%;
+    --courses-panel-operational: 38 60% 78%;
+    --courses-panel-management: 143 19% 77%;
+    --courses-panel-strategic: 260 20% 79%;
+    --courses-code-certificate: 23 51% 26%;
+    --courses-code-operational: 37 52% 26%;
+    --courses-code-management: 151 28% 25%;
+    --courses-code-strategic: 263 19% 31%;
     --hero-gradient-start: 20 8% 6%;
     --hero-gradient-end: 20 8% 6%;
 
@@ -285,15 +322,213 @@
   .dark .cta-band { border-top: 1px solid hsl(var(--border)); }
 
   /* ── Exam discovery ── */
-  .exam-directory-link {
+  .exam-directory {
+    padding-block: 3rem 3.125rem;
+    border-bottom: 1px solid hsl(var(--border));
+    background: hsl(var(--courses-bg));
+    color: hsl(var(--courses-fg));
+  }
+  .exam-directory h2 { color: inherit; }
+  .exam-directory-head {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    min-height: 72px;
-    padding-block: 0.875rem;
-    transition: color 150ms;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
   }
-  .exam-directory-link:hover { color: hsl(var(--primary-text)); }
+  .exam-directory-head-copy {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .exam-directory-free {
+    display: flex;
+    align-items: center;
+    gap: 0.5625rem;
+    min-width: 0;
+    color: hsl(var(--courses-muted));
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+  .exam-directory-free::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: hsl(var(--courses-btn));
+    flex: none;
+  }
+  .exam-directory-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0.5rem 1.125rem;
+    border-radius: 999px;
+    background: hsl(var(--courses-btn));
+    color: hsl(var(--courses-btn-fg));
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+  .exam-directory-all:hover { background: hsl(var(--courses-btn-hover)); }
+  .exam-directory-all-icon { width: 1rem; height: 1rem; flex: none; }
+  .exam-directory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .exam-directory-panel {
+    --panel: var(--courses-panel-certificate);
+    --codeink: var(--courses-code-certificate);
+    min-width: 0;
+    padding: 1.125rem 0.75rem 0.75rem;
+    border-radius: 1.25rem;
+    background: hsl(var(--panel));
+    color: hsl(var(--courses-panel-ink));
+  }
+  .exam-directory-panel-certificate {
+    --panel: var(--courses-panel-certificate);
+    --codeink: var(--courses-code-certificate);
+  }
+  .exam-directory-panel-operational {
+    --panel: var(--courses-panel-operational);
+    --codeink: var(--courses-code-operational);
+  }
+  .exam-directory-panel-management {
+    --panel: var(--courses-panel-management);
+    --codeink: var(--courses-code-management);
+  }
+  .exam-directory-panel-strategic {
+    --panel: var(--courses-panel-strategic);
+    --codeink: var(--courses-code-strategic);
+  }
+  .exam-directory-panel-head {
+    display: flex;
+    align-items: center;
+    min-height: 1.875rem;
+    margin-bottom: 0.875rem;
+    padding-inline: 0.375rem;
+  }
+  .exam-directory-level {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: hsl(var(--courses-panel-ink));
+    overflow-wrap: break-word;
+  }
+  .exam-directory-level a { color: inherit; }
+  .exam-directory-level a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+  .exam-directory-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4375rem;
+  }
+  .exam-directory-exam {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    min-height: 3.875rem;
+    padding: 0.5625rem 0.6875rem;
+    border-radius: 0.75rem;
+    background: hsl(var(--courses-tile) / 0.48);
+    color: hsl(var(--courses-panel-ink));
+    transition: background-color 150ms;
+  }
+  .exam-directory-exam:hover { background: hsl(var(--courses-tile) / 0.68); }
+  .exam-directory-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.375rem;
+    height: 1.875rem;
+    border-radius: 0.5rem;
+    background: hsl(var(--courses-code));
+    color: hsl(var(--codeink));
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .exam-directory-name {
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    font-weight: 600;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  .exam-directory a:focus-visible {
+    outline: 2px solid hsl(var(--courses-panel-ink));
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+  .exam-directory .exam-directory-all:focus-visible {
+    outline-color: hsl(var(--courses-fg));
+    border-radius: 999px;
+  }
+  @media (max-width: 1023px) {
+    .exam-directory { padding-block: 2.25rem; }
+    .exam-directory-head { margin-bottom: 1.375rem; }
+    .exam-directory-head-copy { gap: 1.25rem; }
+    .exam-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; }
+    .exam-directory-panel { padding: 1rem 0.625rem 0.625rem; border-radius: 1.125rem; }
+    .exam-directory-panel-head { margin-bottom: 0.75rem; min-height: 1.6875rem; }
+    .exam-directory-level { font-size: 1.1875rem; }
+    .exam-directory-list { gap: 0.375rem; }
+    .exam-directory-exam { min-height: 2.875rem; padding: 0.4375rem 0.625rem; }
+    .exam-directory-code { height: 1.75rem; }
+  }
+  @media (max-width: 639px) {
+    .exam-directory { padding-block: 1.5rem; }
+    .exam-directory-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem 0.625rem;
+      margin-bottom: 1rem;
+    }
+    .exam-directory-head-copy { display: contents; }
+    .exam-directory h2 { grid-column: 1; grid-row: 1; }
+    .exam-directory-all {
+      grid-column: 2;
+      grid-row: 1;
+      min-height: 44px;
+      padding: 0.4rem 0.8125rem;
+      font-size: 0.78125rem;
+      gap: 0.375rem;
+    }
+    .exam-directory-free { grid-column: 1 / -1; grid-row: 2; font-size: 0.78125rem; }
+    .exam-directory-grid { grid-template-columns: minmax(0, 1fr); gap: 0.5625rem; }
+    .exam-directory-panel { padding: 0.625rem 0.5rem 0.5rem; border-radius: 1rem; }
+    .exam-directory-panel-head { padding-inline: 0.25rem; margin-bottom: 0.5rem; min-height: 1.25rem; }
+    .exam-directory-level { font-size: 1.0625rem; }
+    .exam-directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem; }
+    .exam-directory-exam {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 0.1875rem;
+      min-height: 44px;
+      padding: 0.5rem 0.625rem;
+      border-radius: 0.625rem;
+    }
+    .exam-directory-code {
+      width: auto;
+      height: auto;
+      padding: 0;
+      background: none;
+      font-size: 0.75rem;
+      line-height: 1.2;
+    }
+    .exam-directory-name { font-size: 0.84375rem; line-height: 1.3; }
+  }
   .exam-code {
     display: flex;
     align-items: center;

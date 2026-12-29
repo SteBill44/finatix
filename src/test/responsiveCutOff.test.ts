@@ -18,6 +18,7 @@ const WRAPPING_FILES = [
   "src/pages/Courses.tsx",
   "src/pages/PaperLanding.tsx",
   "src/components/home/StudyWorkspacePreview.tsx",
+  "src/components/exams/ExamDirectory.tsx",
   "src/components/home/TryQuestion.tsx",
   "src/components/quiz/QuizFocusHeader.tsx",
   "src/components/quiz/QuestionRenderer.tsx",
