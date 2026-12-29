@@ -234,11 +234,11 @@ const GlobalSearch = ({ trigger }: GlobalSearchProps) => {
                       {getIcon(result.type)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-foreground truncate">
+                      <p className="font-medium text-foreground break-words">
                         {result.title}
                       </p>
                       {result.description && (
-                        <p className="text-xs text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground break-words">
                           {result.description}
                         </p>
                       )}
@@ -268,10 +268,10 @@ const GlobalSearch = ({ trigger }: GlobalSearchProps) => {
                         {getIcon(result.type)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-foreground truncate">
+                        <p className="font-medium text-foreground break-words">
                           {result.title}
                         </p>
-                        <p className="text-xs text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground break-words">
                           {result.parentTitle}
                         </p>
                       </div>
@@ -303,10 +303,10 @@ const GlobalSearch = ({ trigger }: GlobalSearchProps) => {
                         {getIcon(result.type)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-foreground truncate">
+                        <p className="font-medium text-foreground break-words">
                           {result.title}
                         </p>
-                        <p className="text-xs text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground break-words">
                           {result.parentTitle}
                         </p>
                       </div>

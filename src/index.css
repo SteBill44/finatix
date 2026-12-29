@@ -199,6 +199,14 @@
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
+
+  /* Heights of the bars at the bottom of the screen, reported by useBottomBar.
+     A bar that is not on screen is 0, so nothing is reserved for it. */
+  :root {
+    --bottom-nav-h: 0px;
+    --bottom-action-h: 0px;
+    --bottom-cookie-h: 0px;
+  }
 }
 
 @layer components {
@@ -424,3 +432,42 @@
 
 /* Used by the certificate artwork only */
 @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0, -10px); } }
+
+/* ── Bottom bars: stack, never overlap, never hide page content ── */
+@layer utilities {
+  /* Room at the end of a page for every bar fixed over it. */
+  .bottom-bars-spacer {
+    height: calc(var(--bottom-nav-h) + var(--bottom-action-h) + var(--bottom-cookie-h));
+  }
+  /* Room for the cookie banner alone, on pages whose own bar is in the flow. */
+  .cookie-banner-spacer {
+    height: var(--bottom-cookie-h);
+  }
+  .above-bottom-nav {
+    bottom: var(--bottom-nav-h);
+  }
+  .above-action-bar {
+    bottom: calc(var(--bottom-nav-h) + var(--bottom-action-h));
+  }
+  /* Floating buttons clear every bar and the device's home indicator. */
+  .above-bottom-bars {
+    bottom: calc(var(--bottom-nav-h) + var(--bottom-action-h) + var(--bottom-cookie-h) + 1rem);
+  }
+  .floating-safe-bottom {
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    left: calc(1rem + env(safe-area-inset-left, 0px));
+  }
+  /* The open phone menu ends above the bars instead of running behind them. */
+  .mobile-menu-panel {
+    max-height: calc(100vh - 4rem - var(--bottom-nav-h) - var(--bottom-action-h) - var(--bottom-cookie-h));
+    max-height: calc(100dvh - 4rem - var(--bottom-nav-h) - var(--bottom-action-h) - var(--bottom-cookie-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Floating panels (calculator, formula sheet) never exceed the screen. */
+  .fit-viewport {
+    max-width: calc(100vw - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+}

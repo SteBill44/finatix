@@ -279,7 +279,7 @@ const BulkEnrollmentManagement = () => {
       </CardHeader>
       <CardContent className="space-y-4">
         <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
-          <SelectTrigger className="w-[400px]">
+          <SelectTrigger className="w-full max-w-[400px]">
             <SelectValue placeholder="Select a course to manage enrollments" />
           </SelectTrigger>
           <SelectContent>

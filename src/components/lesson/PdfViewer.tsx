@@ -123,12 +123,12 @@ const PdfViewer = forwardRef<HTMLDivElement, PdfViewerProps>(({ sourceUrl, title
 
   return (
     <div ref={ref} className="rounded-lg overflow-hidden border border-border bg-card">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-secondary/30">
+      <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border bg-secondary/30">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="w-4 h-4 text-primary flex-shrink-0" />
-          <p className="text-sm text-foreground truncate">{title}</p>
+          <p className="min-w-0 text-sm text-foreground break-words">{title}</p>
         </div>
-        <Button variant="ghost" size="sm" className="gap-2" onClick={openPdf}>
+        <Button variant="ghost" size="sm" className="gap-2 shrink-0" onClick={openPdf}>
           <ExternalLink className="w-4 h-4" />
           Open
         </Button>

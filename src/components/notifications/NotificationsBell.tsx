@@ -55,7 +55,7 @@ export default function NotificationsBell() {
           )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 max-h-[70vh] overflow-y-auto bg-popover border border-border">
+      <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1rem)] max-h-[70vh] overflow-y-auto bg-popover border border-border">
         <div className="flex items-center justify-between px-2 py-1">
           <DropdownMenuLabel className="text-sm font-semibold">Notifications</DropdownMenuLabel>
           {unreadCount > 0 && (
@@ -84,17 +84,17 @@ export default function NotificationsBell() {
               onClick={() => !n.is_read && handleMarkRead(n.id)}
             >
               <div className="flex items-start justify-between w-full gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-start gap-2 min-w-0">
                   <span
                     className={`w-2 h-2 rounded-full flex-shrink-0 mt-0.5 ${typeColors[n.type] || "bg-muted-foreground"}`}
                   />
-                  <span className="text-xs font-medium truncate">{n.title}</span>
+                  <span className="min-w-0 text-xs font-medium break-words">{n.title}</span>
                 </div>
                 {!n.is_read && (
                   <Check className="w-3 h-3 text-primary flex-shrink-0 mt-0.5" />
                 )}
               </div>
-              <p className="text-xs text-muted-foreground line-clamp-2 ml-4">{n.message}</p>
+              <p className="text-xs text-muted-foreground break-words ml-4">{n.message}</p>
               <span className="text-[11px] text-muted-foreground ml-4">
                 {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
               </span>

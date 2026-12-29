@@ -27,10 +27,12 @@ const Layout = ({ children }: LayoutProps) => {
       <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none bg-background" />
       <Navbar />
       <AnnouncementBanner />
-      <main id="main-content" tabIndex={-1} className="flex-1 pt-16 pb-20 lg:pb-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-16">
         {children}
       </main>
       <Footer />
+      {/* Lets the whole footer scroll clear of the bottom navigation, a page's own bar and the cookie banner. */}
+      <div aria-hidden="true" className="bottom-bars-spacer shrink-0 bg-card" />
       <MobileBottomNav />
       <BackToTop />
       <OfflineBanner />

@@ -686,7 +686,7 @@ const ResourceManagement = () => {
                   <div key={index} className="flex items-center gap-3 p-2 border rounded-lg">
                     <File className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{file.file.name}</p>
+                      <p className="text-sm font-medium break-all">{file.file.name}</p>
                       {file.status === "uploading" && <Progress value={file.progress} className="h-1 mt-1" />}
                       {file.status === "error" && <p className="text-xs text-destructive">{file.error}</p>}
                     </div>

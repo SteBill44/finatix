@@ -191,7 +191,7 @@ function DeckGrid({
               </Badge>
             </div>
             {deck.description && (
-              <CardDescription className="line-clamp-2 text-xs">{deck.description}</CardDescription>
+              <CardDescription className="break-words text-xs">{deck.description}</CardDescription>
             )}
             {deck.course && (
               <Badge variant="outline" className="text-xs w-fit">

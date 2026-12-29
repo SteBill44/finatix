@@ -63,15 +63,19 @@ export const splitAxisLabel = (title: string): { prefix: string; subtitle: strin
 
 /** Syllabus chart labels wrap in full; these sizes leave room for the longest area names. */
 export const RADAR_LABEL = {
-  maxLines: 5,
-  mobile: { maxChars: 14 },
+  maxLines: 6,
+  mobile: { maxChars: 13 },
   desktop: { maxChars: 18 },
 } as const;
 
-/** Wrap a subtitle into up to `maxLines` lines, each ≤ `maxChars`, breaking on word boundaries. */
-export const wrapSubtitle = (text: string, maxChars: number, maxLines: number): string[] => {
-  if (!text) return [];
-  const words = text.split(/\s+/);
+/**
+ * Wrap a label onto as many lines as it needs, each up to `maxChars` where the
+ * words allow, breaking between words. The whole label is always returned:
+ * nothing is cut short or ended with an ellipsis. `maxLines` is the number of
+ * lines the chart leaves room for, kept for callers that size their margins.
+ */
+export const wrapSubtitle = (text: string, maxChars: number, _maxLines?: number): string[] => {
+  const words = (text ?? "").split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = "";
   for (const w of words) {
@@ -81,17 +85,9 @@ export const wrapSubtitle = (text: string, maxChars: number, maxLines: number): 
     } else {
       if (current) lines.push(current);
       current = w;
-      if (lines.length === maxLines - 1) break;
     }
   }
-  if (current && lines.length < maxLines) lines.push(current);
-  const used = lines.join(" ").split(/\s+/).length;
-  if (used < words.length && lines.length > 0) {
-    const last = lines[lines.length - 1];
-    lines[lines.length - 1] = last.length > maxChars - 1
-      ? last.slice(0, Math.max(1, maxChars - 1)) + "…"
-      : last + "…";
-  }
+  if (current) lines.push(current);
   return lines;
 };
 

@@ -4,10 +4,12 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCookieConsent } from "@/contexts/cookie-consent";
+import { useBottomBar } from "@/hooks/useBottomBar";
 
 const CookieConsent = () => {
   const [showBanner, setShowBanner] = useState(false);
   const { hasConsented, acceptAll, declineAll } = useCookieConsent();
+  const barRef = useBottomBar("cookie");
 
   useEffect(() => {
     if (!hasConsented) {
@@ -44,11 +46,13 @@ const CookieConsent = () => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          // On phones it sits above the bottom navigation instead of covering it.
-          className="fixed bottom-16 left-0 right-0 z-50 px-2 pb-2 lg:bottom-0 lg:p-6"
+          ref={barRef}
+          // It sits above the bottom navigation and any page bar, and pages
+          // reserve its height, so it never covers them or the footer.
+          className="above-action-bar fixed left-0 right-0 z-50 px-2 pb-2 pt-1 lg:px-6 lg:pb-6 lg:pt-2"
         >
           <div className="container mx-auto max-w-4xl px-0">
-            <div className="relative rounded-lg border border-border bg-card p-3 shadow-lg md:p-6">
+            <div className="relative max-h-[60vh] overflow-y-auto rounded-lg border border-border bg-card p-3 shadow-lg md:p-6">
               <button
                 onClick={handleClose}
                 className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground md:right-3 md:top-3"
@@ -61,7 +65,7 @@ const CookieConsent = () => {
                 <div className="flex-1 pr-7 md:pr-0">
                   <h3 className="sr-only font-semibold md:not-sr-only md:mb-1 md:text-lg">We value your privacy</h3>
                   <p className="text-xs leading-snug text-muted-foreground md:text-sm md:leading-normal">
-                    We use cookies to enhance your browsing experience and analyze our traffic.
+                    We use cookies to enhance your browsing experience and analyse our traffic.
                     Declining will block non-essential cookies and analytics.{" "}
                     <Link to="/cookies" className="text-primary underline underline-offset-2 md:no-underline md:hover:underline">
                       Learn more

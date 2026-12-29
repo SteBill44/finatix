@@ -419,7 +419,7 @@ const QuestionBulkImport = () => {
                   {parsedQuestions.slice(0, 20).map((q, index) => (
                     <TableRow key={index}>
                       <TableCell>{index + 1}</TableCell>
-                      <TableCell className="max-w-xs truncate">{q.question}</TableCell>
+                      <TableCell className="min-w-[12rem] max-w-xs break-words">{q.question}</TableCell>
                       <TableCell>{q.options.length} options</TableCell>
                       <TableCell>
                         {syllabusAreas[q.syllabus_area_index]?.title || q.syllabus_area_index}

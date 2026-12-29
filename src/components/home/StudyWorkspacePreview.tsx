@@ -61,8 +61,10 @@ export default function StudyWorkspacePreview() {
                 {LESSONS.map((lesson, index) => (
                   <li key={lesson.title} className="flex items-start gap-4 py-3.5">
                     <span className="w-6 shrink-0 text-sm font-semibold text-primary">{index + 1}</span>
-                    <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{lesson.title}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{lesson.weight} of the exam</span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                      <span className="min-w-0 break-words text-sm font-medium text-foreground">{lesson.title}</span>
+                      <span className="text-xs text-muted-foreground sm:shrink-0">{lesson.weight} of the exam</span>
+                    </div>
                   </li>
                 ))}
               </ol>

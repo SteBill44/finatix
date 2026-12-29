@@ -105,7 +105,7 @@ const TryQuestion = ({ onStart, onComplete }: TryQuestionProps = {}) => {
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
             BA1 · Free course
           </p>
-          <p className="truncate text-sm font-medium text-foreground">{LESSON_TITLE}</p>
+          <p className="break-words text-sm font-medium text-foreground">{LESSON_TITLE}</p>
         </div>
         <span className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground">
           Question {index + 1} of {QUESTIONS.length}

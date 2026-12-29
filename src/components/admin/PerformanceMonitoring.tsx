@@ -273,10 +273,10 @@ export const PerformanceMonitoring = () => {
           <CardContent>
             <div className="space-y-3">
               {metrics?.slowestEndpoints.slice(0, 5).map((endpoint, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                <div key={i} className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-1 min-w-[10rem]">
                     <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="text-sm truncate">{endpoint.path}</span>
+                    <span className="min-w-0 text-sm break-all">{endpoint.path}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant="outline">{endpoint.count} calls</Badge>

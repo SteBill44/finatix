@@ -64,7 +64,7 @@ const Achievements = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto px-5 md:px-8 py-10 lg:py-12 overflow-hidden">
+      <div className="container mx-auto px-5 md:px-8 py-10 lg:py-12">
         {/* Header */}
         <div className="page-header">
           <h1>Achievements</h1>

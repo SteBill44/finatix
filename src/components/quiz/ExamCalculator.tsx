@@ -18,7 +18,7 @@ const ExamCalculator = ({ onClose, initialPosition }: ExamCalculatorProps) => {
   const [memory, setMemory] = useState<number>(0);
   
   // Dragging state
-  const [position, setPosition] = useState(initialPosition || { x: 16, y: window.innerHeight - 500 });
+  const [position, setPosition] = useState(initialPosition || { x: 8, y: Math.max(8, window.innerHeight - 500) });
   const [isDragging, setIsDragging] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
@@ -372,7 +372,7 @@ const ExamCalculator = ({ onClose, initialPosition }: ExamCalculatorProps) => {
   return (
     <Card 
       ref={cardRef}
-      className="w-80 p-3 shadow-2xl border-2 border-border bg-card fixed z-50"
+      className="fit-viewport w-80 overflow-y-auto p-3 shadow-2xl border-2 border-border bg-card fixed z-50"
       style={{ 
         left: position.x, 
         top: position.y,
@@ -425,7 +425,7 @@ const ExamCalculator = ({ onClose, initialPosition }: ExamCalculatorProps) => {
 
       {/* Display */}
       <div className="bg-secondary rounded-lg p-3 mb-2">
-        <div className="text-right text-2xl font-mono text-foreground truncate">
+        <div className="text-right text-2xl font-mono text-foreground break-all">
           {display}
         </div>
         {operation && previousValue !== null && (

@@ -360,11 +360,11 @@ const ExamMode = () => {
       {/* Exam Header */}
       <header className="sticky top-0 z-50 bg-card border-b border-border shadow-sm">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 min-h-16 py-2">
             {/* Left - Quiz Info */}
-            <div className="flex items-center gap-4">
-              <div>
-                <h1 className="font-semibold text-foreground line-clamp-1">
+            <div className="flex min-w-0 flex-1 basis-40 items-center gap-4">
+              <div className="min-w-0">
+                <h1 className="font-semibold leading-snug text-foreground break-words">
                   {quiz.title}
                 </h1>
                 <p className="text-xs text-muted-foreground">
@@ -590,6 +590,8 @@ const ExamMode = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {/* Room for the cookie banner, so it never covers the end of the page. */}
+      <div aria-hidden="true" className="cookie-banner-spacer shrink-0" />
     </div>
   );
 };

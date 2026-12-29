@@ -27,6 +27,7 @@ import { useAdminView } from "@/contexts/admin-view";
 import { useCourseDetailOptimized } from "@/hooks/useCourseDetailOptimized";
 import { examFormatLabel, paperByCourseSlug, paperBySlugCode } from "@/lib/papers";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useBottomBar } from "@/hooks/useBottomBar";
 import { funnel } from "@/lib/analytics";
 import CIMAProfileModal from "@/components/CIMAProfileModal";
 import { toast } from "sonner";
@@ -97,6 +98,7 @@ const CourseDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isMobile = useIsMobile();
+  const purchaseBarRef = useBottomBar("action");
   const { data: enrollments, refetch: refetchEnrollments } = useEnrollments();
   const enrollMutation = useEnrollInCourse();
   const unenrollMutation = useUnenrollFromCourse();
@@ -713,9 +715,9 @@ const CourseDetail = () => {
             {/* ── Mobile: Tabs ── */}
             {isMobile ? (
               <Tabs value={activeSection} onValueChange={setActiveSection} className="w-full">
-                <TabsList className="w-full overflow-x-auto flex justify-start gap-1 bg-muted/50 p-1 rounded-xl mb-6">
+                <TabsList className="w-full h-auto flex flex-wrap justify-start gap-1 bg-muted/50 p-1 rounded-xl mb-6">
                   {navSections.map(s => (
-                    <TabsTrigger key={s.key} value={s.key} className="flex items-center gap-1.5 text-xs whitespace-nowrap px-3 py-2">
+                    <TabsTrigger key={s.key} value={s.key} className="flex items-center gap-1.5 text-xs whitespace-normal text-left px-3 py-2">
                       <s.icon className="w-3.5 h-3.5" />
                       {s.label}
                     </TabsTrigger>
@@ -781,11 +783,11 @@ const CourseDetail = () => {
 
       {/* Sticky mobile CTA bar - keeps the buy button in reach on phones/tablets */}
       {!isEnrolled && requiresPayment && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden border-t border-border bg-card/95 backdrop-blur-md p-3 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
-          <div className="container mx-auto px-4 flex items-center gap-4">
+        <div ref={purchaseBarRef} className="above-bottom-nav fixed left-0 right-0 z-50 lg:hidden border-t border-border bg-card/95 backdrop-blur-md p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+          <div className="container mx-auto px-2 sm:px-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex-1 min-w-0">
               <p className="text-lg font-bold text-foreground leading-none">£{coursePrice.toFixed(0)}</p>
-              <p className="text-xs text-muted-foreground truncate">{notOnSale ? "Price when it opens" : "One-time purchase - lifetime access"}</p>
+              <p className="text-xs text-muted-foreground break-words">{notOnSale ? "Price when it opens" : "One-time purchase - lifetime access"}</p>
             </div>
             <Button
               size="lg"

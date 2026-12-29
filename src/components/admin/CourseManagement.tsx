@@ -121,7 +121,7 @@ const LessonContentEditor = ({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm text-foreground min-w-0">
               <FileText className="h-4 w-4 text-primary flex-shrink-0" />
-              <span className="truncate">{decodeURIComponent(pdfUrl.split("/").pop() || "PDF attached")}</span>
+              <span className="min-w-0 break-all">{decodeURIComponent(pdfUrl.split("/").pop() || "PDF attached")}</span>
             </div>
             <Button
               type="button"

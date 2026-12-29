@@ -90,7 +90,7 @@ const CurrentCourseCard = ({
           <Skeleton className="h-10 w-36 shrink-0" />
         </div>
         <Skeleton className="mb-4 h-6 w-full" />
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-3 min-[380px]:gap-4">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-16 w-full" />
           ))}
@@ -153,10 +153,10 @@ const CurrentCourseCard = ({
       </div>
 
       {/* Stat tiles */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="border-l border-border pl-3 py-1">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
-            <Target className="w-3 h-3" />
+      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-3 min-[380px]:gap-4">
+        <div className="min-w-0 border-l border-border pl-3 py-1 break-words">
+          <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground mb-1">
+            <Target className="mt-0.5 w-3 h-3 shrink-0" />
             Readiness estimate
           </div>
           <p className={`text-xl font-bold ${readiness ? getScoreColor(readinessScore) : "text-foreground"}`}>
@@ -165,9 +165,9 @@ const CurrentCourseCard = ({
           <p className="text-[11px] text-muted-foreground mt-0.5 break-words">{readiness ? readinessLabel : "Calculating"}</p>
         </div>
 
-        <div className="border-l border-border pl-3 py-1">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
-            <FileQuestion className="w-3 h-3" />
+        <div className="min-w-0 border-l border-border pl-3 py-1 break-words">
+          <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground mb-1">
+            <FileQuestion className="mt-0.5 w-3 h-3 shrink-0" />
             Quiz average
           </div>
           <p className={`text-xl font-bold ${quizAvg !== null ? getScoreColor(quizAvg) : "text-foreground"}`}>
@@ -180,9 +180,9 @@ const CurrentCourseCard = ({
           </p>
         </div>
 
-        <div className="border-l border-border pl-3 py-1">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
-            <GraduationCap className="w-3 h-3" />
+        <div className="min-w-0 border-l border-border pl-3 py-1 break-words">
+          <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground mb-1">
+            <GraduationCap className="mt-0.5 w-3 h-3 shrink-0" />
             Mock average
           </div>
           <p className={`text-xl font-bold ${mockAvg !== null ? getScoreColor(mockAvg) : "text-foreground"}`}>

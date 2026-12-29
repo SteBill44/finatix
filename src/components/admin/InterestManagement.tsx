@@ -157,7 +157,7 @@ const InterestManagement = () => {
           {Object.entries(courseSummary).slice(0, 4).map(([course, count]) => (
             <div key={course} className="bg-secondary/50 rounded-lg p-4 text-center">
               <p className="text-2xl font-bold text-foreground">{count}</p>
-              <p className="text-xs text-muted-foreground line-clamp-1">{course}</p>
+              <p className="text-xs text-muted-foreground break-words">{course}</p>
             </div>
           ))}
         </div>

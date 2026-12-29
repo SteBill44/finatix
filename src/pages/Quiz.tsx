@@ -3,6 +3,7 @@ import PassStatus from "@/components/quiz/PassStatus";
 import { trackEvent } from "@/lib/analytics";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { useBottomBar } from "@/hooks/useBottomBar";
 import Layout from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,6 +32,7 @@ import {
 
 
 const Quiz = () => {
+  const actionBarRef = useBottomBar("action");
   const { quizId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -273,8 +275,10 @@ const Quiz = () => {
         </div>
       </div>
 
+      {/* Room for the cookie banner, so it never covers the end of the page. */}
+      <div aria-hidden="true" className="cookie-banner-spacer shrink-0" />
       {/* Sticky bottom navigation */}
-      <footer className="sticky bottom-0 z-40 bg-background/95 backdrop-blur-sm border-t border-border safe-area-bottom">
+      <footer ref={actionBarRef} className="sticky bottom-0 z-40 bg-background/95 backdrop-blur-sm border-t border-border safe-area-bottom">
         <div className="container mx-auto px-4 py-3 max-w-3xl space-y-3">
           <QuestionProgressGrid
             total={questions.length}

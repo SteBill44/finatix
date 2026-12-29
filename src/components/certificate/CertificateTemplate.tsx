@@ -260,7 +260,7 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
 
               <div className="flex flex-col items-center flex-1">
                 <span
-                  className={`font-medium text-gray-700 font-mono truncate max-w-full ${
+                  className={`font-medium text-gray-700 font-mono break-all text-center max-w-full ${
                     isEmbed ? "text-[8px] mb-0.5" : "text-[6px] sm:text-[8px] md:text-[10px] mb-0.5 sm:mb-1"
                   }`}
                 >

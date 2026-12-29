@@ -314,7 +314,7 @@ export default function AnnouncementsManagement() {
                         <Badge variant="outline" className="text-xs">{a.target_audience}</Badge>
                         {!a.is_active && <Badge variant="secondary" className="text-xs">Inactive</Badge>}
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-1">{a.message}</p>
+                      <p className="text-xs text-muted-foreground break-words">{a.message}</p>
                       <p className="text-[10px] text-muted-foreground/60 mt-1">
                         Created {formatDistanceToNow(new Date(a.created_at), { addSuffix: true })}
                       </p>

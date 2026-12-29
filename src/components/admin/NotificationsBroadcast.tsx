@@ -266,7 +266,7 @@ export default function NotificationsBroadcast() {
                       {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground line-clamp-2">{n.message}</p>
+                  <p className="text-xs text-muted-foreground break-words">{n.message}</p>
                 </div>
               ))}
             </div>

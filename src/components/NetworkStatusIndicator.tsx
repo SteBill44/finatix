@@ -100,7 +100,7 @@ export function OfflineBanner() {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] bg-destructive text-destructive-foreground py-2 px-4 text-center text-sm lg:bottom-0 bottom-16">
+    <div className="above-action-bar fixed left-0 right-0 z-[100] bg-destructive text-destructive-foreground py-2 px-4 text-center text-sm">
       <div className="flex items-center justify-center gap-2">
         <CloudOff className="h-4 w-4" />
         <span>No internet connection. Some features may be unavailable.</span>

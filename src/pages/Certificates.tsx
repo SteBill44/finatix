@@ -216,7 +216,7 @@ const Certificates = () => {
                       <Award className="w-6 h-6 text-primary" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-foreground mb-1 truncate">
+                      <h3 className="font-semibold text-foreground mb-1 break-words">
                         {cleanCourseName(cert.course.title)}
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

@@ -138,10 +138,10 @@ const MockExamHistory: React.FC<MockExamHistoryProps> = ({ attempts, quizzes, co
             }}
             className="h-[150px]"
           >
-            <LineChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <LineChart data={trendData} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
               <XAxis dataKey="attempt" tick={{ fontSize: 10 }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} width={32} />
               <ChartTooltip
                 content={({ active, payload }) => {
                   if (active && payload?.length) {

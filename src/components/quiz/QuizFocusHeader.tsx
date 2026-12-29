@@ -29,7 +29,7 @@ const QuizFocusHeader = ({ title, exitTo, onExit, current, total, answered, righ
 
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border">
-      <div className="flex items-center gap-3 px-5 md:px-8 h-16">
+      <div className="flex items-center gap-3 px-3 sm:px-5 md:px-8 min-h-16 py-2">
         {exitTo ? (
           <Link to={exitTo} aria-label="Exit quiz" className={exitClasses}>
             <X className="w-5 h-5" />
@@ -42,13 +42,13 @@ const QuizFocusHeader = ({ title, exitTo, onExit, current, total, answered, righ
 
         <div className="hidden md:block mr-3 border-r border-border pr-5"><FinatixLogo size="sm" /></div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-foreground truncate">{title}</p>
+          <p className="text-sm font-semibold leading-snug text-foreground break-words">{title}</p>
           <p className="text-xs text-muted-foreground">
             Question {current} of {total}
           </p>
         </div>
 
-        {right && <div className="flex items-center gap-2 shrink-0">{right}</div>}
+        {right && <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 max-w-[55%]">{right}</div>}
       </div>
 
       <Progress value={progress} className="h-1 rounded-none" aria-label={`${Math.round(progress)}% complete`} />

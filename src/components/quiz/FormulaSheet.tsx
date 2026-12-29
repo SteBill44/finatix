@@ -12,8 +12,15 @@ interface FormulaSheetProps {
 }
 
 const FormulaSheet = ({ onClose, examLevel }: FormulaSheetProps) => {
-  const [position, setPosition] = useState({ x: window.innerWidth - 520, y: 80 });
-  const [size, setSize] = useState({ width: 500, height: 500 });
+  // Never wider or taller than the screen, so nothing sits off the edge on a phone.
+  const [size, setSize] = useState(() => ({
+    width: Math.min(500, window.innerWidth - 16),
+    height: Math.min(500, Math.max(240, window.innerHeight - 96)),
+  }));
+  const [position, setPosition] = useState(() => ({
+    x: Math.max(8, window.innerWidth - Math.min(500, window.innerWidth - 16) - 20),
+    y: Math.min(80, Math.max(8, window.innerHeight - 340)),
+  }));
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
@@ -38,8 +45,8 @@ const FormulaSheet = ({ onClose, examLevel }: FormulaSheetProps) => {
         const deltaX = e.clientX - resizeStart.current.x;
         const deltaY = e.clientY - resizeStart.current.y;
         setSize({
-          width: Math.max(350, Math.min(resizeStart.current.width + deltaX, window.innerWidth - position.x)),
-          height: Math.max(300, Math.min(resizeStart.current.height + deltaY, window.innerHeight - position.y)),
+          width: Math.max(Math.min(350, window.innerWidth - 16), Math.min(resizeStart.current.width + deltaX, window.innerWidth - position.x)),
+          height: Math.max(Math.min(300, window.innerHeight - 16), Math.min(resizeStart.current.height + deltaY, window.innerHeight - position.y)),
         });
       }
     };
@@ -65,8 +72,8 @@ const FormulaSheet = ({ onClose, examLevel }: FormulaSheetProps) => {
         const deltaX = touch.clientX - resizeStart.current.x;
         const deltaY = touch.clientY - resizeStart.current.y;
         setSize({
-          width: Math.max(350, Math.min(resizeStart.current.width + deltaX, window.innerWidth - position.x)),
-          height: Math.max(300, Math.min(resizeStart.current.height + deltaY, window.innerHeight - position.y)),
+          width: Math.max(Math.min(350, window.innerWidth - 16), Math.min(resizeStart.current.width + deltaX, window.innerWidth - position.x)),
+          height: Math.max(Math.min(300, window.innerHeight - 16), Math.min(resizeStart.current.height + deltaY, window.innerHeight - position.y)),
         });
       }
     };
@@ -144,7 +151,7 @@ const FormulaSheet = ({ onClose, examLevel }: FormulaSheetProps) => {
     return (
       <Card
         ref={cardRef}
-        className="w-80 p-4 shadow-2xl border-2 border-border bg-card fixed z-50"
+        className="fit-viewport w-80 overflow-y-auto p-4 shadow-2xl border-2 border-border bg-card fixed z-50"
         style={{ left: position.x, top: position.y }}
       >
         <div
@@ -173,7 +180,7 @@ const FormulaSheet = ({ onClose, examLevel }: FormulaSheetProps) => {
   return (
     <Card
       ref={cardRef}
-      className="shadow-2xl border-2 border-border bg-card fixed z-50 flex flex-col"
+      className="fit-viewport shadow-2xl border-2 border-border bg-card fixed z-50 flex flex-col"
       style={{ 
         left: position.x, 
         top: position.y,
@@ -217,12 +224,12 @@ const FormulaSheet = ({ onClose, examLevel }: FormulaSheetProps) => {
       </div>
 
       <Tabs defaultValue="formulae" className="flex-1 flex flex-col min-h-0">
-        <TabsList className="w-full rounded-none border-b flex-shrink-0">
-          <TabsTrigger value="formulae" className="flex-1">Formulae</TabsTrigger>
-          <TabsTrigger value="pv" className="flex-1">PV Table</TabsTrigger>
-          <TabsTrigger value="cpv" className="flex-1">Cumulative PV</TabsTrigger>
+        <TabsList className="w-full h-auto flex-wrap rounded-none border-b flex-shrink-0">
+          <TabsTrigger value="formulae" className="flex-1 whitespace-normal">Formulae</TabsTrigger>
+          <TabsTrigger value="pv" className="flex-1 whitespace-normal">PV Table</TabsTrigger>
+          <TabsTrigger value="cpv" className="flex-1 whitespace-normal">Cumulative PV</TabsTrigger>
           {["BA2", "P1", "P2", "F2"].includes(examLevel) && (
-            <TabsTrigger value="normal" className="flex-1">Normal Dist.</TabsTrigger>
+            <TabsTrigger value="normal" className="flex-1 whitespace-normal">Normal Dist.</TabsTrigger>
           )}
         </TabsList>
 
@@ -443,7 +450,8 @@ const P3Formulae = () => (
 const PresentValueTable = () => (
   <div className="text-xs">
     <h4 className="font-semibold mb-2">Present Value of $1 = (1+r)⁻ⁿ</h4>
-    <div className="overflow-x-auto">
+    <p className="mb-2 text-[11px] text-muted-foreground">Scroll sideways to see every rate. The period column stays in view.</p>
+    <div className="overflow-x-auto overscroll-x-contain rounded border border-border" role="region" aria-label="Table, scrolls sideways" tabIndex={0}>
       <table className="w-full border-collapse min-w-[800px]">
         <thead>
           <tr className="bg-secondary">
@@ -473,7 +481,8 @@ const CumulativePVTable = () => (
   <div className="text-xs">
     <h4 className="font-semibold mb-2">Cumulative PV of $1 per annum</h4>
     <p className="text-muted-foreground mb-2 text-[10px]">[1-(1+r)⁻ⁿ]/r</p>
-    <div className="overflow-x-auto">
+    <p className="mb-2 text-[11px] text-muted-foreground">Scroll sideways to see every rate. The period column stays in view.</p>
+    <div className="overflow-x-auto overscroll-x-contain rounded border border-border" role="region" aria-label="Table, scrolls sideways" tabIndex={0}>
       <table className="w-full border-collapse min-w-[800px]">
         <thead>
           <tr className="bg-secondary">

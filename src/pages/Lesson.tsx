@@ -328,7 +328,7 @@ const Lesson = () => {
         <Button
           variant="outline"
           size="icon"
-          className="fixed bottom-4 left-4 z-40 lg:hidden shadow-lg"
+          className="floating-safe-bottom fixed z-40 lg:hidden shadow-lg"
           aria-label="Open lesson list"
           onClick={() => setSidebarOpen(true)}
         >
@@ -518,7 +518,7 @@ const Lesson = () => {
                               {resource.title}
                             </h4>
                             {resource.description && (
-                              <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">
+                              <p className="text-sm text-muted-foreground break-words mt-0.5">
                                 {resource.description}
                               </p>
                             )}
@@ -644,6 +644,9 @@ const Lesson = () => {
           </div>
           </div>
         </div>
+        {/* Room for the floating lesson-list button and the cookie banner, so neither covers the last controls. */}
+        <div aria-hidden="true" className="h-16 shrink-0 lg:hidden" />
+        <div aria-hidden="true" className="cookie-banner-spacer shrink-0" />
       </div>
     </div>
   );

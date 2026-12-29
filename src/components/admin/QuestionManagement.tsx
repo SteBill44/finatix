@@ -352,7 +352,7 @@ const QuestionManagement = () => {
                             {questions[quiz.id].map((question, index) => (
                               <TableRow key={question.id}>
                                 <TableCell>{index + 1}</TableCell>
-                                <TableCell className="max-w-md truncate">{question.question}</TableCell>
+                                <TableCell className="min-w-[12rem] max-w-md break-words">{question.question}</TableCell>
                                 <TableCell>
                                   <Badge className={TYPE_BADGE_COLORS[question.question_type] || "bg-muted text-muted-foreground"}>
                                     {question.question_type.replace("_", " ")}

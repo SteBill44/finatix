@@ -64,14 +64,14 @@ describe("wrapSubtitle", () => {
 
   it("wraps onto multiple lines when text exceeds maxChars", () => {
     const result = wrapSubtitle("Strategy Process Analysis", 10, 2);
-    expect(result.length).toBeLessThanOrEqual(2);
-    expect(result.join(" ")).toContain("Strategy");
+    expect(result).toEqual(["Strategy", "Process", "Analysis"]);
   });
 
-  it("ellipsises the last line when text overflows maxLines", () => {
+  it("keeps the whole label, on extra lines, instead of ending it with an ellipsis", () => {
     const result = wrapSubtitle("one two three four five six seven", 5, 2);
-    expect(result.length).toBe(2);
-    expect(result[result.length - 1].endsWith("…")).toBe(true);
+    expect(result.join(" ")).toBe("one two three four five six seven");
+    expect(result.some((line) => line.includes("…"))).toBe(false);
+    expect(result.length).toBeGreaterThan(2);
   });
 });
 

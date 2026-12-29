@@ -73,7 +73,7 @@ export const MasteryRadar = ({
           </div>
         </div>
         {/* Legend pills */}
-        <div className="flex flex-col items-end gap-1.5 shrink-0 ml-2">
+        <div className="flex flex-col items-start gap-1.5 shrink-0 sm:items-end sm:ml-2">
           <div className="flex items-center gap-1.5">
             <span className="w-6 border-t-2 border-dashed border-muted-foreground/60 inline-block" />
             <span className="text-[10px] text-muted-foreground">75% target</span>
@@ -87,7 +87,7 @@ export const MasteryRadar = ({
 
       {hasRadarData ? (
         <>
-          <div className="w-full" style={{ height: isMobile ? 360 : 460 }}>
+          <div className="w-full" style={{ height: isMobile ? 400 : 460 }}>
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart
                 cx="50%"
@@ -97,7 +97,7 @@ export const MasteryRadar = ({
                 // The margin is where the wrapped area names sit, so none are clipped.
                 margin={
                   isMobile
-                    ? { top: 60, right: 78, bottom: 60, left: 78 }
+                    ? { top: 84, right: 86, bottom: 84, left: 86 }
                     : { top: 72, right: 120, bottom: 72, left: 120 }
                 }
               >

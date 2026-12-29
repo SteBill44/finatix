@@ -49,9 +49,9 @@ const CourseProgressRow = ({ enrollment }: CourseProgressRowProps) => {
         ) : isLoading ? (
           <Skeleton className="h-3 w-48 max-w-full" aria-label="Loading progress" />
         ) : (
-          <div className="flex items-center gap-3">
-            <Progress value={percentage} className="h-1.5 flex-1 max-w-[200px]" />
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Progress value={percentage} className="h-1.5 min-w-[4rem] flex-1 max-w-[200px]" />
+            <span className="text-xs text-muted-foreground">
               {completedLessons}/{totalLessons} · {percentage}%
             </span>
           </div>

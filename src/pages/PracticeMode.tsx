@@ -23,6 +23,7 @@ import {
   type ChapterNotes,
   type PracticeLessonLink,
 } from "@/lib/practiceSession";
+import { useBottomBar } from "@/hooks/useBottomBar";
 import Layout from "@/components/layout/Layout";
 import { ContentSkeleton } from "@/components/RouteLoader";
 import SEOHead from "@/components/SEOHead";
@@ -56,6 +57,7 @@ import {
 const DIFFICULTY_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 const PracticeMode = () => {
+  const actionBarRef = useBottomBar("action");
   const { courseSlug } = useParams<{ courseSlug: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -703,8 +705,10 @@ const PracticeMode = () => {
         </div>
       </div>
 
+      {/* Room for the cookie banner, so it never covers the end of the page. */}
+      <div aria-hidden="true" className="cookie-banner-spacer shrink-0" />
       {/* Sticky bottom action bar */}
-      <footer className="sticky bottom-0 z-40 bg-background/95 backdrop-blur-sm border-t border-border safe-area-bottom">
+      <footer ref={actionBarRef} className="sticky bottom-0 z-40 bg-background/95 backdrop-blur-sm border-t border-border safe-area-bottom">
         <div className="container mx-auto px-4 py-3 max-w-3xl flex items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
             Question {currentQuestionIndex + 1} of {questions.length}

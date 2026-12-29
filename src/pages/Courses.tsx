@@ -118,7 +118,7 @@ function CourseCard({
       <div className={`flex min-w-0 flex-1 flex-col ${view === "grid" ? "p-5" : ""}`}>
         <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">{view === "grid" ? <span className="exam-code">{code}</span> : <span>{formatLabel}</span>}{isCompleted ? <span className="flex items-center gap-1 font-medium text-success"><CheckCircle2 className="h-3 w-3" />Completed</span> : isEnrolled ? <span className="font-medium text-primary">Enrolled</span> : view === "grid" ? <span>{formatLabel}</span> : null}</div>
         <h3 className="text-base font-semibold leading-snug text-foreground group-hover:text-primary">{displayTitle(course.title, code)}</h3>
-        {summary && <p className={`mt-2 text-sm text-muted-foreground ${view === "grid" ? "line-clamp-3" : "line-clamp-2"}`}>{summary}</p>}
+        {summary && <p className="mt-2 break-words text-sm text-muted-foreground">{summary}</p>}
         {isEnrolled && totalLessons > 0 && <div className="mt-4"><div className="mb-2 flex justify-between text-xs text-muted-foreground"><span>{completedLessons}/{totalLessons} lessons</span><span>{progressPct}%</span></div><Progress value={progressPct} className="h-1" /></div>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5"><span className="text-sm font-semibold text-foreground">{isEnrolled ? "Continue" : priceNode}</span><ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary" aria-hidden="true" /></div>
       </div>
@@ -321,7 +321,7 @@ const Courses = () => {
 
               {/* Price filter */}
               <Select value={priceFilter} onValueChange={(v) => setPriceFilter(v as typeof priceFilter)}>
-                <SelectTrigger className="h-10 w-[110px] rounded-md text-xs">
+                <SelectTrigger className="min-h-10 w-[110px] rounded-md text-xs">
                   <SelectValue placeholder="Price" />
                 </SelectTrigger>
                 <SelectContent>
@@ -333,7 +333,7 @@ const Courses = () => {
 
               {/* Sort */}
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
-                <SelectTrigger className="h-10 w-[130px] rounded-md text-xs">
+                <SelectTrigger className="min-h-10 w-[130px] rounded-md text-xs">
                   <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" />
                   <SelectValue placeholder="Sort" />
                 </SelectTrigger>

@@ -137,7 +137,7 @@ const Navbar = () => {
                         {firstName?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-sm font-semibold max-w-[120px] truncate">
+                    <span className="text-sm font-semibold">
                       Account
                     </span>
                   </Button>
@@ -266,7 +266,7 @@ const Navbar = () => {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div id="mobile-navigation" className="lg:hidden py-4 border-t border-border animate-fade-up max-h-[70vh] overflow-y-auto">
+          <div id="mobile-navigation" className="mobile-menu-panel lg:hidden py-4 border-t border-border animate-fade-up">
             <div className="flex flex-col gap-2">
               {isAdmin && (
                 <Button asChild variant="destructive" className="w-full flex items-center gap-2"><Link to="/admin" onClick={() => setIsOpen(false)}>

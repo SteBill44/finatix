@@ -147,7 +147,7 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
             const enoughAnswers = area.attempted >= MIN_ANSWERS_FOR_PERCENT;
             return (
               <div key={area.index} className="space-y-1.5">
-                <div className="flex items-start justify-between gap-3 text-sm">
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-sm">
                   <span className="min-w-0 flex-1 break-words text-foreground">
                     {area.title}
                   </span>
@@ -162,7 +162,7 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
                     </div>
                   ) : (
                     // Too few answers for a percentage to mean anything yet.
-                    <span className="max-w-[55%] text-right text-xs text-muted-foreground">
+                    <span className="min-w-0 basis-full text-xs text-muted-foreground min-[400px]:basis-auto min-[400px]:max-w-[55%] min-[400px]:text-right">
                       {masteryStatus(area.attempted, area.correct, Number(area.mastery))}
                     </span>
                   )}

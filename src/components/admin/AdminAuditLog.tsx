@@ -65,7 +65,7 @@ export default function AdminAuditLog() {
             Track all administrative actions in the system
           </CardDescription>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Select value={entityTypeFilter} onValueChange={setEntityTypeFilter}>
             <SelectTrigger className="w-[140px]">
               <SelectValue placeholder="Filter by type" />
@@ -129,7 +129,7 @@ export default function AdminAuditLog() {
                         {log.entity_type}
                       </Badge>
                     </TableCell>
-                    <TableCell className="max-w-[300px] truncate">
+                    <TableCell className="min-w-[10rem] max-w-[300px] break-words">
                       {log.entity_name || log.entity_id || "-"}
                     </TableCell>
                     <TableCell className="text-right text-muted-foreground text-sm">
