@@ -56,3 +56,9 @@ export function quizProgressPercent(answered: number, total: number): number {
 export function quizExitPath(courseSlug: string | null | undefined): string {
   return courseSlug ? `/courses/${courseSlug}` : "/dashboard";
 }
+
+/** How much of a result ring is filled, from 0 (nothing right) to 1 (everything right). */
+export function ringFill(score: number, maxScore: number): number {
+  if (!(maxScore > 0) || !Number.isFinite(score)) return 0;
+  return Math.min(Math.max(score / maxScore, 0), 1);
+}

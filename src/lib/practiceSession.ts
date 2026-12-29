@@ -119,7 +119,7 @@ export function showDifficultyFilter(
 export interface PracticeLessonLink {
   id: string;
   title: string;
-  /** True when the question belongs to this lesson; false when matched by syllabus area. */
+  /** True when the question belongs to this lesson. Only such lessons are linked now. */
   isDirect: boolean;
 }
 
@@ -150,12 +150,35 @@ export function topicLabel(topic: string | null | undefined): string | null {
 
 export interface LessonRevisitRow extends LessonMasteryLike {
   lesson_title?: string | null;
+  questions_correct?: number | null;
 }
 
 export interface TopicMasteryLike {
   source_topic: string;
   questions_attempted: number;
+  questions_correct?: number | null;
   mastery_score: number;
+}
+
+/** Below this many answered questions a percentage says too little to show. */
+export const MIN_ANSWERS_FOR_PERCENT = 5;
+
+/**
+ * How a mastery figure is shown. With only a few answers the smoothed score
+ * (40% after 0 of 1, 60% after 1 of 1) reads as a verdict it is not, so the
+ * plain count is shown until there are enough answers for a percentage.
+ * The stored score and the question selection are not affected.
+ */
+export function masteryStatus(
+  attempted: number | null | undefined,
+  correct: number | null | undefined,
+  score: number | null | undefined,
+): string {
+  const total = Math.max(0, Math.trunc(Number(attempted) || 0));
+  const right = Math.min(total, Math.max(0, Math.trunc(Number(correct) || 0)));
+  if (total === 0) return "Not practised yet";
+  if (total < MIN_ANSWERS_FOR_PERCENT) return `${right} of ${total} correct · Building a picture`;
+  return `${Math.round(Number(score) || 0)}% (${right} of ${total})`;
 }
 
 export interface RevisitItem {
@@ -164,41 +187,133 @@ export interface RevisitItem {
   title: string;
   /** Mastery as a percentage. */
   score: number;
+  /** Distinct questions answered, and how many of them were right last time. */
+  attempted: number;
+  correct: number;
   /** Set for lessons, which can be opened; textbook chapters have no page of their own. */
   lessonId: string | null;
 }
 
 /**
  * Practised lessons and textbook-chapter topics below the strength line, in
- * one list, lowest mastery first.
+ * one list, lowest mastery first. With fewer than five answers an entry is
+ * only listed when at least one of them was wrong.
  */
 export function revisitItems(
   lessons: LessonRevisitRow[] | null | undefined,
   topics: TopicMasteryLike[] | null | undefined,
   limit = 5,
 ): RevisitItem[] {
-  const weak = (attempted: number, score: number) => attempted > 0 && Number(score) < STRENGTH_THRESHOLD;
+  const weak = (attempted: number, correct: number, score: number) =>
+    attempted > 0 &&
+    Number(score) < STRENGTH_THRESHOLD &&
+    (attempted >= MIN_ANSWERS_FOR_PERCENT || correct < attempted);
   const items: RevisitItem[] = [
-    ...(lessons ?? [])
-      .filter((l) => weak(l.questions_attempted, l.mastery_score))
-      .map((l) => ({
-        kind: "lesson" as const,
-        key: `lesson:${l.lesson_id}`,
-        title: l.lesson_title?.trim() || "Lesson",
-        score: Number(l.mastery_score),
-        lessonId: l.lesson_id,
-      })),
+    ...(lessons ?? []).map((l) => ({
+      kind: "lesson" as const,
+      key: `lesson:${l.lesson_id}`,
+      title: l.lesson_title?.trim() || "Lesson",
+      score: Number(l.mastery_score),
+      attempted: Number(l.questions_attempted) || 0,
+      correct: Number(l.questions_correct) || 0,
+      lessonId: l.lesson_id,
+    })),
     ...(topics ?? [])
-      .filter((t) => t.source_topic?.trim() && weak(t.questions_attempted, t.mastery_score))
+      .filter((t) => t.source_topic?.trim())
       .map((t) => ({
         kind: "topic" as const,
         key: `topic:${t.source_topic.trim()}`,
         title: t.source_topic.trim(),
         score: Number(t.mastery_score),
+        attempted: Number(t.questions_attempted) || 0,
+        correct: Number(t.questions_correct) || 0,
         lessonId: null,
       })),
   ];
   return items
+    .filter((i) => weak(i.attempted, i.correct, i.score))
     .sort((a, b) => a.score - b.score || a.title.localeCompare(b.title) || a.key.localeCompare(b.key))
     .slice(0, limit);
+}
+
+export interface ReviewNextItem {
+  kind: "lesson" | "topic";
+  key: string;
+  title: string;
+  /** Set for lessons, which can be opened. */
+  lessonId: string | null;
+  missedThisSession: boolean;
+  /** One line saying where the student stands, e.g. "Missed in this session · 1 of 2 correct · Building a picture". */
+  status: string;
+}
+
+export const MISSED_THIS_SESSION = "Missed in this session";
+
+/**
+ * The single "What to review next" list for the end of a session: what was
+ * missed in the session first, then other weak lessons and textbook chapters,
+ * each shown once.
+ */
+export function reviewNextItems(input: {
+  lessons?: LessonRevisitRow[] | null;
+  topics?: TopicMasteryLike[] | null;
+  missedLessons?: Array<Pick<PracticeLessonLink, "id" | "title">> | null;
+  missedTopics?: string[] | null;
+  limit?: number;
+}): ReviewNextItem[] {
+  const limit = input.limit ?? 6;
+  const lessonRows = new Map((input.lessons ?? []).map((l) => [l.lesson_id, l]));
+  const topicRows = new Map(
+    (input.topics ?? []).filter((t) => t.source_topic?.trim()).map((t) => [t.source_topic.trim(), t]),
+  );
+  const missedStatus = (row?: { questions_attempted: number; questions_correct?: number | null; mastery_score: number }) =>
+    row && Number(row.questions_attempted) > 0
+      ? `${MISSED_THIS_SESSION} · ${masteryStatus(row.questions_attempted, row.questions_correct, row.mastery_score)}`
+      : MISSED_THIS_SESSION;
+
+  const result: ReviewNextItem[] = [];
+  const seen = new Set<string>();
+  const add = (item: ReviewNextItem) => {
+    if (seen.has(item.key)) return;
+    seen.add(item.key);
+    result.push(item);
+  };
+
+  for (const lesson of input.missedLessons ?? []) {
+    if (!lesson?.id) continue;
+    const row = lessonRows.get(lesson.id);
+    add({
+      kind: "lesson",
+      key: `lesson:${lesson.id}`,
+      title: lesson.title?.trim() || row?.lesson_title?.trim() || "Lesson",
+      lessonId: lesson.id,
+      missedThisSession: true,
+      status: missedStatus(row),
+    });
+  }
+  for (const raw of input.missedTopics ?? []) {
+    const topic = raw?.trim();
+    if (!topic) continue;
+    add({
+      kind: "topic",
+      key: `topic:${topic}`,
+      title: topic,
+      lessonId: null,
+      missedThisSession: true,
+      status: missedStatus(topicRows.get(topic)),
+    });
+  }
+
+  for (const item of revisitItems(input.lessons, input.topics, Number.POSITIVE_INFINITY)) {
+    if (result.length >= limit) break;
+    add({
+      kind: item.kind,
+      key: item.key,
+      title: item.title,
+      lessonId: item.lessonId,
+      missedThisSession: false,
+      status: masteryStatus(item.attempted, item.correct, item.score),
+    });
+  }
+  return result;
 }

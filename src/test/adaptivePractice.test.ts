@@ -433,7 +433,8 @@ describe("practice screen wiring", () => {
   });
 
   it("does not mark options right or wrong without knowing the answer", () => {
-    expect(page).toMatch(/showResult=\{false\}/);
+    expect(read("src/components/quiz/PracticeQuestionCard.tsx")).toMatch(/showResult=\{false\}/);
+    expect(page).toContain("<PracticeQuestionCard");
   });
 });
 
@@ -641,5 +642,6 @@ describe("textbook-chapter topic mastery", () => {
     expect(read("src/hooks/useSyllabusMastery.ts")).toContain('queryKey: ["topic-mastery", courseId, user?.id]');
     expect(read("supabase/functions/delete-account/index.ts")).toContain('"user_topic_mastery"');
     expect(page).toContain("Lessons and topics to revisit");
+    expect(page).toContain("What to review next");
   });
 });

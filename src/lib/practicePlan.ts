@@ -2,7 +2,8 @@
  * Reference model of the adaptive-practice rules.
  *
  * The rules themselves run in the database (see
- * drizzle/migrations/0009_adaptive_practice_improvements.sql): smoothed
+ * drizzle/migrations/0009_adaptive_practice_improvements.sql and, for the
+ * interactive mix, 0011_practice_live_testing_fixes.sql): smoothed
  * mastery, area weighting, slot allocation and spaced-review ordering. This
  * module states the same rules in plain TypeScript so they can be unit tested
  * and so the app can explain a session; src/test/adaptivePractice.test.ts
@@ -25,7 +26,26 @@ export const COOLDOWN_HOURS = 24;
 export const MISSED_RETRY_HOURS = 4;
 export const OLD_CORRECT_DAYS = 7;
 
+/** Sessions this long or longer aim for a share of interactive questions. */
+export const INTERACTIVE_MIN_SESSION = 5;
+/** Up to this share of a session prefers interactive questions. */
+export const INTERACTIVE_SHARE = 0.2;
+/** Question types that count as interactive (hotspots need an image, so they are not pushed). */
+export const INTERACTIVE_TYPES = ["drag_drop", "multiple_response", "number_entry"] as const;
+/** Only due or unseen interactive questions (review tiers 1 to 3) are swapped in. */
+export const INTERACTIVE_MAX_TIER = 3;
+
 const HOUR = 3_600_000;
+
+export function isInteractiveType(questionType: string | null | undefined): boolean {
+  return (INTERACTIVE_TYPES as readonly string[]).includes(questionType ?? "multiple_choice");
+}
+
+/** How many slots of a session prefer interactive questions: 1 for 5-9, 2 for 10-14, 4 for 20, 10 for 50. */
+export function interactiveSlots(count: number | null | undefined): number {
+  const n = clampQuestionCount(count);
+  return n >= INTERACTIVE_MIN_SESSION ? Math.floor(n * INTERACTIVE_SHARE) : 0;
+}
 
 export function clampQuestionCount(count: number | null | undefined): number {
   const n = count === null || count === undefined || !Number.isFinite(count) ? 10 : Math.trunc(count);
@@ -122,13 +142,16 @@ export interface CandidateQuestion {
   lastCorrect: boolean | null;
   lastAt: Date | null;
   wrongCount: number;
+  /** Drag-and-drop, select-all-that-apply or number-entry. */
+  interactive?: boolean;
 }
 
 /**
  * Picks a session's questions: each area's allocation first (missed and due,
  * then unseen, then older correct ones), then other questions outside the
  * cooldown, and recently answered ones only if the session is still short.
- * Returns the ids in pick order; `random` breaks ties.
+ * In sessions of five or more, up to a fifth of the slots then prefer
+ * interactive questions. Returns the ids in pick order; `random` breaks ties.
  */
 export function selectQuestions(
   pool: CandidateQuestion[],
@@ -174,5 +197,42 @@ export function selectQuestions(
       (weights.get(b.area) ?? 0) - (weights.get(a.area) ?? 0) ||
       a.jitter - b.jitter,
   );
-  return ranked.slice(0, n).map((q) => q.id);
+  const chosen = ranked.slice(0, n);
+
+  // Interactive mix: while the session is short of its interactive share,
+  // swap the lowest-priority multiple-choice pick in an area for a due or
+  // unseen interactive question from the same area. The area split is kept
+  // and a higher review priority is never displaced.
+  let need = interactiveSlots(n) - chosen.filter((q) => q.interactive).length;
+  if (need > 0) {
+    const chosenIds = new Set(chosen.map((q) => q.id));
+    const swaps: Array<{ incoming: (typeof ranked)[number]; outgoingId: string }> = [];
+    for (const area of byArea.keys()) {
+      const incoming = ranked
+        .filter((q) => q.area === area && q.interactive && q.tier <= INTERACTIVE_MAX_TIER && !chosenIds.has(q.id))
+        .sort((a, b) => a.tier - b.tier || a.rank - b.rank);
+      const outgoing = chosen
+        .filter((q) => q.area === area && !q.interactive)
+        .sort((a, b) => b.pass - a.pass || b.tier - a.tier || b.rank - a.rank);
+      incoming.forEach((q, i) => {
+        const out = outgoing[i];
+        if (out && out.tier >= q.tier) swaps.push({ incoming: q, outgoingId: out.id });
+      });
+    }
+    swaps.sort(
+      (a, b) =>
+        a.incoming.tier - b.incoming.tier ||
+        (weights.get(b.incoming.area) ?? 0) - (weights.get(a.incoming.area) ?? 0) ||
+        a.incoming.jitter - b.incoming.jitter,
+    );
+    for (const swap of swaps) {
+      if (need <= 0) break;
+      const at = chosen.findIndex((q) => q.id === swap.outgoingId);
+      if (at < 0) continue;
+      chosen[at] = swap.incoming;
+      need--;
+    }
+  }
+
+  return chosen.map((q) => q.id);
 }

@@ -14,6 +14,8 @@ import { useAuth } from "@/contexts/auth-context";
 import { toast } from "sonner";
 import QuestionRenderer, { Answer } from "@/components/quiz/QuestionRenderer";
 import { isAnswerCorrect } from "@/components/quiz/questionScoring";
+import ScoreRing from "@/components/quiz/ScoreRing";
+import { questionTypeHint, withAnswer } from "@/lib/questionAnswers";
 import QuizFocusHeader from "@/components/quiz/QuizFocusHeader";
 import QuestionProgressGrid from "@/components/quiz/QuestionProgressGrid";
 import {
@@ -107,10 +109,8 @@ const Quiz = () => {
 
   const handleAnswerChange = (answer: Answer) => {
     if (submitted) return;
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [currentQuestion]: answer,
-    }));
+    // An emptied answer (nothing ticked, a blank number) counts as unanswered.
+    setSelectedAnswers((prev) => withAnswer(prev, currentQuestion, answer));
   };
 
   const handleSubmit = async () => {
@@ -204,9 +204,7 @@ const Quiz = () => {
               </h1>
               <p className="text-muted-foreground mb-6">{quiz.title}</p>
 
-              <div className="w-32 h-32 mx-auto mb-6 rounded-full border-2 border-border flex items-center justify-center">
-                <span className="text-4xl font-bold text-foreground">{percentage}%</span>
-              </div>
+              <ScoreRing score={score} maxScore={questions.length} quizType={quiz.quiz_type} courseSlug={courseSlug} />
               <h2 className="text-2xl font-bold text-foreground mb-2">
                 You scored {score} out of {questions.length}
               </h2>
@@ -260,9 +258,6 @@ const Quiz = () => {
       <div className="flex-1 overflow-y-auto">
         <div className="container mx-auto px-5 md:px-8 py-8 lg:py-12 max-w-3xl">
           <div key={currentQuestion} className="animate-fade-in">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3 capitalize">
-              {question.question_type.replace('_', ' ')}
-            </p>
             <h2 className="text-xl md:text-2xl font-medium text-foreground mb-8 leading-snug">
               {question.question}
             </h2>

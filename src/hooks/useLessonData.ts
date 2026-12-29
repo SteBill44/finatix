@@ -183,14 +183,21 @@ export const useLastAccessedLesson = () => {
 };
 
 export const useCourseProgress = (courseId: string) => {
-  const { data: lessons } = useLessons(courseId);
-  const { data: progress } = useLessonProgress(courseId);
+  const lessonsQuery = useLessons(courseId);
+  const progressQuery = useLessonProgress(courseId);
+  const lessons = lessonsQuery.data;
+  const progress = progressQuery.data;
+
+  // Until both the lesson list and the student's progress have arrived, the
+  // totals are unknown: screens show a placeholder rather than "0/0 lessons".
+  const isLoading =
+    (lessons === undefined && !lessonsQuery.isError) || (progress === undefined && !progressQuery.isError);
 
   const totalLessons = lessons?.length ?? 0;
   const completedLessons = progress?.filter((p) => p.completed).length ?? 0;
   const percentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
-  return { totalLessons, completedLessons, percentage };
+  return { totalLessons, completedLessons, percentage, isLoading };
 };
 
 export const useMarkLessonComplete = () => {

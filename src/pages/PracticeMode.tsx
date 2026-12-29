@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   useAdaptivePracticeQuestions,
@@ -15,7 +15,7 @@ import {
   difficultiesWithQuestions,
   lessonLinkLabel,
   practiceEmptyState,
-  revisitItems,
+  reviewNextItems,
   showDifficultyFilter,
   topicLabel,
   type PracticeLessonLink,
@@ -28,7 +28,9 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import QuestionRenderer, { Answer } from "@/components/quiz/QuestionRenderer";
+import type { Answer } from "@/components/quiz/QuestionRenderer";
+import PracticeQuestionCard from "@/components/quiz/PracticeQuestionCard";
+import { isAnswerReady } from "@/lib/questionAnswers";
 import QuizFocusHeader from "@/components/quiz/QuizFocusHeader";
 import SyllabusMasteryCard from "@/components/course/SyllabusMasteryCard";
 import { 
@@ -52,6 +54,7 @@ const DIFFICULTY_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" } as co
 const PracticeMode = () => {
   const { courseSlug } = useParams<{ courseSlug: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // State
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -143,15 +146,25 @@ const PracticeMode = () => {
   const { data: lessonMastery } = useLessonMastery(course?.id);
   // Textbook-chapter topics, for questions that have no lesson of their own.
   const { data: topicMastery } = useTopicMastery(course?.id);
-  const toRevisit = revisitItems(lessonMastery, topicMastery);
+  // On the setup screen: weak lessons and chapters. After a session: the same
+  // list with what was missed in the session first, each entry shown once.
+  const toRevisit = reviewNextItems({ lessons: lessonMastery, topics: topicMastery });
+  const reviewNext = reviewNextItems({
+    lessons: lessonMastery,
+    topics: topicMastery,
+    missedLessons,
+    missedTopics,
+  });
 
   // Submit answer mutation
   const submitAnswer = useSubmitPracticeAnswer();
 
   const currentQuestion = questions[currentQuestionIndex];
+  // The same rule for every question type: something complete enough to mark.
+  const canSubmit = !!currentQuestion && isAnswerReady(currentQuestion, selectedAnswer);
 
   const handleAnswerSubmit = async () => {
-    if (!currentQuestion || selectedAnswer === null || !course?.id || submitAnswer.isPending) return;
+    if (!currentQuestion || !canSubmit || selectedAnswer === null || !course?.id || submitAnswer.isPending) return;
 
     setSubmitError(false);
     try {
@@ -213,7 +226,16 @@ const PracticeMode = () => {
     setSessionStats({ correct: 0, total: 0 });
   };
 
+  // Leaving a session, early or at the end: the answers given so far are
+  // already saved, so every figure built from them is read again.
+  const refreshPracticeStats = () => {
+    for (const key of ["question-attempt-stats", "syllabus-mastery", "lesson-mastery", "topic-mastery"]) {
+      queryClient.invalidateQueries({ queryKey: [key] });
+    }
+  };
+
   const handleRestartSession = () => {
+    refreshPracticeStats();
     setSessionStarted(false);
     setCurrentQuestionIndex(0);
     resetQuestionState();
@@ -222,37 +244,44 @@ const PracticeMode = () => {
 
   const lessonPath = (lessonId: string) => `/courses/${course?.id}/lesson/${lessonId}`;
 
-  // Weak lessons and textbook chapters in one list, lowest mastery first.
-  const revisitList =
-    toRevisit.length > 0 ? (
+  // One list of lessons and textbook chapters, each shown once with where the student stands.
+  const reviewList = (items: typeof reviewNext, heading: string, intro: string) =>
+    items.length > 0 ? (
       <>
-        <h2 className="font-semibold text-foreground">Lessons and topics to revisit</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Based on the questions you have answered, lowest score first.
-        </p>
+        <h2 className="font-semibold text-foreground">{heading}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{intro}</p>
         <ul className="mt-4 space-y-3">
-          {toRevisit.map((item) => (
-                    <li key={item.key} className="flex items-start justify-between gap-3 text-sm">
-                      {item.lessonId ? (
-                        <Link
-                          to={lessonPath(item.lessonId)}
-                          className="min-w-0 break-words font-medium text-foreground underline-offset-4 hover:underline"
-                        >
-                          {item.title}
-                        </Link>
-                      ) : (
-                        <span className="min-w-0 break-words font-medium text-foreground">
-                          {topicLabel(item.title)}
-                        </span>
-                      )}
-                      <span className="shrink-0 tabular-nums text-muted-foreground">
-                        {Math.round(item.score)}%
-                      </span>
-                    </li>
+          {items.map((item) => (
+            <li key={item.key} className="flex items-start gap-2 text-sm">
+              {item.kind === "lesson" ? (
+                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              ) : (
+                <BookMarked className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              )}
+              <div className="min-w-0">
+                {item.lessonId ? (
+                  <Link
+                    to={lessonPath(item.lessonId)}
+                    className="break-words font-medium text-foreground underline underline-offset-4"
+                  >
+                    {item.title}
+                  </Link>
+                ) : (
+                  <span className="break-words font-medium text-foreground">{topicLabel(item.title)}</span>
+                )}
+                <p className="text-muted-foreground">{item.status}</p>
+              </div>
+            </li>
           ))}
         </ul>
       </>
     ) : null;
+
+  const revisitList = reviewList(
+    toRevisit,
+    "Lessons and topics to revisit",
+    "Based on the questions you have answered, weakest first.",
+  );
 
   if (courseLoading) {
     return (
@@ -499,37 +528,24 @@ const PracticeMode = () => {
               <Progress value={percentage} className="h-3" />
             </div>
 
-            {(missedLessons.length > 0 || missedTopics.length > 0) && (
+            {reviewNext.length > 0 && (
               <div className="mb-6 rounded-lg border border-border p-4 text-left">
-                <h3 className="font-medium text-foreground">Lessons and topics to review from this session</h3>
-                <ul className="mt-3 space-y-2 text-sm">
-                  {missedTopics.map((topic) => (
-                    <li key={topic} className="flex items-start gap-2 break-words text-foreground">
-                      <BookMarked className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                      {topicLabel(topic)}
-                    </li>
-                  ))}
-                  {missedLessons.map((lesson) => (
-                    <li key={lesson.id}>
-                      <Link
-                        to={lessonPath(lesson.id)}
-                        className="inline-flex items-start gap-2 break-words text-foreground underline-offset-4 hover:underline"
-                      >
-                        <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        {lessonLinkLabel(lesson)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {reviewList(
+                  reviewNext,
+                  "What to review next",
+                  "What you missed in this session comes first, then your weakest lessons and chapters.",
+                )}
               </div>
             )}
 
-            {revisitList && (
-              <div className="mb-6 rounded-lg border border-border p-4 text-left">{revisitList}</div>
-            )}
-
             <div className="flex flex-wrap gap-4 justify-center">
-              <Button variant="outline" onClick={() => navigate(`/courses/${courseSlug}`)}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  refreshPracticeStats();
+                  navigate(`/courses/${courseSlug}`);
+                }}
+              >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Course
               </Button>
@@ -557,6 +573,8 @@ const PracticeMode = () => {
         onExit={handleRestartSession}
         current={currentQuestionIndex + 1}
         total={questions.length}
+        // Answered so far, so the bar starts at 0% on the first question.
+        answered={sessionStats.total}
         right={
           <Badge variant="outline" className="gap-1">
             <CheckCircle2 className="h-3.5 w-3.5 text-success" />
@@ -586,22 +604,11 @@ const PracticeMode = () => {
               {canFilterDifficulty && <Badge variant="outline">{currentQuestion.difficulty_level}</Badge>}
             </div>
 
-            {/* Question */}
-            <QuestionRenderer
-              question={{
-                ...currentQuestion,
-                correct_answer: 0,
-                explanation: undefined,
-                options: currentQuestion.options || [],
-                correct_answers: undefined,
-                number_answer: undefined,
-                number_tolerance: undefined,
-              }}
+            {/* Question wording, then the way to answer it */}
+            <PracticeQuestionCard
+              question={currentQuestion}
               answer={selectedAnswer}
               onAnswerChange={(answer) => setSelectedAnswer(answer)}
-              // The correct answer is never sent to the browser, so the options
-              // must not be marked right or wrong; the banner below gives the result.
-              showResult={false}
               disabled={showResult || submitAnswer.isPending}
             />
 
@@ -678,7 +685,7 @@ const PracticeMode = () => {
           {!showResult ? (
             <Button
               onClick={handleAnswerSubmit}
-              disabled={selectedAnswer === null || submitAnswer.isPending}
+              disabled={!canSubmit || submitAnswer.isPending}
             >
               {submitAnswer.isPending ? "Checking…" : submitError ? "Try again" : "Submit Answer"}
             </Button>

@@ -8,6 +8,7 @@ import {
   useQuestionAttemptStats 
 } from "@/hooks/useSyllabusMastery";
 import { summarisePractice, classifyAreas } from "@/lib/practiceStats";
+import { MIN_ANSWERS_FOR_PERCENT, masteryStatus } from "@/lib/practiceSession";
 import { Target, TrendingUp, Brain, BarChart3 } from "lucide-react";
 
 interface SyllabusMasteryCardProps {
@@ -143,25 +144,35 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
           <h4 className="text-sm font-medium text-foreground">By Syllabus Area</h4>
           {areasWithMastery.map((area) => {
             const level = getMasteryLevel(Number(area.mastery));
+            const enoughAnswers = area.attempted >= MIN_ANSWERS_FOR_PERCENT;
             return (
               <div key={area.index} className="space-y-1.5">
                 <div className="flex items-start justify-between gap-3 text-sm">
                   <span className="min-w-0 flex-1 break-words text-foreground">
                     {area.title}
                   </span>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className={`font-medium ${level.color}`}>
-                      {Math.round(Number(area.mastery))}%
+                  {enoughAnswers ? (
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className={`font-medium ${level.color}`}>
+                        {Math.round(Number(area.mastery))}%
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        ({area.correct} of {area.attempted})
+                      </span>
+                    </div>
+                  ) : (
+                    // Too few answers for a percentage to mean anything yet.
+                    <span className="max-w-[55%] text-right text-xs text-muted-foreground">
+                      {masteryStatus(area.attempted, area.correct, Number(area.mastery))}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      ({area.attempted} Qs)
-                    </span>
-                  </div>
+                  )}
                 </div>
-                <Progress 
-                  value={Number(area.mastery)} 
-                  className="h-2" 
-                />
+                {enoughAnswers && (
+                  <Progress
+                    value={Number(area.mastery)}
+                    className="h-2"
+                  />
+                )}
               </div>
             );
           })}

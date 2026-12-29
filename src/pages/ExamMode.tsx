@@ -15,6 +15,8 @@ import FormulaSheet from "@/components/quiz/FormulaSheet";
 import FocusMonitor from "@/components/quiz/FocusMonitor";
 import QuestionRenderer, { Answer } from "@/components/quiz/QuestionRenderer";
 import { isAnswerCorrect } from "@/components/quiz/questionScoring";
+import ScoreRing from "@/components/quiz/ScoreRing";
+import { withAnswer } from "@/lib/questionAnswers";
 import {
   CheckCircle,
   XCircle,
@@ -191,10 +193,8 @@ const ExamMode = () => {
 
   const handleAnswerChange = (answer: Answer) => {
     if (submitted) return;
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [currentQuestion]: answer,
-    }));
+    // An emptied answer (nothing ticked, a blank number) counts as unanswered.
+    setSelectedAnswers((prev) => withAnswer(prev, currentQuestion, answer));
   };
 
   const handleNext = () => {
@@ -271,9 +271,12 @@ const ExamMode = () => {
         <div className="container mx-auto px-4 py-12 max-w-4xl">
           {/* Score Card */}
           <Card className="p-8 text-center mb-8">
-            <div className="w-32 h-32 mx-auto mb-6 rounded-full border-2 border-border flex items-center justify-center">
-              <span className="text-4xl font-bold text-foreground">{percentage}%</span>
-            </div>
+            <ScoreRing
+              score={score}
+              maxScore={questions.length}
+              quizType={quiz.quiz_type}
+              courseSlug={(quiz as { courses?: { slug?: string | null } | null }).courses?.slug}
+            />
             <h2 className="text-2xl font-bold text-foreground mb-2">
               You scored {score} out of {questions.length}
             </h2>
@@ -326,9 +329,6 @@ const ExamMode = () => {
                           <Flag className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                         )}
                       </div>
-                      <span className="text-xs text-muted-foreground capitalize">
-                        {q.question_type.replace('_', ' ')}
-                      </span>
                     </div>
                   </div>
                   <div className="ml-9">
@@ -461,9 +461,7 @@ const ExamMode = () => {
                   {question.question}
                 </h2>
               </div>
-              <p className="text-xs text-muted-foreground mb-6 capitalize">
-                {question.question_type.replace('_', ' ')}
-              </p>
+              <div className="mb-6" />
 
               <QuestionRenderer
                 question={question}

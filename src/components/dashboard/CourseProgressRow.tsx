@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Progress } from "@/components/ui/progress";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Play, CheckCircle, ArrowRight } from "lucide-react";
-import { useLessons, useLessonProgress } from "@/hooks/useStudentProgress";
+import { useCourseProgress } from "@/hooks/useStudentProgress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { courseActionLabel } from "@/lib/courseProgress";
 
 interface CourseProgressRowProps {
@@ -22,16 +23,11 @@ interface CourseProgressRowProps {
 }
 
 const CourseProgressRow = ({ enrollment }: CourseProgressRowProps) => {
-  const { data: lessons } = useLessons(enrollment.course_id);
-  const { data: progress } = useLessonProgress(enrollment.course_id);
-
-  const totalLessons = lessons?.length || 0;
-  const completedLessons = progress?.filter((p) => p.completed).length || 0;
-  const percentage =
-    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const { totalLessons, completedLessons, percentage, isLoading } = useCourseProgress(enrollment.course_id);
   const isCompleted = enrollment.completed_at !== null;
   // "Start" until a first lesson is done, "Review" once the course is finished.
-  const actionLabel = courseActionLabel(percentage, isCompleted);
+  // While the totals load the label is not yet known, so it stays neutral.
+  const actionLabel = isLoading && !isCompleted ? "Open" : courseActionLabel(percentage, isCompleted);
 
   return (
     <Link
@@ -48,15 +44,17 @@ const CourseProgressRow = ({ enrollment }: CourseProgressRowProps) => {
             <CheckCircle className="mt-0.5 w-3.5 h-3.5 text-accent flex-shrink-0" />
           )}
         </div>
-        {!isCompleted ? (
+        {isCompleted ? (
+          <span className="text-xs text-accent font-medium">Completed</span>
+        ) : isLoading ? (
+          <Skeleton className="h-3 w-48 max-w-full" aria-label="Loading progress" />
+        ) : (
           <div className="flex items-center gap-3">
             <Progress value={percentage} className="h-1.5 flex-1 max-w-[200px]" />
             <span className="text-xs text-muted-foreground whitespace-nowrap">
               {completedLessons}/{totalLessons} · {percentage}%
             </span>
           </div>
-        ) : (
-          <span className="text-xs text-accent font-medium">Completed</span>
         )}
       </div>
       <span className={buttonVariants({ size: "sm", variant: isCompleted ? "outline" : "default", className: "gap-1.5 flex-shrink-0" })}>

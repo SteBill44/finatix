@@ -2585,6 +2585,7 @@ export type Database = {
         }
         Returns: number
       }
+      shuffle_and_strip_drag_items: { Args: { p_items: Json }; Returns: Json }
       smoothed_mastery: {
         Args: {
           p_all_correct: number

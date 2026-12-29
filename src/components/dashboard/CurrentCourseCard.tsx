@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Play, ArrowRight, Target, FileQuestion, GraduationCap } from "lucide-react";
 import { useCourseProgress, useQuizAttempts } from "@/hooks/useStudentProgress";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
@@ -51,7 +52,7 @@ const CurrentCourseCard = ({
   nextLessonTitle,
 }: Props) => {
   const navigate = useNavigate();
-  const { completedLessons, totalLessons, percentage } = useCourseProgress(courseId);
+  const { completedLessons, totalLessons, percentage, isLoading: progressLoading } = useCourseProgress(courseId);
   const { data: readiness } = useReadinessScore(courseId);
   const { data: quizAttempts } = useQuizAttempts();
   const { data: quizzes } = useQuizzes(courseId);
@@ -74,6 +75,29 @@ const CurrentCourseCard = ({
   const handleContinue = () => {
     navigate(allComplete || !nextLessonId ? `/courses/${courseSlug}` : `/courses/${courseId}/lesson/${nextLessonId}`);
   };
+
+  // Lesson totals not known yet: hold the card back rather than flash
+  // "0/0 lessons" and a "Start" label that then changes.
+  if (progressLoading) {
+    return (
+      <Card className="p-5" aria-busy="true" aria-label="Loading your current course">
+        <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-3 w-40" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+          <Skeleton className="h-10 w-36 shrink-0" />
+        </div>
+        <Skeleton className="mb-4 h-6 w-full" />
+        <div className="grid grid-cols-3 gap-4">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="p-5">

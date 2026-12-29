@@ -1,5 +1,9 @@
 import ResultSaveStatus from "@/components/quiz/ResultSaveStatus";
 import PassStatus from "@/components/quiz/PassStatus";
+import ScoreRing from "@/components/quiz/ScoreRing";
+import QuestionRenderer, { type Answer } from "@/components/quiz/QuestionRenderer";
+import { isAnswerCorrect } from "@/components/quiz/questionScoring";
+import { withAnswer } from "@/lib/questionAnswers";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -85,7 +89,7 @@ const MockExam = () => {
   
   // Quiz state
   const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, Answer>>({});
   const [flaggedQuestions, setFlaggedQuestions] = useState<Set<number>>(new Set());
   const [showResults, setShowResults] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -251,19 +255,17 @@ const MockExam = () => {
   const calculateScore = () => {
     let correct = 0;
     questions.forEach((q, index) => {
-      if (selectedAnswers[index] === q.correct_answer) {
+      if (isAnswerCorrect(q, selectedAnswers[index] ?? null)) {
         correct++;
       }
     });
     return correct;
   };
 
-  const handleSelectAnswer = (optionIndex: number) => {
+  const handleAnswerChange = (answer: Answer) => {
     if (submitted) return;
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [currentQuestion]: optionIndex,
-    }));
+    // An emptied answer (nothing ticked, a blank number) counts as unanswered.
+    setSelectedAnswers((prev) => withAnswer(prev, currentQuestion, answer));
   };
 
   const handleNext = () => {
@@ -352,9 +354,12 @@ const MockExam = () => {
         <div className="container mx-auto px-4 py-12 max-w-4xl">
           {/* Score Card */}
           <Card className="p-8 text-center mb-8">
-            <div className="w-32 h-32 mx-auto mb-6 rounded-full border-2 border-border flex items-center justify-center">
-              <span className="text-4xl font-bold text-foreground">{percentage}%</span>
-            </div>
+            <ScoreRing
+              score={score}
+              maxScore={questions.length}
+              quizType={quiz.quiz_type}
+              courseSlug={(quiz as { courses?: { slug?: string | null } | null }).courses?.slug}
+            />
             <h2 className="text-2xl font-bold text-foreground mb-2">
               You scored {score} out of {questions.length}
             </h2>
@@ -399,8 +404,8 @@ const MockExam = () => {
           <h3 className="text-xl font-semibold text-foreground mb-4">Review your answers</h3>
           <div className="space-y-4">
             {questions.map((q, index) => {
-              const userAnswer = selectedAnswers[index];
-              const isCorrect = userAnswer === q.correct_answer;
+              const userAnswer = selectedAnswers[index] ?? null;
+              const isCorrect = isAnswerCorrect(q, userAnswer);
               const wasFlagged = flaggedQuestions.has(index);
 
               return (
@@ -422,28 +427,15 @@ const MockExam = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="space-y-2 ml-9">
-                    {q.options.map((option, optIndex) => (
-                      <div
-                        key={optIndex}
-                        className={cn(
-                          "p-3 rounded-lg text-sm",
-                          optIndex === q.correct_answer
-                            ? "bg-accent/10 text-accent border border-accent/20"
-                            : optIndex === userAnswer && !isCorrect
-                            ? "bg-destructive/10 text-destructive border border-destructive/20"
-                            : "bg-secondary/50 text-muted-foreground"
-                        )}
-                      >
-                        {option}
-                        {optIndex === q.correct_answer && (
-                          <span className="ml-2 text-xs font-medium">(Correct)</span>
-                        )}
-                        {optIndex === userAnswer && optIndex !== q.correct_answer && (
-                          <span className="ml-2 text-xs font-medium">(Your answer)</span>
-                        )}
-                      </div>
-                    ))}
+                  <div className="ml-9">
+                    <QuestionRenderer
+                      question={q}
+                      answer={userAnswer}
+                      onAnswerChange={() => {}}
+                      showResult={true}
+                      isCorrect={isCorrect}
+                      disabled={true}
+                    />
                     {q.explanation && (
                       <p className="text-sm text-muted-foreground mt-3 p-3 bg-secondary/30 rounded-lg">
                         <strong>Explanation:</strong> {q.explanation}
@@ -559,35 +551,13 @@ const MockExam = () => {
                 {question.question}
               </h2>
 
-              <div className="space-y-3">
-                {question.options.map((option, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleSelectAnswer(index)}
-                    disabled={submitted}
-                    className={cn(
-                      "w-full p-4 text-left rounded-xl border-2 transition-all",
-                      selectedAnswers[currentQuestion] === index
-                        ? "border-primary bg-primary/5"
-                        : "border-border hover:border-primary/50 hover:bg-secondary/50"
-                    )}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={cn(
-                          "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2",
-                          selectedAnswers[currentQuestion] === index
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-muted-foreground/30 text-muted-foreground"
-                        )}
-                      >
-                        {String.fromCharCode(65 + index)}
-                      </div>
-                      <span className="text-foreground">{option}</span>
-                    </div>
-                  </button>
-                ))}
-              </div>
+              <QuestionRenderer
+                question={question}
+                answer={selectedAnswers[currentQuestion] ?? null}
+                onAnswerChange={handleAnswerChange}
+                showResult={false}
+                disabled={submitted}
+              />
             </Card>
 
             {/* Navigation */}
