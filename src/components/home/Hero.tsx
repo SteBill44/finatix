@@ -12,7 +12,7 @@ const Hero = () => {
         <div className="min-w-0">
           <h1
             id="hero-title"
-            className="font-bold leading-[1.05] tracking-tight text-[clamp(1.15rem,5.75vw,3.75rem)]"
+            className="font-bold leading-[1.05] tracking-tight text-[clamp(1.15rem,5.95vw,3.75rem)]"
           >
             <span className="block whitespace-nowrap text-foreground dark:text-white">LAUNCH YOUR CAREER IN</span>
             <span className="block whitespace-nowrap text-brand-orange dark:text-primary">MANAGEMENT ACCOUNTING</span>

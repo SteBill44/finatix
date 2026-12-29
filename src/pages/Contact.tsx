@@ -216,7 +216,7 @@ const Contact = () => {
                     <Mail className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">Email</h3>
+                    <h3 className="card-title text-foreground mb-1">Email</h3>
                     <p className="text-muted-foreground">
                       General enquiries:{" "}
                       <a href={`mailto:${COMPANY.contactEmail}`} className="text-primary hover:underline">
@@ -237,7 +237,7 @@ const Contact = () => {
                     <Clock className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">When we're around</h3>
+                    <h3 className="card-title text-foreground mb-1">When we're around</h3>
                     <p className="text-muted-foreground">{COMPANY.supportHours}</p>
                     <p className="text-muted-foreground">{COMPANY.responseTime}</p>
                   </div>

@@ -75,7 +75,10 @@ const Navbar = () => {
     ...(user ? [{ name: "Dashboard", path: "/dashboard" }] : []),
   ];
   // Phones get the resource pages as plain links instead of a nested menu.
-  const mobileLinks = navLinks.flatMap((link) => (link.path === "#resources" ? RESOURCE_LINKS : [link]));
+  // Dashboard is left out here: signed-in students get it with their other study pages below.
+  const mobileLinks = navLinks
+    .filter((link) => link.path !== "/dashboard")
+    .flatMap((link) => (link.path === "#resources" ? RESOURCE_LINKS : [link]));
   const resourcesActive = RESOURCE_LINKS.some((l) => !l.path.includes("#") && location.pathname.startsWith(l.path));
 
   const isActive = (path: string) => {
@@ -97,7 +100,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+    <nav className={`fixed top-0 left-0 right-0 z-50 border-b border-border ${isOpen ? "bg-background" : "bg-background/95 backdrop-blur-md"}`}>
       <div className="container mx-auto px-5 md:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -274,12 +277,14 @@ const Navbar = () => {
                     Admin
                   </Link></Button>
               )}
+              {/* Two columns from 360px wide, so every item fits without scrolling on tablets and most phones. */}
+              <div className="grid grid-cols-1 gap-x-2 gap-y-1 min-[360px]:grid-cols-2">
               {mobileLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
                   onClick={() => setIsOpen(false)}
-                  className={`px-4 py-3 text-sm transition-colors duration-200 underline-offset-4 decoration-2 ${
+                  className={`flex min-h-11 items-center break-words px-4 py-2 text-sm transition-colors duration-200 underline-offset-4 decoration-2 ${
                     isActive(link.path)
                       ? "font-bold text-primary underline decoration-primary bg-secondary"
                       : "font-medium text-muted-foreground hover:text-foreground"
@@ -288,7 +293,8 @@ const Navbar = () => {
                   {link.name}
                 </Link>
               ))}
-              <div className="flex flex-col gap-2 pt-4 border-t border-border">
+              </div>
+              <div className="grid grid-cols-1 gap-2 border-t border-border pt-4 min-[360px]:grid-cols-2">
                 {user ? (
                   <>
                     <Button asChild variant="outline" className="w-full flex items-center gap-2"><Link to="/dashboard" onClick={() => setIsOpen(false)}>
@@ -327,7 +333,7 @@ const Navbar = () => {
                     )}
                     <Button
                       variant="ghost"
-                      className="w-full text-destructive"
+                      className="w-full text-destructive min-[360px]:col-span-2"
                       onClick={() => setShowSignOutDialog(true)}
                     >
                       <LogOut className="w-4 h-4 mr-2" />

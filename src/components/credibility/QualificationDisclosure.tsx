@@ -43,7 +43,7 @@ export function QualificationDisclosure({ compact = false }: { compact?: boolean
 
       <div className="grid md:grid-cols-2 gap-6">
         <div>
-          <h3 className="text-sm font-semibold text-foreground mb-2">What we provide</h3>
+          <h3 className="text-lg font-semibold text-foreground mb-2">What we provide</h3>
           <ul className="space-y-2">
             {RESPONSIBILITIES.finatixProvides.map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -54,7 +54,7 @@ export function QualificationDisclosure({ compact = false }: { compact?: boolean
           </ul>
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-foreground mb-2">
+          <h3 className="text-lg font-semibold text-foreground mb-2">
             What you arrange with CIMA yourself
           </h3>
           <ul className="space-y-2">

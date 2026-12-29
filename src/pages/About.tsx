@@ -47,7 +47,7 @@ export default function About() {
             </div>
           </div>
           <aside aria-label="Finatix at a glance" className="self-start border-t-2 border-primary bg-card p-6 lg:p-8">
-            <h3 className="text-sm font-semibold text-foreground">Finatix at a glance</h3>
+            <h3 className="card-title text-foreground">Finatix at a glance</h3>
             <dl className="mt-5 divide-y divide-border">
               {AT_A_GLANCE.map(({ title, detail }) => (
                 <div key={title} className="py-4 first:pt-0 last:pb-0">
@@ -66,7 +66,7 @@ export default function About() {
           <div className="mt-10 grid gap-10 md:grid-cols-3">
             {PRINCIPLES.map(({ title, body }) => (
               <div key={title} className="border-t border-foreground pt-5">
-                <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+                <h3 className="card-title text-foreground">{title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{body}</p>
               </div>
             ))}

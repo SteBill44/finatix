@@ -21,7 +21,7 @@ export default function PlatformExperience() {
             <li key={name} className="grid grid-cols-[28px_1fr] gap-4 border-t border-border py-7">
               <Icon className="mt-0.5 h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
               <div>
-                <h3 className="text-lg font-semibold">{name}</h3>
+                <h3 className="card-title">{name}</h3>
                 <p className="mt-2 text-muted-foreground">{text}</p>
               </div>
             </li>

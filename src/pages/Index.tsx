@@ -57,6 +57,8 @@ const Index = () => {
         canonicalUrl={BASE_URL}
       />
       <JsonLd schema={homepageSchemas} id="homepage-schema" />
+      {/* home-type: section headings step down on phones so the headline stays largest */}
+      <div className="home-type">
       <Hero />
       <ExamDirectory />
       <WhereToStart />
@@ -71,6 +73,7 @@ const Index = () => {
       </section>
       <FAQ />
       <FinalCTA />
+      </div>
     </Layout>
   );
 };

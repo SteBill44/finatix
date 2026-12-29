@@ -230,6 +230,14 @@
     font-weight: 700;
     letter-spacing: -0.02em;
   }
+  /* Sub-headings (h3) on public pages: clearly larger than the body text under them. */
+  .card-title {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
   .lede {
     max-width: 38rem;
     font-size: 1.125rem;
@@ -370,6 +378,14 @@
   .transition-smooth-fast { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
 }
 
+/* The homepage headline is two fixed lines, so on a phone it is far smaller than
+   other page titles. Its section headings step down with it, so the headline
+   stays the largest text on the page. */
+@media (max-width: 639px) {
+  .home-type .section-title { font-size: clamp(1.0625rem, 4.8vw, 1.75rem); }
+  .home-type .lede { font-size: 1rem; }
+  .home-type .card-title { font-size: 1.0625rem; }
+}
 @media (min-width: 768px) {
   .public-title { font-size: 2.75rem; }
   .section-title { font-size: 2.125rem; }
@@ -439,6 +455,13 @@
   .bottom-bars-spacer {
     height: calc(var(--bottom-nav-h) + var(--bottom-action-h) + var(--bottom-cookie-h));
   }
+  /* The bottom navigation is always there below the desktop size, so its room
+     is reserved even before (or without) a measured height. */
+  @media (max-width: 1023px) {
+    .bottom-bars-spacer {
+      min-height: calc(4rem + 1px + env(safe-area-inset-bottom, 0px));
+    }
+  }
   /* Room for the cookie banner alone, on pages whose own bar is in the flow. */
   .cookie-banner-spacer {
     height: var(--bottom-cookie-h);
@@ -463,6 +486,10 @@
     max-height: calc(100dvh - 4rem - var(--bottom-nav-h) - var(--bottom-action-h) - var(--bottom-cookie-h));
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* Opaque, so the page never shows through the open menu. */
+    background: hsl(var(--background));
+    /* The last item scrolls fully clear of the panel edge. */
+    scroll-padding-block: 1rem;
   }
   /* Floating panels (calculator, formula sheet) never exceed the screen. */
   .fit-viewport {

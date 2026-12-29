@@ -52,6 +52,15 @@ const WRAPPING_FILES = [
   "src/components/admin/NotificationsBroadcast.tsx",
   "src/components/admin/BulkEnrollmentManagement.tsx",
   "src/components/ui/select.tsx",
+  "src/pages/Discussions.tsx",
+  "src/pages/Notifications.tsx",
+  "src/pages/Referrals.tsx",
+  "src/pages/FlashcardStudy.tsx",
+  "src/pages/CompleteProfile.tsx",
+  "src/pages/ManageAccount/index.tsx",
+  "src/pages/Admin.tsx",
+  "src/components/admin/AdminDashboard.tsx",
+  "src/components/layout/Footer.tsx",
 ];
 
 describe("text wraps instead of being cut off", () => {
@@ -167,8 +176,61 @@ describe("homepage headline", () => {
     const hero = read("src/components/home/Hero.tsx");
     // Two fixed lines; the size scales with the screen, never below 1.15rem (18.4px).
     expect(hero.match(/<span className="block whitespace-nowrap/g)?.length).toBe(2);
-    expect(hero).toContain("text-[clamp(1.15rem,5.75vw,3.75rem)]");
+    expect(hero).toContain("text-[clamp(1.15rem,5.95vw,3.75rem)]");
     // The subtitle is 0.9375rem (15px) on phones, smaller than the headline's minimum.
     expect(hero).toContain("text-[0.9375rem]");
+  });
+});
+
+describe("signed-in pages clear the fixed bars", () => {
+  const css = read("src/index.css");
+
+  it("room for the bottom navigation is reserved below the desktop size without waiting for a measurement", () => {
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{\s*\.bottom-bars-spacer \{\s*min-height: calc\(4rem \+ 1px \+ env\(safe-area-inset-bottom, 0px\)\);/);
+    expect(read("src/components/layout/Layout.tsx")).toMatch(/<Footer \/>[\s\S]*bottom-bars-spacer[\s\S]*<MobileBottomNav \/>/);
+  });
+
+  it("a bar removed late does not clear the height of the bar that replaced it", () => {
+    expect(read("src/hooks/useBottomBar.ts")).toContain("if (owners.get(bar) === element) {");
+  });
+
+  it("Back to top is shown on desktop only, so it never sits over controls on phones and tablets", () => {
+    expect(read("src/components/BackToTop.tsx")).toMatch(/fixed right-4 z-40 hidden [^`]*lg:inline-flex/);
+  });
+
+  it("the open menu is opaque, ends above the bars and lays its items out in two columns", () => {
+    expect(css).toMatch(/\.mobile-menu-panel \{[^}]*background: hsl\(var\(--background\)\);/);
+    expect(css).toMatch(/\.mobile-menu-panel \{[^}]*var\(--bottom-nav-h\) - var\(--bottom-action-h\) - var\(--bottom-cookie-h\)/);
+    const navbar = read("src/components/layout/Navbar.tsx");
+    expect(navbar).toContain('isOpen ? "bg-background" : "bg-background/95 backdrop-blur-md"');
+    expect(navbar.match(/min-\[360px\]:grid-cols-2/g)?.length).toBe(2);
+  });
+});
+
+describe("heading sizes keep their order", () => {
+  const css = read("src/index.css");
+
+  it("homepage section headings step down on phones so the headline stays largest", () => {
+    expect(css).toMatch(/@media \(max-width: 639px\) \{\s*\.home-type \.section-title \{ font-size: clamp\(1\.0625rem, 4\.8vw, 1\.75rem\); \}/);
+    expect(read("src/pages/Index.tsx")).toContain('<div className="home-type">');
+    // 5.95vw headline against 4.8vw headings (17px at least): the headline is over 11% larger at 320px and 24% from 355px.
+    expect(Math.max(18.4, 320 * 0.0595) / Math.max(17, 320 * 0.048)).toBeGreaterThan(1.11);
+    expect((390 * 0.0595) / (390 * 0.048)).toBeGreaterThan(1.2);
+  });
+
+  it("sub-headings are larger than the 16px body text", () => {
+    expect(css).toMatch(/\.card-title \{\s*font-size: 1\.25rem;/);
+    for (const file of ["src/pages/About.tsx", "src/pages/CimaJourney.tsx", "src/pages/Contact.tsx"]) {
+      expect(read(file)).toContain('<h3 className="card-title');
+      expect(read(file)).not.toMatch(/<h3 className="(text-sm |font-semibold )/);
+    }
+    expect(read("src/components/course/CoursePreview.tsx")).toContain('<AccordionTrigger className="text-left text-[1.0625rem] font-semibold leading-snug md:text-lg">');
+  });
+
+  it("the sign-in title is at least as large as the side panel heading, and footer headings outrank their links", () => {
+    expect(read("src/pages/Auth.tsx")).toMatch(/<h1 className="[^"]*lg:text-4xl/);
+    const footer = read("src/components/layout/Footer.tsx");
+    expect(footer).toContain('<h2 className="mb-4 text-base font-semibold text-foreground">');
+    expect(footer).toContain('className="rounded text-sm text-muted-foreground');
   });
 });

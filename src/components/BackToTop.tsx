@@ -22,11 +22,14 @@ const BackToTop = () => {
     });
   };
 
+  // Desktop only: on phones and tablets a floating button would sit over page
+  // controls (toggles, save buttons, list figures), and the bottom navigation
+  // is already within reach.
   return (
     <Button
       onClick={scrollToTop}
       size="icon"
-      className={`above-bottom-bars fixed right-4 z-40 w-12 h-12 rounded-full bg-primary hover:bg-primary-hover shadow-lg shadow-primary/30 transition-all duration-300 ${
+      className={`above-bottom-bars fixed right-4 z-40 hidden w-12 h-12 lg:inline-flex rounded-full bg-primary hover:bg-primary-hover shadow-lg shadow-primary/30 transition-all duration-300 ${
         isVisible
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-4 pointer-events-none"

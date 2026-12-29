@@ -37,7 +37,7 @@ const CimaJourney = () => (
           {STARTING_POINTS.map(({ who, start, detail, to }) => (
             <div key={who} className="grid gap-3 border-b border-border py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12">
               <div>
-                <h3 className="text-lg font-semibold">{who}</h3>
+                <h3 className="card-title">{who}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">Start at: <span className="font-semibold text-foreground">{start}</span></p>
               </div>
               <div>

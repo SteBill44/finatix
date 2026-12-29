@@ -19,7 +19,7 @@ const Footer = ({ className }: FooterProps) => (
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="mb-4 text-sm font-semibold text-foreground">{col.title}</h2>
+            <h2 className="mb-4 text-base font-semibold text-foreground">{col.title}</h2>
             <ul className="space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.name}>

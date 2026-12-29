@@ -4,8 +4,10 @@ Run against the dev server:  python3 scripts/responsive-check.py
 At eight phone and tablet sizes it scrolls each page to its end and fails when
 the page scrolls sideways, text is clipped or runs off the screen, the bottom
 bars (navigation, purchase bar, cookie banner) overlap each other, any footer
-text sits behind a bar, the homepage headline needs more than two lines, or the
-open phone menu's Sign in / Create account buttons end behind a bar.
+text sits behind a bar, the homepage headline needs more than two lines, the open
+phone menu's Sign in / Create account buttons end behind a bar, or a heading is
+not larger than the text ranked below it (headline over section headings,
+sub-headings over body text, footer headings over their links).
 """
 import asyncio, sys, json
 from pathlib import Path
@@ -54,6 +56,17 @@ JS = """() => {
   }).map(e => (e.textContent||'').trim().slice(0,40)).slice(0,8);
   return out;
 }"""
+SIZE = "const fs = (e) => parseFloat(getComputedStyle(e).fontSize); const shown = (e) => e && e.offsetHeight > 0; const bad = []; const hscroll = document.documentElement.scrollWidth - document.documentElement.clientWidth;"
+FOOTER = "for (const n of document.querySelectorAll('footer nav')) { const h = n.querySelector('h2'), a = n.querySelector('a'); if (fs(h) < fs(a) || parseInt(getComputedStyle(h).fontWeight) <= parseInt(getComputedStyle(a).fontWeight)) bad.push('footer ' + h.textContent); }"
+H3 = "for (const h of document.querySelectorAll('main h3')) { if (!shown(h) || h.closest('[data-state]')) continue; const p = h.parentElement.querySelector('p, dd, dt, li'); if (p && shown(p) && fs(h) < fs(p) * 1.2) bad.push('h3 ' + h.textContent.slice(0, 30) + ' ' + fs(h) + ' vs ' + fs(p)); if (h.scrollWidth > h.clientWidth + 1) bad.push('h3 clipped ' + h.textContent.slice(0, 30)); }"
+TYPE_CHECKS = [
+    ("/", "() => {" + SIZE + FOOTER + "const h1 = fs(document.getElementById('hero-title')); for (const h of document.querySelectorAll('main h2')) if (shown(h) && h1 < fs(h) * 1.1) bad.push('h2 ' + h.textContent.slice(0, 30) + ' ' + fs(h) + ' vs h1 ' + h1); for (const h of document.querySelectorAll('main h3')) { const h2 = h.closest('section')?.querySelector('h2'); if (shown(h) && h2 && fs(h) > fs(h2)) bad.push('h3 above h2 ' + h.textContent.slice(0, 30)); } return { bad, hscroll }; }"),
+    ("/about", "() => {" + SIZE + H3 + "const g = document.querySelector('aside[aria-label=\"Finatix at a glance\"]'); if (fs(g.querySelector('h3')) <= fs(g.querySelector('dt'))) bad.push('at a glance'); return { bad, hscroll }; }"),
+    ("/cima-journey", "() => {" + SIZE + H3 + "return { bad, hscroll }; }"),
+    ("/contact", "() => {" + SIZE + H3 + "return { bad, hscroll }; }"),
+    ("/courses/e1-managing-finance", "() => {" + SIZE + "const s = document.getElementById('course-syllabus'); for (const h of (s ? s.querySelectorAll('h3') : [])) { const body = s.querySelector('p'); if (body && fs(h.querySelector('button') || h) < fs(body) * 1.2) bad.push('syllabus ' + h.textContent.slice(0, 30)); } return { bad, hscroll }; }"),
+    ("/auth", "() => {" + SIZE + "const h2 = document.querySelector('main h2'); if (shown(h2) && fs(document.querySelector('main h1')) < fs(h2)) bad.push('auth h1 below h2'); return { bad, hscroll }; }"),
+]
 async def main():
     bad=0
     async with async_playwright() as p:
@@ -83,6 +96,17 @@ async def main():
                     hok = hero["lines"]<=2 and hero["hf"]>hero["pf"] and not hero["over"]
                     if not hok: bad+=1
                     print(("ok  " if hok else "BAD ")+f"{w}x{h} hero {hero}")
+            # heading sizes
+            for path, js in TYPE_CHECKS:
+                if path == "/auth" and w < 1024: continue
+                await page.goto(BASE+path, wait_until="domcontentloaded")
+                await expect(page.locator("footer")).to_be_visible()
+                await expect(page.locator("main h1").first).to_be_visible()
+                await page.evaluate("() => document.fonts.ready")
+                t = await page.evaluate(js)
+                tok = not t["bad"] and t["hscroll"] <= 0
+                if not tok: bad+=1
+                print(("ok  " if tok else "BAD ")+f"{w}x{h} type {path} {t}")
             # menu check
             if w < 1024:
                 await page.goto(BASE+"/", wait_until="domcontentloaded")

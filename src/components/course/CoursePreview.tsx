@@ -225,7 +225,7 @@ const CoursePreview = ({
             <Accordion type="single" collapsible className="w-full rounded-xl border border-border">
               {syllabusAreas.map((area, i) => (
                 <AccordionItem key={area.title} value={`area-${i}`} className="px-4">
-                  <AccordionTrigger className="text-left text-sm font-semibold">
+                  <AccordionTrigger className="text-left text-[1.0625rem] font-semibold leading-snug md:text-lg">
                     <span>
                       {area.title}
                       {area.weight && (

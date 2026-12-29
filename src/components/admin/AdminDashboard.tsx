@@ -284,23 +284,23 @@ export default function AdminDashboard() {
               {stats.topCourses.map((course, index) => (
                 <div
                   key={course.id}
-                  className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3 bg-muted/50 rounded-lg"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <span className="text-lg font-bold text-muted-foreground w-6">
                       #{index + 1}
                     </span>
-                    <div>
-                      <p className="font-medium">{course.title}</p>
+                    <div className="min-w-0">
+                      <p className="font-medium break-words">{course.title}</p>
                       <Badge variant="secondary" className="text-xs capitalize">
                         {course.level}
                       </Badge>
                     </div>
                   </div>
-                  <div className="flex items-center gap-6 text-sm">
+                  <div className="ml-auto flex items-center gap-6 text-sm">
                     <div className="text-right">
                       <p className="font-semibold">{course.enrollments}</p>
-                      <p className="text-xs text-muted-foreground">enrollments</p>
+                      <p className="text-xs text-muted-foreground">enrolments</p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold flex items-center gap-1">

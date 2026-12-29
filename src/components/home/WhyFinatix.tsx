@@ -27,7 +27,7 @@ export default function WhyFinatix() {
         <ul className="mt-10 grid gap-8 md:grid-cols-3">
           {POINTS.map(({ title, text }) => (
             <li key={title} className="border-t border-foreground pt-5">
-              <h3 className="text-lg font-semibold">{title}</h3>
+              <h3 className="card-title">{title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{text}</p>
             </li>
           ))}

@@ -21,7 +21,7 @@ export default function WhereToStart() {
         <ul className="divide-y divide-border border-y border-border">
           {ROUTES.map(({ title, text, to, action }) => (
             <li key={title} className="py-7">
-              <h3 className="text-lg font-semibold">{title}</h3>
+              <h3 className="card-title">{title}</h3>
               <p className="mt-2 text-muted-foreground">{text}</p>
               <Link to={to} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:text-primary">
                 {action}<ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -14,6 +14,10 @@ export type BottomBar = "nav" | "action" | "cookie";
 export const bottomBarVar = (bar: BottomBar) => `--bottom-${bar}-h`;
 
 /** Returns a ref callback; attach it to the bar's outermost element. */
+// The element that currently owns each bar's height. When one page's bar is
+// removed after the next page's has mounted, it must not clear the new height.
+const owners = new Map<BottomBar, HTMLElement>();
+
 export function useBottomBar(bar: BottomBar) {
   const [element, setElement] = useState<HTMLElement | null>(null);
 
@@ -23,7 +27,10 @@ export function useBottomBar(bar: BottomBar) {
     if (!element) return;
 
     // A bar hidden at this screen size has no height, so it reserves nothing.
-    const measure = () => root.style.setProperty(name, `${element.offsetHeight}px`);
+    owners.set(bar, element);
+    const measure = () => {
+      if (owners.get(bar) === element) root.style.setProperty(name, `${element.offsetHeight}px`);
+    };
     measure();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(element);
@@ -31,7 +38,10 @@ export function useBottomBar(bar: BottomBar) {
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", measure);
-      root.style.removeProperty(name);
+      if (owners.get(bar) === element) {
+        owners.delete(bar);
+        root.style.removeProperty(name);
+      }
     };
   }, [element, bar]);
 
