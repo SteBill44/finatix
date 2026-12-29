@@ -7,6 +7,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 import { isAnswerCorrect, type GradableQuestion } from "../_shared/grading.ts";
+import {
+  PASS_PERCENT,
+  buildAttemptRow,
+  buildQuestionAttemptRows,
+  hasPassed,
+  percentage,
+} from "./attempt.ts";
 
 interface QuizAnswer {
   questionIndex: number;
@@ -24,6 +31,10 @@ serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return corsResponse(req);
+  }
+
+  if (req.method !== "POST") {
+    return errorResponse("Method not allowed", 405, corsHeaders, { Allow: "POST, OPTIONS" });
   }
 
   try {
@@ -46,7 +57,17 @@ serve(async (req) => {
     });
     if (limited) return limited;
 
-    const { quizId, answers, timeTakenSeconds, focusViolations } = await req.json();
+    let body: Record<string, unknown> | null = null;
+    try {
+      body = await req.json();
+    } catch {
+      body = null;
+    }
+    if (!body || typeof body !== "object") {
+      return errorResponse("Missing quizId or answers", 400, corsHeaders);
+    }
+    const { quizId, timeTakenSeconds, focusViolations } = body;
+    const answers = body.answers as Record<number, unknown> | null | undefined;
 
     if (!quizId || typeof quizId !== "string" || !UUID_PATTERN.test(quizId) || answers == null) {
       return errorResponse("Missing quizId or answers", 400, corsHeaders);
@@ -55,10 +76,10 @@ serve(async (req) => {
       return errorResponse("Missing quizId or answers", 400, corsHeaders);
     }
 
-    // Get quiz details including type for pass/fail calculation
+    // Get quiz details
     const { data: quiz, error: quizError } = await supabaseAdmin
       .from("quizzes")
-      .select("id, course_id, title, quiz_type")
+      .select("id, course_id")
       .eq("id", quizId)
       .single();
 
@@ -86,18 +107,12 @@ serve(async (req) => {
       .order("order_index");
 
     if (questionsError || !questions) {
-      return errorResponse("Failed to fetch quiz questions", 400, corsHeaders);
+      console.error("Questions fetch error:", questionsError);
+      return errorResponse("Failed to fetch quiz questions", 500, corsHeaders);
     }
-
-    // For mock exams, fetch the passing threshold
-    let passingScorePct = 50;
-    if (quiz.quiz_type === "mock_exam") {
-      const { data: mockSpec } = await supabaseAdmin
-        .from("mock_exam_specifications")
-        .select("passing_score_percentage")
-        .eq("quiz_id", quizId)
-        .maybeSingle();
-      if (mockSpec) passingScorePct = mockSpec.passing_score_percentage;
+    if (questions.length === 0) {
+      // Nothing to mark: do not save an empty attempt (it would also count for the streak).
+      return errorResponse("This quiz has no questions yet", 400, corsHeaders);
     }
 
     // Get syllabus for title mapping
@@ -107,7 +122,8 @@ serve(async (req) => {
       .eq("course_id", quiz.course_id)
       .maybeSingle();
 
-    const syllabusAreas = (syllabus?.syllabus_areas as Array<{ title: string }>) || [];
+    const rawAreas = syllabus?.syllabus_areas;
+    const syllabusAreas = (Array.isArray(rawAreas) ? rawAreas : []) as Array<{ title?: string }>;
 
     // Calculate score — server-side only
     let score = 0;
@@ -115,7 +131,7 @@ serve(async (req) => {
     const questionResults: QuestionResult[] = [];
 
     questions.forEach((question, index) => {
-      const userAnswer = answers[index];
+      const userAnswer = (answers as Record<number, unknown>)[index];
       const isCorrect = isAnswerCorrect(question as unknown as GradableQuestion, userAnswer);
       if (isCorrect) score++;
       questionResults.push({
@@ -126,107 +142,107 @@ serve(async (req) => {
       });
     });
 
-    // Determine pass/fail for mock exams
-    const passed: boolean | null = quiz.quiz_type === "mock_exam"
-      ? (score / maxScore) * 100 >= passingScorePct
-      : null;
+    // Pass/fail is derived from the score; it is not a stored column.
+    const passed = hasPassed(score, maxScore);
 
-    // Record the attempt
+    // Record the attempt. The database trigger on quiz_attempts advances the streak.
     const { data: attempt, error: insertError } = await supabaseAdmin
       .from("quiz_attempts")
-      .insert({
-        user_id: user.id,
-        course_id: quiz.course_id,
-        quiz_id: quiz.id,
-        score,
-        max_score: maxScore,
-        time_taken_seconds: timeTakenSeconds || null,
-        focus_violations: focusViolations || 0,
-        passed,
-      })
-      .select()
+      .insert(
+        buildAttemptRow({
+          userId: user.id,
+          courseId: quiz.course_id,
+          quizId: quiz.id,
+          score,
+          maxScore,
+          timeTakenSeconds,
+          focusViolations,
+        }),
+      )
+      .select("id")
       .single();
 
-    if (insertError) {
-      console.error("Insert error:", insertError);
-      return errorResponse("Failed to record quiz attempt", 400, corsHeaders);
+    if (insertError || !attempt) {
+      console.error("Quiz attempt insert error:", insertError);
+      return errorResponse("Failed to record quiz attempt", 500, corsHeaders);
     }
 
-    // Track per-question attempts — now includes the student's actual answer
-    const questionAttempts = questionResults.map((result) => ({
-      user_id: user.id,
-      question_id: result.questionId,
-      course_id: quiz.course_id,
-      syllabus_area_index: result.syllabusAreaIndex,
-      is_correct: result.isCorrect,
-      time_taken_seconds: timeTakenSeconds ? Math.floor(timeTakenSeconds / questions.length) : null,
-    }));
+    // From here on the attempt is saved. Failures in the supporting statistics
+    // are logged and reported, but never turn a saved attempt into an error.
+    const statsErrors: string[] = [];
 
+    // Track per-question attempts
     const { error: attemptInsertError } = await supabaseAdmin
       .from("user_question_attempts")
-      .insert(questionAttempts);
+      .insert(buildQuestionAttemptRows(user.id, quiz.course_id, questionResults, timeTakenSeconds));
 
     if (attemptInsertError) {
       console.error("Question attempts insert error:", attemptInsertError);
+      statsErrors.push("question_attempts");
     }
 
     // Update question statistics
+    let questionStatsFailed = false;
     for (const result of questionResults) {
-      const { data: current } = await supabaseAdmin
+      const { data: current, error: readError } = await supabaseAdmin
         .from("quiz_questions")
         .select("times_shown, times_correct")
         .eq("id", result.questionId)
-        .single();
+        .maybeSingle();
 
+      if (readError) {
+        console.error("Question statistics read error:", readError);
+        questionStatsFailed = true;
+        continue;
+      }
       if (current) {
-        await supabaseAdmin
+        const { error: updateError } = await supabaseAdmin
           .from("quiz_questions")
           .update({
             times_shown: (current.times_shown || 0) + 1,
-            times_correct: result.isCorrect
-              ? (current.times_correct || 0) + 1
-              : current.times_correct,
+            times_correct: (current.times_correct || 0) + (result.isCorrect ? 1 : 0),
           })
           .eq("id", result.questionId);
+        if (updateError) {
+          console.error("Question statistics update error:", updateError);
+          questionStatsFailed = true;
+        }
       }
     }
+    if (questionStatsFailed) statsErrors.push("question_statistics");
 
     // Update syllabus mastery per area
-    const uniqueAreas = new Map<number, { correct: number; total: number }>();
+    let masteryFailed = false;
     for (const result of questionResults) {
-      if (result.syllabusAreaIndex !== null) {
-        const existing = uniqueAreas.get(result.syllabusAreaIndex) || { correct: 0, total: 0 };
-        existing.total++;
-        if (result.isCorrect) existing.correct++;
-        uniqueAreas.set(result.syllabusAreaIndex, existing);
-      }
-    }
-
-    for (const [areaIndex] of uniqueAreas.entries()) {
+      const areaIndex = result.syllabusAreaIndex;
+      if (areaIndex === null || areaIndex === undefined) continue;
       const areaTitle = syllabusAreas[areaIndex]?.title || `Area ${areaIndex + 1}`;
-      const areaResults = questionResults.filter(r => r.syllabusAreaIndex === areaIndex);
-      for (const result of areaResults) {
-        await supabaseAdmin.rpc("update_syllabus_mastery", {
-          p_user_id: user.id,
-          p_course_id: quiz.course_id,
-          p_syllabus_area_index: areaIndex,
-          p_syllabus_area_title: areaTitle,
-          p_is_correct: result.isCorrect,
-        });
+      const { error: masteryError } = await supabaseAdmin.rpc("update_syllabus_mastery", {
+        p_user_id: user.id,
+        p_course_id: quiz.course_id,
+        p_syllabus_area_index: areaIndex,
+        p_syllabus_area_title: areaTitle,
+        p_is_correct: result.isCorrect,
+      });
+      if (masteryError) {
+        console.error("Syllabus mastery update error:", masteryError);
+        masteryFailed = true;
       }
     }
+    if (masteryFailed) statsErrors.push("syllabus_mastery");
 
-    console.log(`Quiz submitted: ${score}/${maxScore}${passed !== null ? ` (${passed ? "PASS" : "FAIL"})` : ""}`);
+    console.log(`Quiz submitted: ${score}/${maxScore} (${passed ? "PASS" : "FAIL"})`);
 
     return jsonResponse(
       {
         success: true,
         score,
         maxScore,
-        percentage: Math.round((score / maxScore) * 100),
+        percentage: percentage(score, maxScore),
         passed,
-        passingScorePct: quiz.quiz_type === "mock_exam" ? passingScorePct : null,
+        passingScorePct: PASS_PERCENT,
         attemptId: attempt.id,
+        statsSaved: statsErrors.length === 0,
         questionResults: questionResults.map((r, i) => ({
           index: i,
           isCorrect: r.isCorrect,
@@ -237,6 +253,6 @@ serve(async (req) => {
     );
   } catch (error: unknown) {
     console.error("Submit quiz error:", error instanceof Error ? error.name : "unknown");
-    return errorResponse("Could not submit quiz", 400, corsHeaders);
+    return errorResponse("Could not submit quiz", 500, corsHeaders);
   }
 });

@@ -17,6 +17,21 @@ interface SubmitQuizResponse {
   maxScore: number;
   percentage: number;
   attemptId: string;
+  /** Derived by the server from score and max score (pass mark 50%). */
+  passed?: boolean;
+  passingScorePct?: number;
+}
+
+/** The server's own message for a failed submission, when it sent one. */
+async function serverErrorMessage(error: unknown): Promise<string | null> {
+  const context = (error as { context?: unknown } | null)?.context;
+  if (!(context instanceof Response)) return null;
+  try {
+    const body = await context.clone().json();
+    return typeof body?.error === "string" ? body.error : null;
+  } catch {
+    return null;
+  }
 }
 
 export const useSubmitQuiz = () => {
@@ -50,7 +65,7 @@ export const useSubmitQuiz = () => {
       });
 
       if (error) {
-        throw new Error(error.message || "Failed to submit quiz");
+        throw new Error((await serverErrorMessage(error)) || error.message || "Failed to submit quiz");
       }
 
       if (data.error) {
