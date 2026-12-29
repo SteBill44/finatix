@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
+import { STREAK_QUERY_KEY } from "@/lib/studyActivity";
 import { Answer } from "@/components/quiz/QuestionRenderer";
 
 interface SubmitQuizParams {
@@ -62,6 +63,8 @@ export const useSubmitQuiz = () => {
       // Invalidate quiz attempts to refresh data
       queryClient.invalidateQueries({ queryKey: ["quiz-attempts"] });
       queryClient.invalidateQueries({ queryKey: ["quiz"] });
+      // The database advances the streak when a quiz is submitted.
+      queryClient.invalidateQueries({ queryKey: STREAK_QUERY_KEY });
     },
   });
 };

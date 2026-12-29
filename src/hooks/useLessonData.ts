@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
+import { STREAK_QUERY_KEY } from "@/lib/studyActivity";
 
 export interface LessonProgress {
   id: string;
@@ -257,6 +258,8 @@ export const useMarkLessonComplete = () => {
       queryClient.invalidateQueries({ queryKey: ["lesson_progress", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["enrollments", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["referral-stats"] });
+      // The database advances the streak when a lesson is completed.
+      queryClient.invalidateQueries({ queryKey: STREAK_QUERY_KEY });
     },
   });
 };

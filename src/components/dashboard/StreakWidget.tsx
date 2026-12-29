@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { useUserStreak, useSyncBadges } from "@/hooks/useGamification";
-import { effectiveStreak, streakWeek } from "@/lib/studyActivity";
+import { effectiveStreak, streakWeek, STREAK_RULE } from "@/lib/studyActivity";
 import { Flame, Trophy, ChevronRight } from "lucide-react";
 
 const StreakWidget = () => {
@@ -25,7 +25,7 @@ const StreakWidget = () => {
           </div>
           <div>
             <h3 className="font-bold text-foreground">Study Streak</h3>
-            <p className="text-xs text-muted-foreground">Counts each day you open Achievements</p>
+            <p className="text-xs text-muted-foreground">{STREAK_RULE}</p>
           </div>
         </div>
         <Link 

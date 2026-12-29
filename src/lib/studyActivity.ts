@@ -92,3 +92,9 @@ export function streakWeek(
     return { key, label, isToday: key === todayKey, isStudied: studied.has(key) };
   });
 }
+
+/** Query key for the signed-in student's streak; refreshed after a lesson or quiz completes. */
+export const STREAK_QUERY_KEY = ["user_streak"] as const;
+
+/** The one streak rule, shown wherever the streak is explained. */
+export const STREAK_RULE = "Complete a lesson or a quiz each day to keep your streak";

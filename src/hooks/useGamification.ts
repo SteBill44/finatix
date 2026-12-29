@@ -2,8 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { from, tracked } from "@/lib/api/client";
 import { useAuth } from "@/contexts/auth-context";
 import { supabase } from "@/integrations/supabase/client";
-import { localDateKey } from "@/lib/studyActivity";
 import { useEffect } from "react";
+import { STREAK_QUERY_KEY } from "@/lib/studyActivity";
 
 export interface Badge {
   id: string;
@@ -70,7 +70,7 @@ export const useUserStreak = () => {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["user_streak", user?.id],
+    queryKey: [...STREAK_QUERY_KEY, user?.id],
     queryFn: async () => {
       const { data, error } = await from("user_streaks")
         .select("*")
@@ -80,64 +80,6 @@ export const useUserStreak = () => {
       return data as UserStreak | null;
     },
     enabled: !!user,
-  });
-};
-
-export const useUpdateStreak = () => {
-  const { user } = useAuth();
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async () => {
-      // The student's own calendar day, so the streak never jumps a day early or late.
-      const today = localDateKey();
-      
-      const { data: existingStreak } = await from("user_streaks")
-        .select("*")
-        .eq("user_id", user!.id)
-        .single();
-
-      if (!existingStreak) {
-        const { error } = await from("user_streaks").insert({
-          user_id: user!.id,
-          current_streak: 1,
-          longest_streak: 1,
-          last_activity_date: today,
-        });
-        if (error) throw error;
-        return { newStreak: 1 };
-      }
-
-      const lastDate = existingStreak.last_activity_date;
-      if (lastDate === today) {
-        return { newStreak: existingStreak.current_streak };
-      }
-
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yesterdayStr = localDateKey(yesterday);
-
-      let newStreak = 1;
-      if (lastDate === yesterdayStr) {
-        newStreak = (existingStreak.current_streak ?? 0) + 1;
-      }
-
-      const longestStreak = Math.max(newStreak, existingStreak.longest_streak ?? 0);
-
-      const { error } = await from("user_streaks")
-        .update({
-          current_streak: newStreak,
-          longest_streak: longestStreak,
-          last_activity_date: today,
-        })
-        .eq("user_id", user!.id);
-
-      if (error) throw error;
-      return { newStreak, longestStreak };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user_streak"] });
-    },
   });
 };
 

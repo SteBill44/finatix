@@ -1,17 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
-import { useBadges, useUserBadges, useUserStreak, useLeaderboard, useUpdateStreak, useSyncBadges } from "@/hooks/useGamification";
+import { useBadges, useUserBadges, useUserStreak, useLeaderboard, useSyncBadges } from "@/hooks/useGamification";
 import Layout from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Flame, Trophy, Award, Target, Lock, Crown, Medal, Star } from "lucide-react";
-import { useEffect } from "react";
 import BadgeIcon from "@/components/achievements/BadgeIcon";
 import { EmptyState } from "@/components/EmptyState";
 import { profileDisplayName } from "@/lib/profile";
-import { effectiveStreak } from "@/lib/studyActivity";
+import { effectiveStreak, STREAK_RULE } from "@/lib/studyActivity";
 
 const Achievements = () => {
   const navigate = useNavigate();
@@ -20,17 +19,8 @@ const Achievements = () => {
   const { data: userBadges } = useUserBadges();
   const { data: streak } = useUserStreak();
   const { data: leaderboard } = useLeaderboard(10);
-  const updateStreak = useUpdateStreak();
   // Unlock anything already earned from existing lessons, quizzes and streaks.
   useSyncBadges();
-
-  // Update streak when user visits achievements page
-  const userId = user?.id;
-  useEffect(() => {
-    if (userId) updateStreak.mutate();
-    // Once per visit: the mutation object changes identity on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
 
   if (!user) {
     return (
@@ -257,8 +247,8 @@ const Achievements = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <p>Your streak grows by one for each day in a row that you open this Achievements page.</p>
-                <p>Miss a day and it starts again from 1.</p>
+                <p>{STREAK_RULE}. It grows by one for each day in a row, counted in UK time.</p>
+                <p>Miss a day and it starts again from 1. Each lesson counts once, and practice questions do not count.</p>
               </CardContent>
             </Card>
           </div>

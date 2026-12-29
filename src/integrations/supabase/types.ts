@@ -1616,6 +1616,33 @@ export type Database = {
         }
         Relationships: []
       }
+      streak_lesson_credits: {
+        Row: {
+          credited_at: string
+          lesson_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          credited_at?: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          credited_at?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streak_lesson_credits_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       study_goals: {
         Row: {
           actual_minutes: number | null
@@ -2296,6 +2323,7 @@ export type Database = {
         Args: { p_access_type?: string; p_profile_user_id: string }
         Returns: undefined
       }
+      record_study_day: { Args: { p_user_id: string }; Returns: undefined }
       restore_purchase_access: {
         Args: {
           p_environment: string

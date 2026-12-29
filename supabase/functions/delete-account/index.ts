@@ -74,6 +74,7 @@ Deno.serve(async (req) => {
       "notifications",
       "profiles",
       "quiz_attempts",
+      "streak_lesson_credits",
       "study_sessions",
       "user_badges",
       "user_learning_paths",
