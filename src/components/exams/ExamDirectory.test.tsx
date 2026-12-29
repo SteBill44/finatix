@@ -114,8 +114,20 @@ describe("homepage Courses layout", () => {
       expect(contrast(token(block, "courses-fg"), token(block, "courses-bg")), `${theme} heading`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(token(block, "courses-muted"), token(block, "courses-bg")), `${theme} note`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(token(block, "courses-btn-fg"), token(block, "courses-btn")), `${theme} button`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(token(block, "courses-panel-ink"), token(block, "courses-panel-certificate")), `${theme} certificate`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(token(block, "courses-code-certificate"), token(block, "courses-code")), `${theme} code`).toBeGreaterThanOrEqual(4.5);
+      for (const level of ["certificate", "operational", "management", "strategic"] as const) {
+        expect(contrast(token(block, "courses-panel-ink"), token(block, `courses-panel-${level}`)), `${theme} ${level}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(token(block, `courses-code-${level}`), token(block, "courses-code")), `${theme} ${level} badge`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(token(block, `courses-code-${level}`), token(block, `courses-panel-${level}`)), `${theme} ${level} phone code`).toBeGreaterThanOrEqual(4.5);
+      }
     }
+  });
+
+  it("uses richer panel colours anchored to the brand orange", () => {
+    const light = css.slice(css.indexOf(":root {"), css.indexOf(".dark {"));
+    expect(light).toContain("--courses-panel-certificate: 20 90% 64%;");
+    expect(light).toMatch(/--courses-panel-operational:\s*34 80%/);
+    expect(light).toMatch(/--courses-panel-management:\s*152 44%/);
+    expect(light).toMatch(/--courses-panel-strategic:\s*260 58%/);
+    expect(css).toContain("--brand-orange: 20 98% 46%;");
   });
 });
