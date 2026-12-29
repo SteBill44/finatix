@@ -122,6 +122,16 @@ describe("homepage Courses layout", () => {
     }
   });
 
+  it("uses the site radius scale instead of pill or oversized corners", () => {
+    expect(css).toContain("--radius: 0.5rem;");
+    expect(css).toMatch(/\.exam-directory-panel \{[^}]*border-radius: var\(--radius\);/);
+    expect(css).toMatch(/\.exam-directory-exam \{[^}]*border-radius: calc\(var\(--radius\) - 2px\);/);
+    expect(css).toMatch(/\.exam-directory-code \{[^}]*border-radius: calc\(var\(--radius\) - 4px\);/);
+    expect(css).toMatch(/\.exam-directory-all \{[^}]*border-radius: calc\(var\(--radius\) - 2px\);/);
+    expect(css).not.toMatch(/\.exam-directory-all \{[^}]*border-radius: 999px;/);
+    expect(css).not.toMatch(/\.exam-directory-panel \{[^}]*border-radius: 1\.(?:25|125)?rem;/);
+  });
+
   it("uses richer panel colours anchored to the brand orange", () => {
     const light = css.slice(css.indexOf(":root {"), css.indexOf(".dark {"));
     expect(light).toContain("--courses-panel-certificate: 20 90% 64%;");
