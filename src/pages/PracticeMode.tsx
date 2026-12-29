@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -53,6 +53,7 @@ import {
   BookMarked,
   Compass,
 } from "lucide-react";
+import { parsePracticeAreaParam } from "@/lib/masteryDisplay";
 
 const DIFFICULTY_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
@@ -60,6 +61,7 @@ const PracticeMode = () => {
   const actionBarRef = useBottomBar("action");
   const { courseSlug } = useParams<{ courseSlug: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
 
   // State
@@ -69,7 +71,12 @@ const PracticeMode = () => {
   const [isCorrect, setIsCorrect] = useState(false);
   const [sessionStats, setSessionStats] = useState({ correct: 0, total: 0 });
   const [questionCount, setQuestionCount] = useState(10);
-  const [focusArea, setFocusArea] = useState<string>("all");
+  const requestedArea = parsePracticeAreaParam(searchParams.get("area"));
+  const [focusArea, setFocusArea] = useState<string>(requestedArea !== undefined ? String(requestedArea) : "all");
+
+  useEffect(() => {
+    if (requestedArea !== undefined) setFocusArea(String(requestedArea));
+  }, [requestedArea]);
   const [difficulty, setDifficulty] = useState<string>("all");
   const [sessionStarted, setSessionStarted] = useState(false);
   const [sessionId, setSessionId] = useState(0);
