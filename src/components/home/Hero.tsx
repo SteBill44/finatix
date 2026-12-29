@@ -11,11 +11,11 @@ const Hero = () => {
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden border-b border-border bg-background">
       <FinanceBackground />
       <div className="container relative z-10 px-5 py-14 md:px-8 lg:py-16">
-        <div className="grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:gap-8">
-          <div className="min-w-0">
+        <div className="grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.92fr)] lg:gap-10">
+          <div className="min-w-0 [container-type:inline-size]">
             <h1
               id="hero-title"
-              className="font-bold leading-[1.05] tracking-tight text-[clamp(1.15rem,5.95vw,3.75rem)] lg:text-[clamp(1.75rem,3.05vw,2.75rem)]"
+              className="font-bold leading-[1.05] tracking-tight text-[clamp(1.15rem,5.95vw,3.75rem)] lg:text-[clamp(2.375rem,6.7cqi,2.75rem)]"
             >
               <span className="block whitespace-nowrap text-foreground dark:text-white">LAUNCH YOUR CAREER IN</span>
               <span className="block whitespace-nowrap text-brand-orange dark:text-primary">MANAGEMENT ACCOUNTING</span>

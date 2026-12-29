@@ -184,7 +184,8 @@ describe("homepage headline", () => {
     // Two fixed lines; the size scales with the screen, never below 1.15rem (18.4px).
     expect(hero.match(/<span className="block whitespace-nowrap/g)?.length).toBe(2);
     expect(hero).toContain("text-[clamp(1.15rem,5.95vw,3.75rem)]");
-    expect(hero).toContain("lg:text-[clamp(1.75rem,3.05vw,2.75rem)]");
+    expect(hero).toContain("lg:text-[clamp(2.375rem,6.7cqi,2.75rem)]");
+    expect(hero).toContain("[container-type:inline-size]");
     // The subtitle is 0.9375rem (15px) on phones, smaller than the headline's minimum.
     expect(hero).toContain("text-[0.9375rem]");
   });

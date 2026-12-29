@@ -1,20 +1,16 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
-  Target, BookOpen, FileQuestion, GraduationCap,
+  Target, FileQuestion, GraduationCap,
   TrendingUp, TrendingDown, Minus, RotateCcw,
 } from "lucide-react";
-import { getScoreColor, getReadinessLabel, READINESS_EXPLANATION } from "./helpers";
+import { getScoreColor, getReadinessLabel } from "./helpers";
 import type { ReadinessScore } from "@/hooks/useReadinessScore";
 
 interface Props {
   readiness: ReadinessScore;
-  completedLessons: number;
-  totalLessons: number;
-  progressPercentage: number;
   scoreTrend: number | null;
   totalQuestionsAttempted: number;
   /** Practice questions answered, from the same mastery record the practice page shows. */
@@ -26,9 +22,6 @@ interface Props {
 
 export const StatsStrip = ({
   readiness,
-  completedLessons,
-  totalLessons,
-  progressPercentage,
   scoreTrend,
   totalQuestionsAttempted,
   practiceQuestionsAnswered = 0,
@@ -40,8 +33,8 @@ export const StatsStrip = ({
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-busy="true" aria-label="Loading course figures">
-        {[0, 1, 2, 3].map((key) => (
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3" aria-busy="true" aria-label="Loading course figures">
+        {[0, 1, 2].map((key) => (
           <Card key={key} className="p-4">
             <Skeleton className="mb-3 h-3 w-24" />
             <Skeleton className="h-8 w-16" />
@@ -66,8 +59,7 @@ export const StatsStrip = ({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {/* Exam Readiness */}
         <Card className="p-4">
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
@@ -80,19 +72,6 @@ export const StatsStrip = ({
           <Badge variant="outline" className={`mt-2 text-xs ${readinessLabel.color}`}>
             {readinessLabel.label}
           </Badge>
-        </Card>
-
-        {/* Lessons */}
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-            <BookOpen className="w-3.5 h-3.5" />
-            Lessons
-          </div>
-          <div className="flex items-end gap-1">
-            <span className="text-3xl font-bold text-foreground">{completedLessons}</span>
-            <span className="text-sm text-muted-foreground mb-1">/ {totalLessons}</span>
-          </div>
-          <Progress value={progressPercentage} className="h-1.5 mt-2" />
         </Card>
 
         {/* Quiz Average + trend + questions count */}
@@ -138,8 +117,6 @@ export const StatsStrip = ({
               : "No mocks attempted"}
           </p>
         </Card>
-      </div>
-      <p className="text-xs leading-relaxed text-muted-foreground break-words">{READINESS_EXPLANATION}</p>
     </div>
   );
 };

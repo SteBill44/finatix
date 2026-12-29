@@ -175,9 +175,6 @@ const EnrolledCourseDashboard = ({
 
       <StatsStrip
         readiness={readiness}
-        completedLessons={completedLessons}
-        totalLessons={totalLessons}
-        progressPercentage={progressPercentage}
         scoreTrend={scoreTrend}
         totalQuestionsAttempted={totalQuestionsAttempted}
         practiceQuestionsAnswered={summarisePractice(masteryData, null).answered}
