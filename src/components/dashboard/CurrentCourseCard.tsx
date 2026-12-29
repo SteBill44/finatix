@@ -9,6 +9,7 @@ import { Play, ArrowRight, Target, FileQuestion, GraduationCap } from "lucide-re
 import { useCourseProgress, useQuizAttempts } from "@/hooks/useStudentProgress";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
 import { useQuizzes } from "@/hooks/useQuizzes";
+import { useLearnerQuizzes } from "@/hooks/useLearnerQuizzes";
 import { averageAttemptPercent, splitAttemptsByKind } from "@/lib/quizStats";
 import { courseActionLabel } from "@/lib/courseProgress";
 
@@ -56,11 +57,12 @@ const CurrentCourseCard = ({
   const { data: readiness } = useReadinessScore(courseId);
   const { data: quizAttempts } = useQuizAttempts();
   const { data: quizzes } = useQuizzes(courseId);
+  const { quizzes: learnerQuizzes } = useLearnerQuizzes(quizzes);
 
   const courseAttempts = (quizAttempts || []).filter((a) => a.course_id === courseId);
 
   // Same split and same average as the course page (src/lib/quizStats).
-  const { regular: regularAttempts, exams: mockAttempts } = splitAttemptsByKind(courseAttempts, quizzes);
+  const { regular: regularAttempts, exams: mockAttempts } = splitAttemptsByKind(courseAttempts, learnerQuizzes);
   const quizAvg = averageAttemptPercent(regularAttempts);
   const mockAvg = averageAttemptPercent(mockAttempts);
 

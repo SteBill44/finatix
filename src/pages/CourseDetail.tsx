@@ -71,6 +71,8 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import MockExamHistory from "@/components/course/MockExamHistory";
+import { useLearnerQuizzes } from "@/hooks/useLearnerQuizzes";
+import { CertificateStatusCard } from "@/components/certificate/CertificateStatusCard";
 import ReadinessScoreCard from "@/components/course/ReadinessScoreCard";
 import StudyRecommendations from "@/components/course/StudyRecommendations";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
@@ -166,6 +168,8 @@ const CourseDetail = () => {
   const lessons = useMemo(() => courseDetail?.lessons || [], [courseDetail?.lessons]);
   const lessonProgress = useMemo(() => courseDetail?.progress || [], [courseDetail?.progress]);
   const quizzes = courseDetail?.quizzes || [];
+  const { quizzes: learnerQuizzes } = useLearnerQuizzes(quizzes);
+  const learnerMocks = learnerQuizzes.filter((q) => q.quiz_type === "mock_exam");
 
   const { data: syllabusData } = useQuery({
     queryKey: ["course-syllabus", course?.id],
@@ -399,7 +403,7 @@ const CourseDetail = () => {
   const courseFacts = deriveCourseFacts({
     durationHours: course.duration_hours,
     lessons: lessons as Array<{ duration_minutes?: number | null; has_video?: boolean | null }>,
-    quizzes: quizzes as Array<{ quiz_type?: string | null }>,
+    quizzes: learnerQuizzes as Array<{ quiz_type?: string | null }>,
   });
   const isCaseStudyCourse = /case-study/.test(course.slug || "");
   const paper = paperByCourseSlug(course.slug);
@@ -426,8 +430,8 @@ const CourseDetail = () => {
     { key: "overview", label: "Overview", icon: FileText, show: true },
     { key: "lessons", label: "Lessons", icon: BookOpen, show: isEnrolled && totalLessons > 0 },
     { key: "quizzes", label: "Quizzes", icon: ClipboardList, show: isEffectiveAdmin && quizzes && quizzes.filter(q => q.quiz_type !== 'mock_exam' && q.quiz_type !== 'final_exam').length > 0 },
-    { key: "mock-exams", label: "Mock Exams", icon: GraduationCap, show: isEffectiveAdmin && quizzes && quizzes.filter(q => q.quiz_type === 'mock_exam').length > 0 },
-    { key: "history", label: "Exam History", icon: History, show: isEffectiveAdmin && isEnrolled && !!quizAttempts?.length },
+    { key: "mock-exams", label: "Mock Exams", icon: GraduationCap, show: (isEnrolled || isEffectiveAdmin) && learnerMocks.length > 0 },
+    { key: "history", label: "Exam History", icon: History, show: isEnrolled && !!quizAttempts?.length },
     { key: "final-exam", label: "Final Exam", icon: Award, show: isEnrolled && quizzes && quizzes.filter(q => q.quiz_type === 'final_exam').length > 0 },
     { key: "reviews", label: "Reviews", icon: Star, show: isEffectiveAdmin && (ratingData?.totalReviews ?? 0) > 0 },
   ].filter(s => s.show);
@@ -435,6 +439,11 @@ const CourseDetail = () => {
   // ── Shared content blocks ──
   const OverviewContent = (
     <div ref={el => { sectionRefs.current["overview"] = el; }}>
+      {isEnrolled && course && (
+        <div className="mb-8">
+          <CertificateStatusCard courseId={course.id} courseSlug={course.slug} courseTitle={course.title} />
+        </div>
+      )}
       {isEnrolled && !(isAdmin && isStudentView) && readinessScore?.weakAreas && readinessScore.weakAreas.length > 0 && (
         <div className="mb-8">
           <StudyRecommendations courseSlug={course.slug} weakAreas={readinessScore.weakAreas} overallScore={readinessScore.overall} />
@@ -517,17 +526,19 @@ const CourseDetail = () => {
       <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
         <GraduationCap className={`w-6 h-6 ${levelColor}`} />
         Mock Exams
-        <span className="text-xs bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded-full">Admin View</span>
+        {isEffectiveAdmin && (
+          <span className="text-xs bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded-full">Admin View</span>
+        )}
       </h2>
       <div className="grid md:grid-cols-2 gap-4">
-        {quizzes?.filter(q => q.quiz_type === 'mock_exam').map((quiz) => (
+        {learnerMocks.map((quiz) => (
           <Card key={quiz.id} className="p-4 hover:shadow-md transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className={`w-10 h-10 rounded-lg ${levelBgColor} flex items-center justify-center flex-shrink-0`}>
                 <GraduationCap className="w-5 h-5 text-primary-foreground" />
               </div>
               <div className="flex-1">
-                <h3 className="font-medium text-foreground mb-1">{quiz.title}</h3>
+                <h3 className="font-medium text-foreground mb-1 break-words">{quiz.title}</h3>
                 <p className="text-sm text-muted-foreground mb-3">Full exam simulation</p>
                 <Button size="sm" variant="outline" onClick={() => navigate(`/mock-exam/${quiz.id}`)}>Start Exam</Button>
               </div>
@@ -543,9 +554,11 @@ const CourseDetail = () => {
       <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
         <History className={`w-5 h-5 ${levelColor}`} />
         Mock Exam History
-        <span className="text-xs bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded-full">Admin View</span>
+        {isEffectiveAdmin && (
+          <span className="text-xs bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded-full">Admin View</span>
+        )}
       </h2>
-      {quizAttempts && quizzes && <MockExamHistory attempts={quizAttempts} quizzes={quizzes} courseSlug={course.slug} />}
+      {quizAttempts && <MockExamHistory attempts={quizAttempts} quizzes={learnerQuizzes} courseSlug={course.slug} />}
     </div>
   );
 
@@ -601,6 +614,9 @@ const CourseDetail = () => {
       <Layout>
         <section className="pt-[4rem] pb-6 lg:pt-[4.5rem] lg:pb-9">
           <div className="container mx-auto px-4">
+            <div className="mb-6">
+              <CertificateStatusCard courseId={course.id} courseSlug={course.slug} courseTitle={course.title} />
+            </div>
             <EnrolledCourseDashboard
               course={course}
               lessons={lessons || []}
@@ -608,7 +624,7 @@ const CourseDetail = () => {
               readinessScore={readinessScore}
               syllabusAreas={parsedSyllabusAreas}
               quizAttempts={quizAttempts || null}
-              quizzes={quizzes || null}
+              quizzes={learnerQuizzes || null}
               levelColor={levelColor}
               levelBgColor={levelBgColor}
               onUnenroll={handleUnenroll}

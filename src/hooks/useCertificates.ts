@@ -32,20 +32,35 @@ export const useCertificates = () => {
   });
 };
 
+async function certificateErrorMessage(error: unknown): Promise<string | null> {
+  const context = (error as { context?: unknown } | null)?.context;
+  if (!(context instanceof Response)) return null;
+  try {
+    const body = await context.clone().json();
+    return typeof body?.error === "string" ? body.error : null;
+  } catch {
+    return null;
+  }
+}
+
 export const useGenerateCertificate = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (courseId: string) => {
       const { data, error } = await supabase.functions.invoke("generate-certificate", {
         body: { courseId },
       });
-      if (error) throw error;
-      if (data.error) throw new Error(data.error);
+      if (error) {
+        throw new Error((await certificateErrorMessage(error)) || error.message || "Could not generate certificate");
+      }
+      if (data?.error) throw new Error(data.error);
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["certificates"] });
+      queryClient.invalidateQueries({ queryKey: ["user-certificates"] });
+      queryClient.invalidateQueries({ queryKey: ["certificate-status"] });
     },
   });
 };

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,9 +23,13 @@ import CertificateDownloadButton from "@/components/certificate/CertificateDownl
 import { useCertificatePDF } from "@/hooks/useCertificatePDF";
 import { EmptyState } from "@/components/EmptyState";
 import { CERTIFICATE_MEANING } from "@/lib/claims";
+import { CERTIFICATE_REQUIREMENT } from "@/lib/certificateRule";
+import { useEnrollments } from "@/hooks/useStudentProgress";
+import { CertificateStatusCard } from "@/components/certificate/CertificateStatusCard";
 
 interface Certificate {
   id: string;
+  course_id: string;
   certificate_number: string;
   issued_at: string;
   course: {
@@ -108,6 +112,7 @@ const Certificates = () => {
     enabled: !!user,
   });
 
+  const { data: enrollments } = useEnrollments();
   const { data: certificates, isLoading } = useQuery({
     queryKey: ["user-certificates", user?.id],
     queryFn: async () => {
@@ -116,6 +121,7 @@ const Certificates = () => {
         .from("certificates")
         .select(`
           id,
+          course_id,
           certificate_number,
           issued_at,
           course:courses(title, slug)
@@ -142,6 +148,13 @@ const Certificates = () => {
       cert.course.title.toLowerCase().includes(query)
     );
   });
+
+  const claimableCourses = useMemo(() => {
+    const issuedIds = new Set((certificates ?? []).map((cert) => cert.course_id));
+    return (enrollments ?? []).filter(
+      (enrollment) => enrollment.completed_at && !issuedIds.has(enrollment.course_id),
+    );
+  }, [certificates, enrollments]);
 
   if (!user) {
     return (
@@ -170,10 +183,27 @@ const Certificates = () => {
           <p>
             View, download and share the certificates for Finatix courses you have completed.
           </p>
-          <p className="mx-auto mt-3 max-w-2xl text-xs text-muted-foreground">
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground break-words">
+            {CERTIFICATE_REQUIREMENT}
+          </p>
+          <p className="mx-auto mt-3 max-w-2xl text-xs text-muted-foreground break-words">
             {CERTIFICATE_MEANING.is} {CERTIFICATE_MEANING.isNot}
           </p>
         </div>
+
+        {claimableCourses.length > 0 && (
+          <div className="mb-8 space-y-4">
+            <h2 className="text-lg font-semibold text-foreground">Certificates to finish</h2>
+            {claimableCourses.map((enrollment) => (
+              <CertificateStatusCard
+                key={enrollment.course_id}
+                courseId={enrollment.course_id}
+                courseSlug={enrollment.courses.slug}
+                courseTitle={enrollment.courses.title}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Search */}
         <div className="relative mb-8">
@@ -266,7 +296,7 @@ const Certificates = () => {
                 description={
                   searchQuery
                     ? "Try adjusting your search query."
-                    : "Complete a course to earn your first certificate."
+                    : "Complete every lesson and pass the final exam, where the course has one, then claim your certificate here."
                 }
                 action={
                   !searchQuery

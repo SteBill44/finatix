@@ -87,6 +87,8 @@ export const useSubmitQuiz = () => {
       queryClient.invalidateQueries({ queryKey: ["lesson-mastery"] });
       queryClient.invalidateQueries({ queryKey: ["topic-mastery"] });
       queryClient.invalidateQueries({ queryKey: ["question-attempt-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["certificate-status"] });
+      queryClient.invalidateQueries({ queryKey: ["readiness_score"] });
     },
   });
 };

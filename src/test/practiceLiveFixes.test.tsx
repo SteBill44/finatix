@@ -40,6 +40,7 @@ vi.mock("@/hooks/useStudentProgress", () => ({
 }));
 vi.mock("@/hooks/useReadinessScore", () => ({ useReadinessScore: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useQuizzes", () => ({ useQuizzes: () => ({ data: [] }) }));
+vi.mock("@/hooks/useLearnerQuizzes", () => ({ useLearnerQuizzes: (quizzes: unknown) => ({ quizzes: quizzes ?? [] }) }));
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");

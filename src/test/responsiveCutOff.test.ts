@@ -40,6 +40,7 @@ const WRAPPING_FILES = [
   "src/components/dashboard/CurrentCourseCard.tsx",
   "src/components/course/SyllabusMasteryCard.tsx",
   "src/components/course/MockExamHistory.tsx",
+  "src/components/certificate/CertificateStatusCard.tsx",
   "src/components/cima/QualificationTimeline.tsx",
   "src/components/admin/AdminAuditLog.tsx",
   "src/components/admin/QuestionManagement.tsx",
