@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { CERTIFICATE_MEANING } from "@/lib/claims";
 import { CERTIFICATE_REQUIREMENT } from "@/lib/certificateRule";
 import { useEnrollments } from "@/hooks/useStudentProgress";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 import { CertificateStatusCard } from "@/components/certificate/CertificateStatusCard";
 import { BrandText } from "@/components/BrandName";
 
@@ -114,6 +115,7 @@ const Certificates = () => {
   });
 
   const { data: enrollments } = useEnrollments();
+  const { hasAccess } = useCourseAccess();
   const { data: certificates, isLoading } = useQuery({
     queryKey: ["user-certificates", user?.id],
     queryFn: async () => {
@@ -153,9 +155,12 @@ const Certificates = () => {
   const claimableCourses = useMemo(() => {
     const issuedIds = new Set((certificates ?? []).map((cert) => cert.course_id));
     return (enrollments ?? []).filter(
-      (enrollment) => enrollment.completed_at && !issuedIds.has(enrollment.course_id),
+      (enrollment) =>
+        enrollment.completed_at &&
+        !issuedIds.has(enrollment.course_id) &&
+        hasAccess(enrollment.course_id, enrollment.courses?.price),
     );
-  }, [certificates, enrollments]);
+  }, [certificates, enrollments, hasAccess]);
 
   if (!user) {
     return (

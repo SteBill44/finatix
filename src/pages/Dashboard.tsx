@@ -18,6 +18,8 @@ import {
   useQuizAttempts,
   useLastAccessedLesson,
 } from "@/hooks/useStudentProgress";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
+import { useCourses } from "@/hooks/useStudentProgress";
 import CourseProgressCard from "@/components/dashboard/CourseProgressCard";
 import CourseProgressRow from "@/components/dashboard/CourseProgressRow";
 import CurrentCourseCard from "@/components/dashboard/CurrentCourseCard";
@@ -74,30 +76,40 @@ const Dashboard = () => {
   const location = useLocation();
   const { user } = useAuth();
   const { data: enrollments, isLoading: enrollmentsLoading } = useEnrollments();
+  const { data: courses = [] } = useCourses();
+  const { hasAccess, isLoading: accessLoading } = useCourseAccess();
+  const priceByCourse = useMemo(
+    () => Object.fromEntries(courses.map((course) => [course.id, Number(course.price ?? 0)])),
+    [courses],
+  );
+  const accessibleEnrollments = useMemo(
+    () => (enrollments ?? []).filter((enrollment) => hasAccess(enrollment.course_id, priceByCourse[enrollment.course_id])),
+    [enrollments, hasAccess, priceByCourse],
+  );
   const { data: quizAttempts } = useQuizAttempts();
   const { data: lastLesson, isLoading: lastLessonLoading } = useLastAccessedLesson();
   const { showOnboarding, completeOnboarding } = useOnboarding();
   const { isFirstSignIn, isLoading: firstSignInLoading } = useFirstSignIn();
   const forceFirst = (location.state as { firstSignIn?: boolean } | null)?.firstSignIn === true;
 
-  const enrolledCount = enrollments?.length || 0;
+  const enrolledCount = accessibleEnrollments.length;
   // A real first name only: an email prefix is not a name worth greeting someone by.
   const userName: string | undefined =
     user?.user_metadata?.first_name || user?.user_metadata?.full_name?.split(" ")[0] || undefined;
 
   const { activeCourses, completedCourses } = useMemo(() => {
-    const sorted = [...(enrollments || [])].sort(
+    const sorted = [...accessibleEnrollments].sort(
       (a, b) => getCimaIndex(a.courses?.title || "") - getCimaIndex(b.courses?.title || "")
     );
     return {
       activeCourses: sorted.filter((e) => !e.completed_at),
       completedCourses: sorted.filter((e) => e.completed_at),
     };
-  }, [enrollments]);
+  }, [accessibleEnrollments]);
 
   // Open the level the student is working in, so their course is one click away.
   const currentLevel = (
-    enrollments?.find((e) => e.course_id === lastLesson?.course_id)?.courses?.level || ""
+    accessibleEnrollments.find((e) => e.course_id === lastLesson?.course_id)?.courses?.level || ""
   ).toLowerCase();
 
   const recentQuizAttempts = useMemo(() => quizAttempts?.slice(0, 3) ?? [], [quizAttempts]);
@@ -105,7 +117,7 @@ const Dashboard = () => {
     recentQuizAttempts.flatMap((a) => (a.quiz_id ? [a.quiz_id] : [])),
   );
 
-  if (enrollmentsLoading || firstSignInLoading || lastLessonLoading) {
+  if (enrollmentsLoading || accessLoading || firstSignInLoading || lastLessonLoading) {
     return (
       <Layout>
         <SEOHead title="Dashboard" noIndex />
@@ -143,13 +155,13 @@ const Dashboard = () => {
           </div>
 
           {/* Current Course */}
-          {enrolledCount > 0 && lastLesson && (
+          {enrolledCount > 0 && lastLesson && hasAccess(lastLesson.course_id, priceByCourse[lastLesson.course_id]) && (
             <CurrentCourseCard
               courseId={lastLesson.course_id}
               courseTitle={lastLesson.course_title}
               courseSlug={lastLesson.course_slug}
               courseLevel={
-                enrollments?.find((e) => e.course_id === lastLesson.course_id)?.courses?.level
+                accessibleEnrollments.find((e) => e.course_id === lastLesson.course_id)?.courses?.level
               }
               nextLessonId={lastLesson.lesson_id}
               nextLessonTitle={lastLesson.lesson_title}

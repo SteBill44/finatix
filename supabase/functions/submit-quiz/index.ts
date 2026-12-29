@@ -99,15 +99,13 @@ serve(async (req) => {
       return errorResponse("Could not load the course for this quiz", 500, corsHeaders);
     }
 
-    // Verify enrollment
-    const { data: enrollment, error: enrollmentError } = await supabaseAdmin
-      .from("enrollments")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("course_id", quiz.course_id)
-      .single();
+    // Material requires both an enrollment and a current right to the course.
+    const { data: hasAccess, error: accessError } = await supabaseAdmin.rpc("has_course_access", {
+      _user_id: user.id,
+      _course_id: quiz.course_id,
+    });
 
-    if (enrollmentError || !enrollment) {
+    if (accessError || !hasAccess) {
       return errorResponse("You must be enrolled in this course to take this quiz", 400, corsHeaders);
     }
 

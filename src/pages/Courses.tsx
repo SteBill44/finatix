@@ -46,6 +46,7 @@ import { ContentStatusBadge } from "@/components/course/ContentStatusNotice";
 import { useCourseContentStatus, canPurchase } from "@/hooks/useCourseContentStatus";
 import { useEnrollments, useLessonProgress } from "@/hooks/useStudentProgress";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 import { useAuth } from "@/contexts/auth-context";
 import { examFormatLabel, paperByCourseSlug } from "@/lib/papers";
 
@@ -192,6 +193,7 @@ const Courses = () => {
   // Enrollment data
   const { data: enrollments = [] } = useEnrollments();
   const { isActive: hasMembership } = useSubscription();
+  const { hasAccess } = useCourseAccess();
   const enrolledMap = useMemo(
     () => Object.fromEntries(enrollments.map((e) => [e.course_id, e])),
     [enrollments]
@@ -386,10 +388,10 @@ const Courses = () => {
             </div>
 
             {/* Enrolled info chip */}
-            {user && enrollments.length > 0 && (
+            {user && enrollments.filter((enrollment) => hasAccess(enrollment.course_id, enrollment.courses?.price)).length > 0 && (
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary px-3 py-1.5 rounded-md flex-shrink-0">
                 <GraduationCap className="w-3.5 h-3.5 text-primary" />
-                {enrollments.length} enrolled
+                {enrollments.filter((enrollment) => hasAccess(enrollment.course_id, enrollment.courses?.price)).length} enrolled
               </span>
             )}
           </div>
@@ -420,7 +422,7 @@ const Courses = () => {
                       key={course.id}
                       course={course}
                       isEffectiveAdmin={isEffectiveAdmin}
-                      isEnrolled={!!enrolledMap[course.id]}
+                      isEnrolled={hasAccess(course.id, course.price)}
                       isCompleted={!!enrolledMap[course.id]?.completed_at}
                       completedLessons={completedPerCourse[course.id] || 0}
                       totalLessons={lessonCountMap[course.id] || 0}
@@ -439,7 +441,7 @@ const Courses = () => {
                           key={course.id}
                           course={course}
                           isEffectiveAdmin={isEffectiveAdmin}
-                          isEnrolled={!!enrolledMap[course.id]}
+                          isEnrolled={hasAccess(course.id, course.price)}
                           isCompleted={!!enrolledMap[course.id]?.completed_at}
                           completedLessons={completedPerCourse[course.id] || 0}
                           totalLessons={lessonCountMap[course.id] || 0}
@@ -455,7 +457,7 @@ const Courses = () => {
                           key={course.id}
                           course={course}
                           isEffectiveAdmin={isEffectiveAdmin}
-                          isEnrolled={!!enrolledMap[course.id]}
+                          isEnrolled={hasAccess(course.id, course.price)}
                           isCompleted={!!enrolledMap[course.id]?.completed_at}
                           completedLessons={completedPerCourse[course.id] || 0}
                           totalLessons={lessonCountMap[course.id] || 0}
