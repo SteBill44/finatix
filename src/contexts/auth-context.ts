@@ -5,6 +5,9 @@ interface CIMAData {
   first_name?: string;
   last_name?: string;
   cima_id?: string;
+  marketing_emails_opt_in?: boolean;
+  marketing_consent_wording_version?: string;
+  marketing_consent_source?: string;
 }
 
 interface AuthError {

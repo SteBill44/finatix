@@ -14,6 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { User, CreditCard, Loader2, Mail } from "lucide-react";
 import { learningContextDestination, loadLearningContext, clearLearningContext } from "@/lib/learningContext";
 import { peekReturnTo } from "@/lib/returnTo";
+import MarketingConsentCheckbox from "@/components/auth/MarketingConsentCheckbox";
+import { fetchMyMarketingConsent, recordMarketingConsent } from "@/lib/marketingConsentApi";
 
 const CompleteProfile = () => {
   const { user, loading: authLoading } = useAuth();
@@ -28,6 +30,8 @@ const CompleteProfile = () => {
   const [checking, setChecking] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [askMarketingConsent, setAskMarketingConsent] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -43,6 +47,20 @@ const CompleteProfile = () => {
         .eq("user_id", user.id)
         .maybeSingle();
 
+      let consentRecorded = false;
+      try {
+        const consent = await fetchMyMarketingConsent();
+        consentRecorded = consent.recorded;
+        setMarketingOptIn(consent.opted_in);
+      } catch {
+        consentRecorded = false;
+      }
+      const createdAt = user.created_at ? new Date(user.created_at).getTime() : 0;
+      const accountIsNew = createdAt > 0 && Date.now() - createdAt < 24 * 60 * 60 * 1000;
+      // Existing users keep the default of not opted in and change this in account settings.
+      const shouldAsk = !consentRecorded && (accountIsNew || !isProfileComplete(profile));
+      setAskMarketingConsent(shouldAsk);
+
       if (loadErr) {
         setLoadError(true);
         setChecking(false);
@@ -50,7 +68,7 @@ const CompleteProfile = () => {
       }
       setLoadError(false);
 
-      if (isProfileComplete(profile)) {
+      if (isProfileComplete(profile) && !shouldAsk) {
         const dest = peekReturnTo() ?? learningContextDestination(loadLearningContext());
         clearLearningContext();
         navigate(dest, { replace: true });
@@ -105,6 +123,10 @@ const CompleteProfile = () => {
 
     setLoading(true);
     try {
+      if (askMarketingConsent) {
+        await recordMarketingConsent(marketingOptIn, "complete_profile");
+      }
+
       const { error } = await supabase.from("profiles").upsert(
         {
           user_id: user.id,
@@ -234,6 +256,15 @@ const CompleteProfile = () => {
                     {errors.lastName && <p className="text-sm text-destructive">{errors.lastName}</p>}
                   </div>
                 </div>
+
+                {askMarketingConsent && (
+                  <MarketingConsentCheckbox
+                    id="complete-profile-marketing-emails"
+                    checked={marketingOptIn}
+                    onCheckedChange={setMarketingOptIn}
+                    disabled={loading}
+                  />
+                )}
 
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "Saving..." : "Continue to Dashboard"}

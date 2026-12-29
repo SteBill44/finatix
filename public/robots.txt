@@ -21,6 +21,7 @@ Disallow: /achievements
 Disallow: /certificates
 Disallow: /certificate-preview
 Disallow: /complete-profile
+Disallow: /unsubscribe
 Disallow: /checkout
 Disallow: /discussions
 Disallow: /flashcards

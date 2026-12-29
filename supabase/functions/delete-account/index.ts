@@ -72,6 +72,8 @@ Deno.serve(async (req) => {
       "lesson_progress",
       "notification_preferences",
       "notifications",
+      "marketing_email_consent_events",
+      "marketing_email_consent",
       "profiles",
       "quiz_attempts",
       "streak_lesson_credits",

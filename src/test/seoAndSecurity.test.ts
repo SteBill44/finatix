@@ -13,7 +13,7 @@ describe("private pages are never indexable", () => {
   it.each([
     "/dashboard", "/account", "/admin", "/checkout", "/checkout/pay", "/checkout/return", "/auth",
     "/courses/ba1-business-economics/lesson/abc", "/quiz/1", "/exam/1", "/mock-exam/1",
-    "/practice/ba1", "/flashcards/x", "/dashboard/",
+    "/practice/ba1", "/flashcards/x", "/dashboard/", "/unsubscribe",
   ])("%s is private", (p) => expect(isPrivatePath(p)).toBe(true));
 
   it.each(["/", "/courses", "/courses/ba1-business-economics", "/papers/ba1", "/pricing", "/authors", "/examples"])(

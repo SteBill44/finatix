@@ -13,6 +13,7 @@ import { useAccountData } from "./useAccountData";
 import { AvatarSection } from "./AvatarSection";
 import { ProfileSection } from "./ProfileSection";
 import { NotificationsSection } from "./NotificationsSection";
+import { MarketingEmailsSection } from "./MarketingEmailsSection";
 import { DangerZone } from "./DangerZone";
 import { TwoFactorSection } from "./TwoFactorSection";
 
@@ -102,6 +103,8 @@ const ManageAccount = () => {
             notifications={notifications}
             setNotifications={setNotifications}
           />
+
+          <MarketingEmailsSection />
 
           {/* Subscription */}
           <Card className="mb-6">

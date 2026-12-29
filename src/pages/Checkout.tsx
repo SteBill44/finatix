@@ -267,6 +267,8 @@ export default function Checkout() {
                           </div>
                           <p className="text-xs text-muted-foreground">
                             No account needed - you can set one up right after paying.
+                            When you create that account, you can choose whether Finatix
+                            may send marketing emails. That choice is optional.
                           </p>
                         </>
                       )}
