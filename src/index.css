@@ -63,7 +63,8 @@
     --band-foreground: 30 20% 96%;
     --band-muted: 30 8% 70%;
 
-    /* Homepage Courses panels: pastel fills stay the same in both themes */
+    /* Homepage Courses panels: richer fills stay the same in both themes.
+       Certificate is anchored to the brand orange hue. */
     --courses-bg: 30 20% 96%;
     --courses-fg: 20 10% 10%;
     --courses-muted: 20 5% 32%;
@@ -73,14 +74,14 @@
     --courses-btn: 24 75% 66%;
     --courses-btn-hover: 24 80% 71%;
     --courses-btn-fg: 23 33% 14%;
-    --courses-panel-certificate: 24 78% 72%;
-    --courses-panel-operational: 38 60% 78%;
-    --courses-panel-management: 143 19% 77%;
-    --courses-panel-strategic: 260 20% 79%;
-    --courses-code-certificate: 23 51% 26%;
-    --courses-code-operational: 37 52% 26%;
-    --courses-code-management: 151 28% 25%;
-    --courses-code-strategic: 263 19% 31%;
+    --courses-panel-certificate: 20 90% 64%;
+    --courses-panel-operational: 34 80% 62%;
+    --courses-panel-management: 152 44% 54%;
+    --courses-panel-strategic: 260 58% 72%;
+    --courses-code-certificate: 20 62% 18%;
+    --courses-code-operational: 32 70% 18%;
+    --courses-code-management: 152 45% 16%;
+    --courses-code-strategic: 260 40% 20%;
 
     /* Kept for older components that still read them */
     --teal: 174 72% 40%;
@@ -184,14 +185,14 @@
     --courses-btn: 24 75% 66%;
     --courses-btn-hover: 24 80% 71%;
     --courses-btn-fg: 23 33% 14%;
-    --courses-panel-certificate: 24 78% 72%;
-    --courses-panel-operational: 38 60% 78%;
-    --courses-panel-management: 143 19% 77%;
-    --courses-panel-strategic: 260 20% 79%;
-    --courses-code-certificate: 23 51% 26%;
-    --courses-code-operational: 37 52% 26%;
-    --courses-code-management: 151 28% 25%;
-    --courses-code-strategic: 263 19% 31%;
+    --courses-panel-certificate: 20 90% 64%;
+    --courses-panel-operational: 34 80% 62%;
+    --courses-panel-management: 152 44% 54%;
+    --courses-panel-strategic: 260 58% 72%;
+    --courses-code-certificate: 20 62% 18%;
+    --courses-code-operational: 32 70% 18%;
+    --courses-code-management: 152 45% 16%;
+    --courses-code-strategic: 260 40% 20%;
     --hero-gradient-start: 20 8% 6%;
     --hero-gradient-end: 20 8% 6%;
 
