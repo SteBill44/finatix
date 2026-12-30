@@ -14,8 +14,19 @@ export interface Notification {
   created_at: string;
 }
 
-export const useNotificationsInbox = () => {
+/** Unread badge poll. The full list is loaded only when a notifications view is open. */
+export const NOTIFICATION_UNREAD_POLL_MS = 2 * 60 * 1000;
+
+/** Inbox poll while the student is actually looking at the list. */
+export const NOTIFICATION_INBOX_POLL_MS = 2 * 60 * 1000;
+
+export const useNotificationsInbox = (options?: {
+  enabled?: boolean;
+  refetchInterval?: number | false;
+}) => {
   const { user } = useAuth();
+  const enabled = !!user && (options?.enabled ?? true);
+  const refetchInterval = options?.refetchInterval ?? false;
 
   return useQuery({
     queryKey: ["notifications_inbox", user?.id],
@@ -30,8 +41,10 @@ export const useNotificationsInbox = () => {
       if (error) return [] as Notification[];
       return (data || []) as Notification[];
     },
-    enabled: !!user,
-    refetchInterval: 30000,
+    enabled,
+    staleTime: 0,
+    refetchInterval,
+    refetchOnWindowFocus: refetchInterval !== false,
   });
 };
 
@@ -51,7 +64,9 @@ export const useUnreadNotificationCount = () => {
       return count || 0;
     },
     enabled: !!user,
-    refetchInterval: 30000,
+    staleTime: 60 * 1000,
+    refetchInterval: NOTIFICATION_UNREAD_POLL_MS,
+    refetchOnWindowFocus: true,
   });
 };
 
