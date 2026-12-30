@@ -2322,6 +2322,10 @@ export type Database = {
         Returns: undefined
       }
       complete_referral: { Args: { p_referred_id: string }; Returns: Json }
+      enroll_user_in_course: {
+        Args: { p_course_id: string; p_user_id: string }
+        Returns: undefined
+      }
       evaluate_course_readiness: {
         Args: {
           p_is_case_study: boolean
@@ -2520,6 +2524,8 @@ export type Database = {
         Args: { _course_id: string; _user_id: string }
         Returns: boolean
       }
+      has_in_date_membership: { Args: { _user_id: string }; Returns: boolean }
+      has_lifetime_access: { Args: { _user_id: string }; Returns: boolean }
       has_paid_entitlement: {
         Args: { _course_id: string; _user_id: string }
         Returns: boolean
@@ -2650,6 +2656,10 @@ export type Database = {
           p_payment_intent_id?: string
           p_session_id?: string
         }
+        Returns: number
+      }
+      revoke_membership_access: {
+        Args: { p_environment: string; p_subscription_id: string }
         Returns: number
       }
       revoke_purchase_access: {
