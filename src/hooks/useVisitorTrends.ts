@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -8,40 +7,6 @@ interface VisitorSnapshot {
   user_count: number;
   recorded_at: string;
 }
-
-// Record a snapshot of current visitor counts
-export const useRecordVisitorSnapshot = (
-  visitorCount: number,
-  userCount: number,
-  isConnected: boolean
-) => {
-  const lastRecordedRef = useRef<number>(0);
-
-  useEffect(() => {
-    // Only record if connected and counts are valid
-    if (!isConnected || visitorCount === 0) return;
-
-    const now = Date.now();
-    // Record at most once every 5 minutes
-    if (now - lastRecordedRef.current < 5 * 60 * 1000) return;
-
-    const recordSnapshot = async () => {
-      const { error } = await supabase
-        .from("visitor_snapshots")
-        .insert({
-          visitor_count: visitorCount,
-          user_count: userCount,
-        });
-
-      if (!error) {
-        lastRecordedRef.current = now;
-        console.log("Recorded visitor snapshot:", { visitorCount, userCount });
-      }
-    };
-
-    recordSnapshot();
-  }, [visitorCount, userCount, isConnected]);
-};
 
 // Fetch historical visitor trends
 export const useVisitorTrends = (timeRange: "1h" | "24h" | "7d") => {
