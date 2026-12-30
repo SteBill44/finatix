@@ -108,7 +108,7 @@
       "breakpoints": true
     },
     {
-      "idx": 16,
+      "idx": 15,
       "version": "7",
       "when": 1798639229311,
       "tag": "0016_speed_up_course_content_status",
