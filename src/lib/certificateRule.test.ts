@@ -86,5 +86,7 @@ describe("generate-certificate enforces the shared rule", () => {
     expect(src).toContain("FINAL_EXAM_NOT_PASSED");
     expect(src.indexOf("if (existingCert)")).toBeLessThan(src.indexOf('.eq("quiz_type", FINAL_EXAM_QUIZ_TYPE)'));
     expect(src).not.toMatch(/score\s*\/\s*max_score\s*>=\s*0\.\d/);
+    expect(src).toContain("passed_final_exam");
+    expect(src).toContain("holder_name");
   });
 });

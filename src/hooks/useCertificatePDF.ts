@@ -1,105 +1,95 @@
 import { useState, useRef, useCallback } from "react";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
+import type { CertificatePdfInput } from "@/lib/certificatePdf";
 
 interface UseCertificatePDFOptions {
   fileName?: string;
+  certificate?: CertificatePdfInput;
+}
+
+function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+async function captureCertificate(element: HTMLElement): Promise<HTMLCanvasElement> {
+  const { default: html2canvas } = await import("html2canvas");
+  const clone = element.cloneNode(true) as HTMLElement;
+  clone.style.transform = "none";
+  const host = document.createElement("div");
+  host.setAttribute("aria-hidden", "true");
+  host.style.cssText =
+    "position:fixed;left:-12000px;top:0;width:1485px;height:1050px;overflow:hidden;pointer-events:none;";
+  host.appendChild(clone);
+  document.body.appendChild(host);
+  try {
+    await document.fonts.ready;
+    return await html2canvas(clone, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#fbf9f7",
+      logging: false,
+      width: 1485,
+      height: 1050,
+    });
+  } finally {
+    host.remove();
+  }
 }
 
 export const useCertificatePDF = (options: UseCertificatePDFOptions = {}) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const certificateRef = useRef<HTMLDivElement>(null);
 
-  const downloadPDF = async () => {
-    if (!certificateRef.current) {
-      console.error("Certificate ref not found");
+  const downloadPDF = useCallback(async () => {
+    if (!options.certificate) {
+      console.error("Certificate data not found");
       return;
     }
 
     setIsGenerating(true);
-
     try {
-      // Wait for fonts and images to load
-      await document.fonts.ready;
-      
-      const element = certificateRef.current;
-      
-      // Create high-quality canvas
-      const canvas = await html2canvas(element, {
-        scale: 3, // Higher scale for better quality
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: null,
-        logging: false,
-      });
-
-      // Calculate PDF dimensions (landscape A4)
-      const imgWidth = 297; // A4 landscape width in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      const pdf = new jsPDF({
-        orientation: "landscape",
-        unit: "mm",
-        format: "a4",
-      });
-
-      // Add the certificate image
-      const imgData = canvas.toDataURL("image/png", 1.0);
-      
-      // Center the image on the page
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      
-      // Calculate positioning to center
-      const x = (pageWidth - imgWidth) / 2;
-      const y = (pageHeight - imgHeight) / 2;
-
-      pdf.addImage(imgData, "PNG", x, y, imgWidth, imgHeight);
-
-      // Generate filename
-      const fileName = options.fileName || `certificate-${Date.now()}.pdf`;
-      pdf.save(fileName);
+      const [{ buildCertificatePdf, loadCertificatePdfFonts }] = await Promise.all([
+        import("@/lib/certificatePdf"),
+      ]);
+      const fonts = await loadCertificatePdfFonts();
+      const bytes = await buildCertificatePdf(options.certificate, fonts);
+      const pdfBytes = new Uint8Array(bytes);
+      downloadBlob(new Blob([pdfBytes], { type: "application/pdf" }), options.fileName || `certificate-${Date.now()}.pdf`);
     } catch (error) {
       console.error("Error generating PDF:", error);
       throw error;
     } finally {
       setIsGenerating(false);
     }
-  };
+  }, [options.certificate, options.fileName]);
 
-  const downloadImage = async () => {
+  const downloadImage = useCallback(async () => {
     if (!certificateRef.current) {
       console.error("Certificate ref not found");
       return;
     }
 
     setIsGenerating(true);
-
     try {
       await document.fonts.ready;
-      
-      const element = certificateRef.current;
-      
-      const canvas = await html2canvas(element, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: null,
-        logging: false,
-      });
-
-      // Create download link
-      const link = document.createElement("a");
-      link.download = options.fileName?.replace(".pdf", ".png") || `certificate-${Date.now()}.png`;
-      link.href = canvas.toDataURL("image/png", 1.0);
-      link.click();
+      const canvas = await captureCertificate(certificateRef.current);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("Could not create image");
+      downloadBlob(
+        blob,
+        options.fileName?.replace(/\.pdf$/i, ".png") || `certificate-${Date.now()}.png`,
+      );
     } catch (error) {
       console.error("Error generating image:", error);
       throw error;
     } finally {
       setIsGenerating(false);
     }
-  };
+  }, [options.fileName]);
 
   return {
     certificateRef,

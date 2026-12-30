@@ -1,0 +1,207 @@
+/* Sidebar certificate. Tokens are pinned to the light theme so the printed
+   page looks the same on every device, including when the site is in dark mode. */
+.fx-cert {
+  --fx-background: 30 20% 98%;
+  --fx-foreground: 20 10% 10%;
+  --fx-primary: 20 98% 41%;
+  --fx-primary-text: 20 98% 37%;
+  --fx-dark-primary: 20 98% 50%;
+  --fx-muted-foreground: 20 5% 38%;
+  --fx-border: 30 10% 87%;
+  --fx-band: 20 10% 10%;
+  --fx-band-foreground: 30 20% 96%;
+  --fx-band-muted: 30 8% 70%;
+  position: relative;
+  width: 1485px;
+  height: 1050px;
+  overflow: hidden;
+  background: hsl(var(--fx-background));
+  color: hsl(var(--fx-foreground));
+  font-family: Inter, sans-serif;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fx-cert-abs { position: absolute; z-index: 2; }
+.fx-cert-side {
+  inset: 0 auto 0 0;
+  width: 450px;
+  background: hsl(var(--fx-band));
+  z-index: 0;
+}
+.fx-cert-side-accent {
+  left: 450px;
+  top: 0;
+  width: 9px;
+  height: 1050px;
+  background: hsl(var(--fx-primary));
+  z-index: 1;
+}
+.fx-cert-art {
+  position: absolute;
+  inset: 0;
+  width: 450px;
+  height: 1050px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fx-cert-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 39px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+}
+.fx-cert-logo-icon { width: 58px; height: 58px; flex: none; }
+.fx-cert-logo .fx-cert-atix { color: hsl(var(--fx-dark-primary)); }
+
+.fx-cert-eyebrow {
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--fx-dark-primary));
+}
+
+.fx-cert-side-title {
+  font-size: 53px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: hsl(var(--fx-band-foreground));
+  margin: 0;
+}
+.fx-cert-side-title span { color: hsl(var(--fx-dark-primary)); }
+
+.fx-cert-verify {
+  top: 626px;
+  left: 50px;
+  width: 350px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: hsl(var(--fx-band-foreground));
+}
+.fx-cert-qr {
+  display: block;
+  width: 166px;
+  flex: none;
+  background: #fff;
+  line-height: 0;
+}
+.fx-cert-qr svg { display: block; width: 100%; height: auto; }
+.fx-cert-scan { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.fx-cert-verify-url {
+  font-size: 16px;
+  line-height: 1.3;
+  margin-top: 6px;
+  color: hsl(var(--fx-band-muted));
+}
+
+.fx-cert-rule { height: 1px; background: hsl(var(--fx-border)); }
+.fx-cert-rule-dark { background: hsl(30 20% 96% / 0.2); }
+.fx-cert-rule-accent { background: hsl(var(--fx-primary)); height: 4px; }
+
+.fx-cert-label {
+  font-size: 14px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  color: hsl(var(--fx-band-muted));
+  margin-bottom: 7px;
+}
+.fx-cert-value {
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  color: hsl(var(--fx-band-foreground));
+}
+.fx-cert-number .fx-cert-value {
+  font-size: 22px;
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-cert-flow {
+  top: 85px;
+  left: 525px;
+  width: 885px;
+  height: 777px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+}
+.fx-cert-lead {
+  font-size: 23px;
+  line-height: 1.3;
+  color: hsl(var(--fx-muted-foreground));
+}
+.fx-cert-passed {
+  font-size: 21px;
+  line-height: 1.35;
+  color: hsl(var(--fx-muted-foreground));
+}
+
+.fx-cert-fitbox {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: auto !important;
+  width: 100% !important;
+}
+.fx-cert-fit {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  line-height: 1.12;
+  padding: 3px 0 6px;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.fx-cert-student .fx-cert-fit {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: hsl(var(--fx-foreground));
+}
+.fx-cert-course .fx-cert-fit {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: hsl(var(--fx-primary-text));
+}
+.fx-cert-word { white-space: nowrap; }
+.fx-cert-break-long .fx-cert-word {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.fx-cert-divider { width: 100px; margin: 5px 0; }
+.fx-cert-course { margin-bottom: 3px; }
+
+.fx-cert-disclaimer {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 850px;
+  color: hsl(var(--fx-muted-foreground));
+  margin: 0;
+}
+
+.fx-cert-frame {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background: hsl(30 20% 98%);
+}
+.fx-cert-frame-inner {
+  transform-origin: top left;
+}

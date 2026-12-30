@@ -185,29 +185,41 @@ export type Database = {
         Row: {
           certificate_number: string
           course_id: string
+          course_title: string | null
           created_at: string
+          holder_name: string | null
           id: string
           issued_at: string
+          passed_final_exam: boolean | null
           pdf_url: string | null
+          template_version: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           certificate_number: string
           course_id: string
+          course_title?: string | null
           created_at?: string
+          holder_name?: string | null
           id?: string
           issued_at?: string
+          passed_final_exam?: boolean | null
           pdf_url?: string | null
+          template_version?: string | null
           user_id: string
         }
         Update: {
           certificate_number?: string
           course_id?: string
+          course_title?: string | null
           created_at?: string
+          holder_name?: string | null
           id?: string
           issued_at?: string
+          passed_final_exam?: boolean | null
           pdf_url?: string | null
+          template_version?: string | null
           user_id?: string
         }
         Relationships: [
@@ -2678,6 +2690,8 @@ export type Database = {
           course_title: string
           holder_name: string
           issued_at: string
+          passed_final_exam: boolean
+          template_version: string
         }[]
       }
     }

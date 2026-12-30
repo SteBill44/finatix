@@ -6,9 +6,24 @@ import {
   FINAL_EXAM_NOT_PASSED,
   FINAL_EXAM_QUIZ_TYPE,
   certificateState,
+  finalExamRequirement,
   type AttemptScore,
   type FinalExamInfo,
 } from "../_shared/certificateRule.ts";
+import { generateCertificateNumber } from "../_shared/certificateNumber.ts";
+
+const CERTIFICATE_TEMPLATE_VERSION = "sidebar-1";
+
+function holderName(profile: {
+  full_name?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+} | null): string {
+  const first = profile?.first_name?.trim() ?? "";
+  const last = profile?.last_name?.trim() ?? "";
+  if (first && last) return `${first} ${last}`;
+  return profile?.full_name?.trim() || first || last || "Student";
+}
 
 
 
@@ -160,30 +175,35 @@ serve(async (req) => {
       .eq("user_id", user.id)
       .single();
 
-    const userName = profile?.full_name || 
-      `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim() || 
-      "Student";
+    const userName = holderName(profile);
+    const courseTitle = enrollment.courses?.title || "Course";
+    const exam = finalExamRequirement(finals, attempts, enrollment.courses?.slug ?? null);
 
-    // Generate certificate number
-    const timestamp = Date.now().toString(36).toUpperCase();
-    const randomBytes = new Uint8Array(6);
-    crypto.getRandomValues(randomBytes);
-    const random = Array.from(randomBytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-    const certificateNumber = `CIMA-${timestamp}-${random}`;
+    let certificate = null;
+    let certError: { message?: string } | null = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const certificateNumber = generateCertificateNumber();
+      const inserted = await supabase
+        .from("certificates")
+        .insert({
+          user_id: user.id,
+          course_id: courseId,
+          certificate_number: certificateNumber,
+          issued_at: new Date().toISOString(),
+          holder_name: userName,
+          course_title: courseTitle,
+          template_version: CERTIFICATE_TEMPLATE_VERSION,
+          passed_final_exam: exam.passed,
+        })
+        .select()
+        .single();
+      certificate = inserted.data;
+      certError = inserted.error;
+      if (!certError) break;
+      if (!String(certError.message ?? "").toLowerCase().includes("duplicate")) break;
+    }
 
-    // Create certificate record
-    const { data: certificate, error: certError } = await supabase
-      .from("certificates")
-      .insert({
-        user_id: user.id,
-        course_id: courseId,
-        certificate_number: certificateNumber,
-        issued_at: new Date().toISOString(),
-      })
-      .select()
-      .single();
-
-    if (certError) {
+    if (certError || !certificate) {
       console.error("Certificate creation error:", certError);
       throw new Error("Failed to create certificate");
     }
@@ -194,7 +214,7 @@ serve(async (req) => {
       JSON.stringify({ 
         certificate,
         userName,
-        courseName: enrollment.courses?.title || "Course",
+        courseName: courseTitle,
         completedAt: enrollment.completed_at
       }),
       {

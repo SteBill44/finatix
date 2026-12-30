@@ -1,15 +1,20 @@
+import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Share2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import CertificateTemplate from "./CertificateTemplate";
+import CertificateFrame from "./CertificateFrame";
 import CertificateDownloadButton from "./CertificateDownloadButton";
 import { useCertificatePDF } from "@/hooks/useCertificatePDF";
+import { certificateFileStem, formatCertificateCourseTitle } from "@/lib/certificate";
 
 interface CertificatePreviewProps {
   studentName: string;
   courseName: string;
   certificateNumber: string;
   issuedAt: string | Date;
+  passedFinalExam?: boolean;
+  courseSlug?: string | null;
 }
 
 const CertificatePreview = ({
@@ -17,10 +22,24 @@ const CertificatePreview = ({
   courseName,
   certificateNumber,
   issuedAt,
+  passedFinalExam = false,
+  courseSlug,
 }: CertificatePreviewProps) => {
-  const cleanName = courseName.replace(/^[A-Z]+\d+\s*[-–]\s*/i, "").replace(/\s+/g, "-");
+  const courseTitle = formatCertificateCourseTitle(courseName, courseSlug);
+  const certificate = useMemo(
+    () => ({
+      studentName,
+      courseName: courseTitle,
+      certificateNumber,
+      issuedAt,
+      passedFinalExam,
+      courseSlug,
+    }),
+    [studentName, courseTitle, certificateNumber, issuedAt, passedFinalExam, courseSlug],
+  );
   const { certificateRef, isGenerating, downloadPDF, downloadImage } = useCertificatePDF({
-    fileName: `${cleanName}-certificate.pdf`,
+    fileName: `${certificateFileStem(courseTitle)}-certificate.pdf`,
+    certificate,
   });
 
   const handlePrint = () => {
@@ -31,8 +50,8 @@ const CertificatePreview = ({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${courseName} Certificate`,
-          text: `I've completed the ${courseName} course on Finatix!`,
+          title: `${courseTitle} Certificate`,
+          text: `I've completed the ${courseTitle} course on Finatix!`,
           url: window.location.href,
         });
       } catch (error) {
@@ -41,7 +60,6 @@ const CertificatePreview = ({
         }
       }
     } else {
-      // Fallback: copy link to clipboard
       await navigator.clipboard.writeText(window.location.href);
       toast.success("Link copied to clipboard!");
     }
@@ -49,7 +67,6 @@ const CertificatePreview = ({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Action buttons */}
       <div className="flex flex-wrap gap-3 justify-center print:hidden">
         <CertificateDownloadButton
           onDownloadPDF={downloadPDF}
@@ -68,38 +85,36 @@ const CertificatePreview = ({
         </Button>
       </div>
 
-      {/* Certificate display */}
-      <div 
+      <div
         className="rounded-xl overflow-hidden shadow-xl border border-border bg-white print:shadow-none print:border-none print:rounded-none"
         data-certificate-container
       >
-        <CertificateTemplate
-          ref={certificateRef}
-          studentName={studentName}
-          courseName={courseName}
-          certificateNumber={certificateNumber}
-          issuedAt={issuedAt}
-        />
+        <CertificateFrame>
+          <CertificateTemplate
+            ref={certificateRef}
+            studentName={studentName}
+            courseName={courseTitle}
+            certificateNumber={certificateNumber}
+            issuedAt={issuedAt}
+            passedFinalExam={passedFinalExam}
+            courseSlug={courseSlug}
+          />
+        </CertificateFrame>
       </div>
 
-      {/* Print styles */}
       <style>{`
+        @page { size: A4 landscape; margin: 0; }
         @media print {
-          body * {
-            visibility: hidden;
-          }
-          .print\\:hidden {
-            display: none !important;
-          }
+          body * { visibility: hidden; }
+          .print\\:hidden { display: none !important; }
           [data-certificate-container],
-          [data-certificate-container] * {
-            visibility: visible;
-          }
+          [data-certificate-container] * { visibility: visible; }
           [data-certificate-container] {
             position: absolute;
             left: 0;
             top: 0;
-            width: 100%;
+            width: 297mm;
+            height: 210mm;
           }
         }
       `}</style>
