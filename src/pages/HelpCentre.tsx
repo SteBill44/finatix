@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { Search, BookOpen, CreditCard, User, GraduationCap, MessageCircle, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
+import { BrandText } from "@/components/BrandName";
 
 const helpCategories = [
   {
@@ -169,10 +170,10 @@ const HelpCentre = () => {
                 {category.faqs.map((faq, faqIndex) => (
                   <AccordionItem key={faqIndex} value={`${categoryIndex}-${faqIndex}`}>
                     <AccordionTrigger className="text-left">
-                      {faq.question}
+                      <BrandText text={faq.question} />
                     </AccordionTrigger>
                     <AccordionContent className="text-muted-foreground">
-                      {faq.answer}
+                      <BrandText text={faq.answer} />
                     </AccordionContent>
                   </AccordionItem>
                 ))}

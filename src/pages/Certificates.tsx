@@ -32,6 +32,7 @@ import { CERTIFICATE_MEANING } from "@/lib/claims";
 import { CERTIFICATE_REQUIREMENT } from "@/lib/certificateRule";
 import { useEnrollments } from "@/hooks/useStudentProgress";
 import { CertificateStatusCard } from "@/components/certificate/CertificateStatusCard";
+import { BrandText } from "@/components/BrandName";
 
 interface Certificate {
   id: string;
@@ -223,13 +224,13 @@ const Certificates = () => {
         <div className="page-header">
           <h1 className="text-foreground">Your certificates</h1>
           <p>
-            View, download and share the certificates for Finatix courses you have completed.
+            <BrandText text="View, download and share the certificates for Finatix courses you have completed." />
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground break-words">
-            {CERTIFICATE_REQUIREMENT}
+            <BrandText text={CERTIFICATE_REQUIREMENT} />
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-xs text-muted-foreground break-words">
-            {CERTIFICATE_MEANING.is} {CERTIFICATE_MEANING.isNot}
+            <BrandText text={`${CERTIFICATE_MEANING.is} ${CERTIFICATE_MEANING.isNot}`} />
           </p>
         </div>
 

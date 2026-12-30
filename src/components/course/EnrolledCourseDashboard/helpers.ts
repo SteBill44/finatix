@@ -92,18 +92,25 @@ export const wrapSubtitle = (text: string, maxChars: number, _maxLines?: number)
 };
 
 export const getScoreColor = (score: number): string => {
-  if (score >= 75) return "text-accent";
-  if (score >= 50) return "text-primary";
-  if (score >= 25) return "text-yellow-500";
+  if (score >= 75) return "text-success";
+  if (score >= 50) return "text-warning";
+  if (score >= 25) return "text-warning";
   return "text-destructive";
 };
 
-export const getReadinessLabel = (score: number): { label: string; color: string } => {
-  if (score >= 75) return { label: "Exam Ready", color: "bg-accent/15 text-accent border-accent/30" };
-  if (score >= 50) return { label: "Developing", color: "bg-primary/15 text-primary border-primary/30" };
-  if (score >= 25) return { label: "Building", color: "bg-yellow-500/15 text-yellow-600 border-yellow-500/30" };
+export type ReadinessLevel = "not-started" | "beginning" | "developing" | "proficient" | "ready";
+
+/** Exam Ready follows the readiness hook's gated level, not the raw percentage. */
+export const getReadinessLabel = (level: ReadinessLevel): { label: string; color: string } => {
+  if (level === "ready") return { label: "Exam Ready", color: "bg-success/15 text-success border-success/30" };
+  if (level === "proficient") return { label: "Proficient", color: "bg-primary/15 text-primary border-primary/30" };
+  if (level === "developing") return { label: "Developing", color: "bg-warning/15 text-warning border-warning/30" };
+  if (level === "beginning") return { label: "Building", color: "bg-warning/15 text-warning border-warning/30" };
   return { label: "Getting Started", color: "bg-muted text-muted-foreground border-border" };
 };
+
+export const READINESS_EXPLANATION =
+  "Readiness combines lesson completion, quiz coverage and mock exam coverage. Untaken quizzes and mocks count as zero. Exam Ready also needs a mock attempt when the course has mocks, recent study, and coverage of most of the course.";
 
 /** Score trend: compare older half vs recent half of attempts. Returns delta % (rounded), or null. */
 export const computeScoreTrend = (quizAttempts: QuizAttempt[] | null | undefined): number | null => {

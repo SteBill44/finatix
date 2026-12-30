@@ -110,8 +110,15 @@
     {
       "idx": 15,
       "version": "7",
-      "when": 1798554000000,
-      "tag": "0015_certificate_issue_snapshots",
+      "when": 1798639229311,
+      "tag": "0016_speed_up_course_content_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798646500000,
+      "tag": "0017_certificate_issue_snapshots",
       "breakpoints": true
     }
   ]

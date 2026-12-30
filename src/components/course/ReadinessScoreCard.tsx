@@ -1,4 +1,5 @@
 import { useReadinessScore } from "@/hooks/useReadinessScore";
+import { BrandText } from "@/components/BrandName";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -156,7 +157,7 @@ const ReadinessScoreCard = ({
         <p className="text-sm text-foreground">Not enough activity yet</p>
         <p className="text-xs text-muted-foreground mt-1">
           Complete a few lessons and answer at least {MIN_DATA_POINTS} practice questions or quizzes to see an estimate.
-          {" "}{READINESS_DISCLAIMER}
+          {" "}<BrandText text={READINESS_DISCLAIMER} />
         </p>
       </Card>
     );
@@ -249,7 +250,7 @@ const ReadinessScoreCard = ({
               Recent activity is weighted more heavily. Older quiz attempts 
               contribute less to your score.
             </p>
-            <p className="text-xs text-muted-foreground mt-2">{READINESS_DISCLAIMER}</p>
+            <p className="text-xs text-muted-foreground mt-2"><BrandText text={READINESS_DISCLAIMER} /></p>
           </TooltipContent>
         </Tooltip>
       </div>

@@ -13,6 +13,8 @@ const POINTS = [
   },
 ];
 
+import { BrandText } from "@/components/BrandName";
+
 /** Why someone studying alone might use Finatix. Facts about this product only. */
 export default function WhyFinatix() {
   return (
@@ -21,7 +23,7 @@ export default function WhyFinatix() {
         <div className="max-w-2xl">
           <h2 id="why-finatix-title" className="section-title">For self-paced CIMA study</h2>
           <p className="lede mt-4">
-            Finatix is built for people who study around work, without a classroom timetable. The points below describe what the site actually provides.
+            <BrandText text="Finatix is built for people who study around work, without a classroom timetable. The points below describe what the site actually provides." />
           </p>
         </div>
         <ul className="mt-10 grid gap-8 md:grid-cols-3">

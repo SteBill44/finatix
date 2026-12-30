@@ -6,6 +6,7 @@ import FinalCTA from "@/components/home/FinalCTA";
 import { QualificationDisclosure } from "@/components/credibility/QualificationDisclosure";
 import { CIMA_LEVELS } from "@/lib/cimaLevels";
 import { EXAM_GROUPS, examName } from "@/lib/examPresentation";
+import { BrandText } from "@/components/BrandName";
 
 const STARTING_POINTS = [
   { who: "You have not studied accounting before", start: "Certificate", detail: "BA1 to BA4 cover economics, management accounting, financial accounting and business law. The Finatix courses for all four are free with an account.", to: "/courses?level=certificate" },
@@ -41,7 +42,7 @@ const CimaJourney = () => (
                 <p className="mt-1 text-sm text-muted-foreground">Start at: <span className="font-semibold text-foreground">{start}</span></p>
               </div>
               <div>
-                <p className="text-muted-foreground">{detail}</p>
+                <p className="text-muted-foreground"><BrandText text={detail} /></p>
                 <Link to={to} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
                   {start === "Your next exam" ? "Browse all exams" : `${start.replace("Usually ", "")} exams`}<ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -89,7 +90,7 @@ const CimaJourney = () => (
         <div>
           <h2 className="section-title">What sits outside the exams</h2>
           <p className="mt-4 text-muted-foreground">
-            You register with CIMA, pay CIMA's subscription and exam fees, and book each exam through CIMA. The CGMA designation also requires verified practical experience. Finatix provides the study courses only.
+            <BrandText text="You register with CIMA, pay CIMA's subscription and exam fees, and book each exam through CIMA. The CGMA designation also requires verified practical experience. Finatix provides the study courses only." />
           </p>
           <Link to="/why-cima" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
             More about the CIMA qualification<ArrowRight className="h-4 w-4" aria-hidden="true" />

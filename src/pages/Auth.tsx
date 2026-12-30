@@ -5,6 +5,7 @@ import SEOHead from "@/components/SEOHead";
 import { ArrowLeft, LogIn } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import FinatixLogo from "@/components/FinatixLogo";
+import { BrandText } from "@/components/BrandName";
 import LoginForm from "@/components/auth/LoginForm";
 import SignupForm from "@/components/auth/SignupForm";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
@@ -104,7 +105,7 @@ const Auth = () => {
                 <div className="flex mb-5">
                   <FinatixLogo size="md" showText={false} linkTo={null} animated={false} />
                 </div>
-                <h1 className="mb-1 break-words text-2xl font-semibold text-foreground md:text-3xl lg:text-4xl">{title}</h1>
+                <h1 className="mb-1 break-words text-2xl font-semibold text-foreground md:text-3xl lg:text-4xl"><BrandText text={title} /></h1>
                 {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
               </div>
 

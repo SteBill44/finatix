@@ -21,8 +21,8 @@ export interface MasteryLevel {
 
 export function getMasteryLevel(score: number): MasteryLevel {
   if (score < 50) return { level: "weak", color: "text-destructive", label: "Needs Work" };
-  if (score < 75) return { level: "medium", color: "text-yellow-500", label: "Developing" };
-  return { level: "strong", color: "text-accent", label: "Strong" };
+  if (score < 75) return { level: "medium", color: "text-warning", label: "Developing" };
+  return { level: "strong", color: "text-success", label: "Strong" };
 }
 
 export function useSyllabusMastery(courseId?: string) {

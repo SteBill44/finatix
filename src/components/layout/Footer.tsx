@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import FinatixLogo from "@/components/FinatixLogo";
 import { FOOTER_COLUMNS as COLUMNS } from "@/lib/siteStructure";
+import { BrandText } from "@/components/BrandName";
 
 interface FooterProps {
   className?: string;
@@ -19,7 +20,7 @@ const Footer = ({ className }: FooterProps) => (
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="mb-4 text-base font-semibold text-foreground">{col.title}</h2>
+            <h2 className="mb-4 text-base font-semibold text-foreground"><BrandText text={col.title} /></h2>
             <ul className="space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.name}>
@@ -33,7 +34,7 @@ const Footer = ({ className }: FooterProps) => (
         ))}
       </div>
       <div className="mt-14 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-        <p>© {new Date().getFullYear()} Finatix. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} <BrandText text="Finatix" />. All rights reserved.</p>
         <p>Not affiliated with, accredited or endorsed by AICPA &amp; CIMA.</p>
       </div>
     </div>

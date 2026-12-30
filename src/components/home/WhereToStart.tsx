@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { BrandText } from "@/components/BrandName";
 
 const ROUTES = [
   { title: "No accounting background", text: "Begin with the Certificate in Business Accounting. Its four exams, BA1 to BA4, cover the fundamentals, and the Finatix courses for them are free.", to: "/courses?level=certificate", action: "Certificate exams" },
@@ -13,7 +14,7 @@ export default function WhereToStart() {
       <div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
         <div>
           <h2 id="start-title" className="section-title">New to CIMA?</h2>
-          <p className="lede mt-4">Where you begin depends on what you have already studied. CIMA decides exemptions, not Finatix.</p>
+          <p className="lede mt-4"><BrandText text="Where you begin depends on what you have already studied. CIMA decides exemptions, not Finatix." /></p>
           <Link to="/cima-journey" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
             Read the full guide to the four levels<ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -22,7 +23,7 @@ export default function WhereToStart() {
           {ROUTES.map(({ title, text, to, action }) => (
             <li key={title} className="py-7">
               <h3 className="card-title">{title}</h3>
-              <p className="mt-2 text-muted-foreground">{text}</p>
+              <p className="mt-2 text-muted-foreground"><BrandText text={text} /></p>
               <Link to={to} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:text-primary">
                 {action}<ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

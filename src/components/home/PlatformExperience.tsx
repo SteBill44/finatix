@@ -1,4 +1,5 @@
 import { BookOpen, ListChecks, Layers, ChartNoAxesCombined } from "lucide-react";
+import { BrandText } from "@/components/BrandName";
 
 const TOOLS = [
   { icon: BookOpen, name: "Lessons in syllabus order", text: "Each course follows the CIMA syllabus for that exam, topic by topic, so you can see what you have covered and what is left." },
@@ -13,7 +14,7 @@ export default function PlatformExperience() {
     <section id="platform" aria-labelledby="platform-title" className="section-space scroll-mt-24 border-b border-border bg-background">
       <div className="container px-5 md:px-8">
         <div className="max-w-2xl">
-          <h2 id="platform-title" className="section-title">What a Finatix course includes</h2>
+          <h2 id="platform-title" className="section-title"><BrandText text="What a Finatix course includes" /></h2>
           <p className="lede mt-4">The same four tools in every exam, so moving from one course to the next takes no relearning.</p>
         </div>
         <ul className="mt-10 grid gap-x-12 sm:grid-cols-2">

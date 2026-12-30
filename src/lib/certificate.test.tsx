@@ -162,7 +162,7 @@ describe("certificate PDF", () => {
 
 describe("certificate snapshot migration", () => {
   it("adds snapshot columns, keeps verify public, and does not change RLS", () => {
-    const sql = read("drizzle/migrations/0015_certificate_issue_snapshots.sql");
+    const sql = read("drizzle/migrations/0017_certificate_issue_snapshots.sql");
     expect(sql).toContain("holder_name");
     expect(sql).toContain("course_title");
     expect(sql).toContain("template_version");

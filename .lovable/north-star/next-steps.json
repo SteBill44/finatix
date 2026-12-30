@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "run_id": "01a2c2a7-3fb5-7997-a8f0-c3bb7c717ad2",
+  "refreshed_at": "2026-12-29T16:37:06.816660754Z",
+  "nudged_at": "2026-12-29T16:07:08.505Z",
+  "title": "Next steps to help CIMA students pass their exams",
+  "period": "22 to 29 December 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 117
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "crash-4c19b6d3a7c7cfbb36672a2fe540340a",
+      "lane": "fix",
+      "title": "Reconnect Stripe so checkout can show prices",
+      "status": "open",
+      "problem": "Students can't buy a membership or course at checkout",
+      "cause": "Checkout shows \"could not load price\" and the pay button stays switched off, so nobody can unlock paid courses and their quizzes.",
+      "kind": "change",
+      "source": "project-monitoring",
+      "cta": "Fix checkout prices",
+      "change": "Reconnect Stripe with a valid key, so checkout loads the price and turns the pay button on.",
+      "message": "Try to fix: Checkout can't load prices, so nobody can buy a membership or course\n\nContext:\nSummary: On the checkout pages (membership checkout and course pay page), the app asks the server for the real price before it turns on the pay button. Each of those price checks is failing because the Stripe key the app uses has expired. Shoppers see a \"could not load price\" state and the pay button stays switched off, so no purchases can go through until the Stripe connection is reconnected or given a va…\nSeverity: high\nSource: error_logs\nAffected paths: supabase/functions/payments-catalogue/index.ts, supabase/functions/_shared/stripe.ts, src/hooks/useVerifiedPrice.ts, src/pages/Checkout.tsx, src/pages/CheckoutPay.tsx",
+      "finding_id": "error_log_finding_4c19b6d3a7c7cfbb36672a2fe540340a",
+      "context": "Lovable records this step done when Project monitoring marks the error fixed, so leave it in place"
+    },
+    {
+      "id": "fill-filtered-practice-sessions",
+      "lane": "polish",
+      "title": "Fill practice sessions when a focus area is chosen",
+      "status": "open",
+      "problem": "Students who pick a focus area get short or empty practice",
+      "cause": "Choosing a syllabus area or difficulty trims the questions after they are picked, so a 10-question session can show one or two, or \"No Practice Questions Available\".",
+      "kind": "change",
+      "source": "project-monitoring",
+      "cta": "Fill practice sessions",
+      "change": "Pick Practice Mode questions from the chosen area and difficulty first, so sessions are full.",
+      "message": "Please make Practice Mode fill the full number of questions when I choose a focus area or difficulty; today it can come up short or empty. This is step fill-filtered-practice-sessions in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened practice or a quiz",
+      "finding_id": "23dfb94c-a3a3-5b1e-99a9-833515fe2487",
+      "context": "QA finding (medium, last seen 2026-12-28) in src/hooks/useAdaptivePractice.ts, src/pages/PracticeMode.tsx and supabase/migrations/20261227220000_security_hardening_quiz_answers.sql. The hook now calls get_adaptive_practice_questions with p_syllabus_area_index and p_difficulty_level, and drizzle/migrations/0011_practice_live_testing_fixes.sql defines a 4-argument version that filters before selection, but the 2026-12-27 supabase migration redefines a 2-argument version without the filters and grants only that one: check which version the live database runs and keep course-access checks and hidden answer keys. 9 visits opened a Practice page in the last 7 days."
+    },
+    {
+      "id": "let-students-hand-in-quizzes-they-open",
+      "lane": "required",
+      "title": "Let every student who can open a quiz hand it in",
+      "status": "open",
+      "problem": "Members and free learners not enrolled can't get a quiz graded",
+      "cause": "A student with a membership or on a free course can open a lesson quiz, but handing it in fails with \"You must be enrolled in this course to take this quiz\".",
+      "kind": "change",
+      "source": "code",
+      "target": {
+        "metric": "Students who complete a graded quiz or mock exam each week",
+        "window_days": 14
+      },
+      "cta": "Let students hand in quizzes",
+      "change": "Accept quiz hand-ins from anyone allowed to open the quiz, so their score is graded and saved.",
+      "message": "Please let any student who is allowed to open a quiz also hand it in and get it graded, even if they never pressed Start this course. Today hand-in checks enrolment only. This is step let-students-hand-in-quizzes-they-open in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened a graded quiz or mock exam",
+      "context": "Found by walking the code: supabase/functions/submit-quiz/index.ts refuses a hand-in without an enrolments row, while get_quiz_questions and lesson access use has_course_access, which also admits free courses, active memberships and admins. Memberships create no enrolment rows, and lessons can be reached from Practice without pressing Start this course. Make submit-quiz use the same access rule as opening the quiz; check mock exams the same way. 7 visits opened a quiz or mock exam page in the last 7 days."
+    },
+    {
+      "id": "match-practice-label-to-questions",
+      "lane": "polish",
+      "title": "Show \"practice available\" only when Practice has questions",
+      "status": "open",
+      "problem": "Students may open Practice on a course and find nothing to practise",
+      "cause": "The course list can say \"Free · practice available\" while Practice itself only uses questions marked for it, so the label can promise practice that isn't there.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Fix the practice label",
+      "change": "Base the course list's practice label on the questions Practice can serve, so it never misleads.",
+      "message": "Please make the \"Free · practice available\" label in the course list count only questions that Practice can actually use. This is step match-practice-label-to-questions in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened a course page",
+      "context": "Fragile code TKILD2JJ5WAVL4CU, files: drizzle/migrations/0002_course_readiness_distinct_taught_lessons.sql, src/hooks/useAdaptivePractice.ts, src/lib/courseAvailability.ts, supabase/migrations/20261227220000_security_hardening_quiz_answers.sql. Fix: expose a public count of questions marked for Practice from the same pool definition as the student-side count and use it for the catalogue label."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security check of student accounts",
+      "status": "open",
+      "problem": "No one has checked whether students can see each other's results",
+      "cause": "The app signs students in and keeps their quiz scores, progress and purchases, and it has never had a deep security check.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security check",
+      "change": "Run a deep security scan of the app, so any place one student can see another's data is listed.",
+      "message": "Please run a deep security scan of my app to check that students can't see or change each other's scores, progress or purchases. This is step run-deep-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Last deep security scan: never. The app has sign-in, quiz attempts, lesson progress, certificates and purchases."
+    },
+    {
+      "id": "share-in-cima-student-forum",
+      "lane": "reach",
+      "title": "Share free BA1 practice in a CIMA student forum",
+      "status": "open",
+      "why": "113 of 117 visits in the last 7 days came with no referrer and 4 from Google.",
+      "problem": "Few CIMA students find Finatix on their own",
+      "cause": "Almost every visit arrives directly, likely from people who already know the app, so students preparing for exams elsewhere never hear of it.",
+      "kind": "change",
+      "source": "growth",
+      "target": {
+        "metric": "Students who complete a graded quiz or mock exam each week",
+        "window_days": 14
+      },
+      "cta": "Plan a forum post",
+      "change": "Write a helpful post in a CIMA student forum offering the free practice, so new students try a quiz.",
+      "message": "Help me pick the best CIMA student forum or community and write a helpful post that invites students to try Finatix's free practice quizzes. Most of my visits come direct. This is step share-in-cima-student-forum in .lovable/north-star/next-steps.json.",
+      "journey_step": "Arrived at the app",
+      "context": "5 more looked automated and are left out. 60 visits fell in two morning hours on 2026-12-29 across admin and account pages, likely the builder testing. No marketing documents exist yet. Use the marketing skill to choose the community and draft the post; most visited course: BA1 Business Economics."
+    }
+  ]
+}

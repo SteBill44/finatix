@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { BrandText } from "@/components/BrandName";
 
 const Brand = () => {
   const { user, loading: authLoading } = useAuth();
@@ -89,7 +90,7 @@ const Brand = () => {
         <div className="mb-8">
           <h1 className="mb-2 text-3xl font-bold">Brand assets</h1>
           <p className="text-muted-foreground">
-            Download official Finatix logos in various sizes for use across platforms.
+            <BrandText text="Download official Finatix logos in various sizes for use across platforms." />
           </p>
         </div>
 
@@ -669,7 +670,7 @@ const Brand = () => {
           <CardHeader>
             <CardTitle>Full Logo with Text</CardTitle>
             <CardDescription>
-              The complete Finatix branding including wordmark
+              <BrandText text="The complete Finatix branding including wordmark" />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -695,7 +696,7 @@ const Brand = () => {
           <CardHeader>
             <CardTitle>Brand Colors</CardTitle>
             <CardDescription>
-              Official Finatix color palette
+              <BrandText text="Official Finatix color palette" />
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -1,4 +1,5 @@
 import { LEVEL_SUMMARIES } from "@/lib/siteStructure";
+import { BrandText } from "@/components/BrandName";
 import FinalCTA from "@/components/home/FinalCTA";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -410,7 +411,7 @@ const Courses = () => {
 
             return (
               <div key={level} id={level} className="mb-14 scroll-mt-24 last:mb-0">
-                <div className="mb-6 flex items-end justify-between gap-3 border-t border-foreground pt-5"><div><h2 className="text-2xl font-bold text-foreground">{cfg.label}</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">{LEVEL_SUMMARIES[level]}</p></div><span className="shrink-0 text-xs text-muted-foreground">{levelCourses.length} {levelCourses.length === 1 ? "exam" : "exams"}</span></div>
+                <div className="mb-6 flex items-end justify-between gap-3 border-t border-foreground pt-5"><div><h2 className="text-2xl font-bold text-foreground">{cfg.label}</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground"><BrandText text={LEVEL_SUMMARIES[level]} /></p></div><span className="shrink-0 text-xs text-muted-foreground">{levelCourses.length} {levelCourses.length === 1 ? "exam" : "exams"}</span></div>
 
                 {/* Mobile: always list view */}
                 <div className="space-y-2.5 sm:hidden">

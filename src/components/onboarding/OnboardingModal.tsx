@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   Sparkles,
 } from "lucide-react";
+import { BrandText } from "@/components/BrandName";
 
 interface OnboardingModalProps {
   open: boolean;
@@ -147,7 +148,7 @@ const OnboardingModal = ({ open, onComplete }: OnboardingModalProps) => {
               {/* Content */}
               <div className="text-center space-y-3">
                 <h2 className="text-xl font-semibold text-foreground">
-                  {currentStepData.title}
+                  <BrandText text={currentStepData.title} />
                 </h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   {currentStepData.description}

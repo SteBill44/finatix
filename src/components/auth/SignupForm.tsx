@@ -11,6 +11,7 @@ import { Eye, EyeOff, Mail, Lock, User, CreditCard, Gift, AlertCircle } from "lu
 import { signupSchema } from "@/lib/validation";
 import { funnel } from "@/lib/analytics";
 import { peekReturnTo } from "@/lib/returnTo";
+import { BrandText } from "@/components/BrandName";
 import PasswordRequirements from "./PasswordRequirements";
 
 interface Props {
@@ -97,7 +98,7 @@ const SignupForm = ({ onLogin, initialReferralCode = "" }: Props) => {
       }
 
       funnel.signupCompleted("email");
-      toast({ title: "Account created!", description: "Welcome to Finatix. You can now access your dashboard." });
+      toast({ title: "Account created!", description: <BrandText text="Welcome to Finatix. You can now access your dashboard." /> });
       navigate(returnTo ?? "/dashboard");
     } catch {
       toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });

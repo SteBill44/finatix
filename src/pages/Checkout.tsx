@@ -16,6 +16,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { MEMBERSHIP_MONTHLY, MEMBERSHIP_ANNUAL, POLICY, formatPrice } from "@/lib/catalogue";
 import { useVerifiedPrice } from "@/hooks/useVerifiedPrice";
 import { isPriceConfirmed, subscriptionTerms } from "@/lib/checkoutState";
+import { BrandText } from "@/components/BrandName";
 
 // Membership plans come straight from the shared catalogue so this page can
 // never advertise a different price or billing period than the buyer is charged.
@@ -181,7 +182,7 @@ export default function Checkout() {
                     {p.features.map((f, i) => (
                       <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Check className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                        {f}
+                        <BrandText text={f} />
                       </li>
                     ))}
                   </ul>
@@ -311,7 +312,7 @@ export default function Checkout() {
                     {plan.features.slice(0, 4).map((f, i) => (
                       <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
-                        {f}
+                        <BrandText text={f} />
                       </div>
                     ))}
                   </div>

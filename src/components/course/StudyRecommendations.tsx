@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { WeakArea } from "@/hooks/useReadinessScore";
 
 interface StudyRecommendationsProps {
+  courseId: string;
   courseSlug: string;
   weakAreas: WeakArea[];
   overallScore: number;
@@ -54,6 +55,7 @@ const getPriorityConfig = (priority: WeakArea["priority"]) => {
 };
 
 const StudyRecommendations = ({
+  courseId,
   courseSlug,
   weakAreas,
   overallScore,
@@ -62,7 +64,7 @@ const StudyRecommendations = ({
 
   const handleAction = (area: WeakArea) => {
     if (area.type === "lesson" && area.lessonId) {
-      navigate(`/lesson/${area.lessonId}`);
+      navigate(`/courses/${courseId}/lesson/${area.lessonId}`);
     } else if (area.type === "quiz" && area.quizId) {
       navigate(`/quiz/${area.quizId}`);
     } else if (area.type === "mock") {

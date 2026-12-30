@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { BadgeCheck, ExternalLink, PlayCircle } from "lucide-react";
 import { INSTRUCTORS, type Instructor } from "@/data/instructors";
 import { Button } from "@/components/ui/button";
+import { BrandText } from "@/components/BrandName";
 
 export function InstructorCard({ instructor }: { instructor: Instructor }) {
   return (
@@ -54,7 +55,7 @@ export function InstructorCard({ instructor }: { instructor: Instructor }) {
           <dd className="text-muted-foreground">{instructor.teachingExperience}</dd>
         </div>
         <div>
-          <dt className="font-medium text-foreground">Teaches on Finatix</dt>
+          <dt className="font-medium text-foreground"><BrandText text="Teaches on Finatix" /></dt>
           <dd className="text-muted-foreground">{instructor.specialisms.join(", ")}</dd>
         </div>
       </dl>
@@ -85,7 +86,7 @@ export function InstructorProfiles({
     <section className="py-10 md:py-14 bg-card border-y border-border">
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mb-10">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{heading}</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3"><BrandText text={heading} /></h2>
           {intro && <p className="text-muted-foreground">{intro}</p>}
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

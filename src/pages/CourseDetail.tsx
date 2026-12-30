@@ -61,6 +61,7 @@ import StripeEmbeddedCheckout from "@/components/StripeEmbeddedCheckout";
 import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
 import { getCoursePriceId } from "@/lib/coursePricing";
 import { POLICY } from "@/lib/catalogue";
+import { BrandText } from "@/components/BrandName";
 import { deriveCourseFacts } from "@/lib/courseFacts";
 import CoursePreview from "@/components/course/CoursePreview";
 import { ContentStatusNotice } from "@/components/course/ContentStatusNotice";
@@ -73,7 +74,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import MockExamHistory from "@/components/course/MockExamHistory";
 import { useLearnerQuizzes } from "@/hooks/useLearnerQuizzes";
 import { CertificateStatusCard } from "@/components/certificate/CertificateStatusCard";
-import ReadinessScoreCard from "@/components/course/ReadinessScoreCard";
 import StudyRecommendations from "@/components/course/StudyRecommendations";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
 import { useCourseRating } from "@/hooks/useReviews";
@@ -171,7 +171,7 @@ const CourseDetail = () => {
   const { quizzes: learnerQuizzes } = useLearnerQuizzes(quizzes);
   const learnerMocks = learnerQuizzes.filter((q) => q.quiz_type === "mock_exam");
 
-  const { data: syllabusData } = useQuery({
+  const { data: syllabusData, isLoading: syllabusLoading, isError: syllabusError, refetch: refetchSyllabus } = useQuery({
     queryKey: ["course-syllabus", course?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -187,7 +187,7 @@ const CourseDetail = () => {
 
   const isLoading = courseLoading || detailLoading;
   const { data: ratingData } = useCourseRating(course?.id || "");
-  const { data: readinessScore } = useReadinessScore(course?.id || "");
+  const { data: readinessScore, isLoading: readinessLoading, isError: readinessError, refetch: refetchReadiness } = useReadinessScore(course?.id || "");
 
   const { data: quizAttempts } = useQuery({
     queryKey: ["quiz-attempts", course?.id, user?.id],
@@ -446,7 +446,7 @@ const CourseDetail = () => {
       )}
       {isEnrolled && !(isAdmin && isStudentView) && readinessScore?.weakAreas && readinessScore.weakAreas.length > 0 && (
         <div className="mb-8">
-          <StudyRecommendations courseSlug={course.slug} weakAreas={readinessScore.weakAreas} overallScore={readinessScore.overall} />
+          <StudyRecommendations courseId={course.id} courseSlug={course.slug} weakAreas={readinessScore.weakAreas} overallScore={readinessScore.overall} />
         </div>
       )}
     </div>
@@ -608,43 +608,6 @@ const CourseDetail = () => {
     ? (syllabusData.syllabus_areas as Array<{ title: string; weight: string; topics?: string[] }>)
     : [];
 
-  // ── Enrolled admins (not in student view) see the dashboard ──
-  if (isEnrolled && isEffectiveAdmin) {
-    return (
-      <Layout>
-        <section className="pt-[4rem] pb-6 lg:pt-[4.5rem] lg:pb-9">
-          <div className="container mx-auto px-4">
-            <div className="mb-6">
-              <CertificateStatusCard courseId={course.id} courseSlug={course.slug} courseTitle={course.title} />
-            </div>
-            <EnrolledCourseDashboard
-              course={course}
-              lessons={lessons || []}
-              lessonProgress={lessonProgress || null}
-              readinessScore={readinessScore}
-              syllabusAreas={parsedSyllabusAreas}
-              quizAttempts={quizAttempts || null}
-              quizzes={learnerQuizzes || null}
-              levelColor={levelColor}
-              levelBgColor={levelBgColor}
-              onUnenroll={handleUnenroll}
-              unenrollPending={unenrollMutation.isPending}
-            />
-          </div>
-        </section>
-
-        <CIMAProfileModal
-          open={showCIMAModal}
-          onClose={() => {
-            setShowCIMAModal(false);
-            setPendingEnrollment(false);
-          }}
-          onSuccess={handleCIMAModalSuccess}
-        />
-      </Layout>
-    );
-  }
-
   const courseSchema = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -670,6 +633,75 @@ const CourseDetail = () => {
     }),
   };
 
+  // Every enrolled student sees the course dashboard, including admins in student view.
+  if (isEnrolled) {
+    return (
+      <Layout>
+        <SEOHead
+          title={course.title}
+          description={courseSummary}
+          keywords={`CIMA ${course.slug?.toUpperCase()}, ${course.title}, CIMA exam prep, management accounting`}
+          canonicalUrl={`https://finatix.io/courses/${course.slug}`}
+        />
+        <JsonLd schema={courseSchema} id={`course-schema-${course.slug}`} />
+        <section className="pt-[4rem] pb-6 lg:pt-[4.5rem] lg:pb-9">
+          <div className="container mx-auto px-4">
+            <div className="mb-6">
+              <CertificateStatusCard courseId={course.id} courseSlug={course.slug} courseTitle={course.title} />
+            </div>
+            <EnrolledCourseDashboard
+              course={course}
+              lessons={lessons || []}
+              lessonProgress={lessonProgress || null}
+              readinessScore={readinessScore}
+              syllabusAreas={parsedSyllabusAreas}
+              quizAttempts={quizAttempts || null}
+              quizzes={learnerQuizzes || null}
+              levelColor={levelColor}
+              levelBgColor={levelBgColor}
+              onUnenroll={handleUnenroll}
+              unenrollPending={unenrollMutation.isPending}
+              syllabusLoading={syllabusLoading}
+              syllabusError={syllabusError}
+              onRetrySyllabus={() => { void refetchSyllabus(); }}
+              readinessLoading={readinessLoading}
+              readinessError={readinessError}
+              onRetryReadiness={() => { void refetchReadiness(); }}
+            />
+            {readinessScore?.weakAreas && readinessScore.weakAreas.length > 0 && (
+              <div className="mt-8">
+                <StudyRecommendations
+                  courseId={course.id}
+                  courseSlug={course.slug}
+                  weakAreas={readinessScore.weakAreas}
+                  overallScore={readinessScore.overall}
+                />
+              </div>
+            )}
+            {quizAttempts && quizAttempts.length > 0 && (
+              <div className="mt-8">
+                <h2 className="mb-4 text-lg font-semibold text-foreground">Mock Exam History</h2>
+                <MockExamHistory attempts={quizAttempts} quizzes={learnerQuizzes} courseSlug={course.slug} />
+              </div>
+            )}
+            <div id="reviews" className="mt-8">
+              <CourseReviews courseId={course.id} isEnrolled={isEnrolled} />
+            </div>
+          </div>
+        </section>
+
+        <CIMAProfileModal
+          open={showCIMAModal}
+          onClose={() => {
+            setShowCIMAModal(false);
+            setPendingEnrollment(false);
+          }}
+          onSuccess={handleCIMAModalSuccess}
+        />
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <SEOHead
@@ -681,12 +713,12 @@ const CourseDetail = () => {
       <JsonLd schema={courseSchema} id={`course-schema-${course.slug}`} />
       <section className="public-hero course-shell"><div className="container px-5 md:px-8">
         <Breadcrumb className="mb-8"><BreadcrumbList><BreadcrumbItem><BreadcrumbLink asChild><Link to="/courses">CIMA exams</Link></BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to={`/courses?level=${course.level}`} className="capitalize">{course.level}</Link></BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{course.slug?.split("-")[0].toUpperCase()}</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
-        <div className="grid items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20"><div><p className="eyebrow"><span className="capitalize">{course.level}</span> level · {examMeta}</p><h1 className="public-title">{course.title}</h1><p className="lede mt-5">{courseSummary}</p>
+        <div className="grid items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20"><div><p className="eyebrow"><span className="capitalize">{course.level}</span> level · {examMeta}</p><h1 className="public-title">{course.title}</h1><p className="lede mt-5"><BrandText text={courseSummary} /></p>
           <div className="mt-7 flex flex-wrap gap-6 border-y border-border py-5 text-sm text-muted-foreground"><span className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" />{totalLessons} lessons</span>{Number(course.duration_hours) > 0 && <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" />About {course.duration_hours} study hours</span>}{(ratingData?.totalReviews ?? 0) > 0 && <span>{ratingData?.averageRating.toFixed(1)} / 5 · {ratingData?.totalReviews} reviews</span>}</div>
           {syllabusData && <Accordion type="single" collapsible className="mt-6 border-b border-border"><AccordionItem value="syllabus"><AccordionTrigger className="text-left">Exam objectives & syllabus</AccordionTrigger><AccordionContent><p className="mb-4 text-sm text-muted-foreground">{syllabusData.objective}</p><ul className="space-y-2">{parsedSyllabusAreas.map((area) => <li key={area.title} className="text-sm"><span className="font-medium">{area.title}</span>{area.weight && <span className="ml-2 text-muted-foreground">{area.weight}</span>}</li>)}</ul></AccordionContent></AccordionItem></Accordion>}
         </div>
         <aside className="rounded-lg border border-border bg-card p-6 lg:p-8"><p className="eyebrow">{isEnrolled ? "Your course" : "Price and access"}</p>
-          {isEnrolled ? <div className="mb-6"><p className="text-2xl font-semibold">You are enrolled</p><p className="mt-2 text-sm text-muted-foreground">{completedLessonIds.size} of {totalLessons} lessons complete. Continue from your next lesson.</p></div> : <div className="mb-6"><p className="font-display text-4xl font-medium">{requiresPayment ? `£${coursePrice.toFixed(0)}` : isPaidCourse && hasMembership ? "Included" : "Free"}</p><p className="mt-2 text-sm text-muted-foreground">{notOnSale ? "Indicative price. Purchasing is currently unavailable." : requiresPayment ? "One-time purchase · lifetime course access" : isPaidCourse && hasMembership ? "Covered by your membership" : "With a Finatix account. No payment needed."}</p></div>}
+          {isEnrolled ? <div className="mb-6"><p className="text-2xl font-semibold">You are enrolled</p><p className="mt-2 text-sm text-muted-foreground">{completedLessonIds.size} of {totalLessons} lessons complete. Continue from your next lesson.</p></div> : <div className="mb-6"><p className="font-display text-4xl font-medium">{requiresPayment ? `£${coursePrice.toFixed(0)}` : isPaidCourse && hasMembership ? "Included" : "Free"}</p><p className="mt-2 text-sm text-muted-foreground">{notOnSale ? "Indicative price. Purchasing is currently unavailable." : requiresPayment ? "One-time purchase · lifetime course access" : isPaidCourse && hasMembership ? "Covered by your membership" : <BrandText text="With a Finatix account. No payment needed." />}</p></div>}
           <Button size="lg" className="w-full" onClick={isEnrolled ? handleStartLearning : handleEnroll} disabled={enrollMutation.isPending}>{enrollMutation.isPending ? "Please wait…" : isEnrolled ? "Continue learning" : notOnSale ? "Register interest" : requiresPayment ? "Buy this course" : "Start this course"}<ArrowRight className="h-4 w-4" /></Button>
           {notOnSale && <p className="mt-3 text-xs text-muted-foreground">No payment is taken when you register interest. Existing purchases keep their access.</p>}
           {requiresPayment && !notOnSale && <p className="mt-3 text-xs text-muted-foreground">VAT included. CIMA exam fees are separate.{!user && " You can create an account after payment."}</p>}

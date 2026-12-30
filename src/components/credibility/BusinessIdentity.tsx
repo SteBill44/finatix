@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Building2, Clock, Mail, ShieldCheck } from "lucide-react";
 import { COMPANY } from "@/lib/company";
 import { POLICY } from "@/lib/catalogue";
+import { BrandText } from "@/components/BrandName";
 
 /**
  * Who you are buying from and how to reach us, shown before payment.
@@ -13,7 +14,7 @@ export function BusinessIdentity({ compact = false }: { compact?: boolean }) {
     <div className="rounded-2xl border border-border bg-card p-5 text-sm">
       <div className="flex items-center gap-2 mb-3">
         <Building2 className="w-4 h-4 text-primary" />
-        <p className="font-semibold text-foreground">You're buying from {COMPANY.name}</p>
+        <p className="font-semibold text-foreground">You're buying from <BrandText text={COMPANY.name} /></p>
       </div>
 
       <ul className="space-y-2 text-muted-foreground">

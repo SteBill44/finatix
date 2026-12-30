@@ -12,6 +12,7 @@ import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { loginSchema } from "@/lib/validation";
 import { funnel } from "@/lib/analytics";
 import { awaitingMfaCode, peekReturnTo } from "@/lib/returnTo";
+import { BrandText } from "@/components/BrandName";
 
 interface Props {
   onForgotPassword: () => void;
@@ -108,7 +109,7 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
         }
 
         toast({
-          title: isFirstSignIn ? "Welcome to Finatix!" : "Welcome back!",
+          title: isFirstSignIn ? <BrandText text="Welcome to Finatix!" /> : "Welcome back!",
           description: "You have successfully logged in.",
         });
         goToDestination(isFirstSignIn);
@@ -138,7 +139,7 @@ const LoginForm = ({ onForgotPassword, onSignup }: Props) => {
 
     const isFirstSignIn = await checkIsFirstSignIn();
     toast({
-      title: isFirstSignIn ? "Welcome to Finatix!" : "Welcome back!",
+      title: isFirstSignIn ? <BrandText text="Welcome to Finatix!" /> : "Welcome back!",
       description: "You have successfully logged in.",
     });
     goToDestination(isFirstSignIn);

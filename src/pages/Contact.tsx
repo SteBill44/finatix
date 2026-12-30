@@ -25,6 +25,7 @@ import { contactSchema, validateForm } from "@/lib/validation";
 import { COMPANY, mailto } from "@/lib/company";
 import BusinessIdentity from "@/components/credibility/BusinessIdentity";
 import { POLICY } from "@/lib/catalogue";
+import { BrandText } from "@/components/BrandName";
 
 type ContactField = "name" | "email" | "subject" | "message";
 
@@ -147,7 +148,7 @@ const Contact = () => {
           ],
         }}
       />
-      <section className="public-hero"><div className="container px-5 md:px-8"><h1 className="public-title">Contact Finatix</h1><p className="lede mt-5">Ask us about a course, your account or access to something you have bought.</p><p className="mt-3 text-sm text-muted-foreground">{COMPANY.responseTime} · {COMPANY.supportHours}</p></div></section>
+      <section className="public-hero"><div className="container px-5 md:px-8"><h1 className="public-title"><BrandText text="Contact Finatix" /></h1><p className="lede mt-5">Ask us about a course, your account or access to something you have bought.</p><p className="mt-3 text-sm text-muted-foreground">{COMPANY.responseTime} · {COMPANY.supportHours}</p></div></section>
 
       {/* Contact Section */}
       <section className="section-space">
@@ -250,7 +251,7 @@ const Contact = () => {
         </div>
       </section>
 
-      <section className="section-space border-t border-border bg-secondary/30"><div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.2fr]"><h2 className="section-title">A quick answer<br />might be here.</h2><Accordion type="single" collapsible className="border-t border-border">{faqs.map((faq, i) => <AccordionItem key={faq.question} value={`faq-${i}`}><AccordionTrigger className="text-left font-medium">{faq.question}</AccordionTrigger><AccordionContent className="text-muted-foreground">{faq.answer}</AccordionContent></AccordionItem>)}</Accordion></div></section>
+      <section className="section-space border-t border-border bg-secondary/30"><div className="container grid gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.2fr]"><h2 className="section-title">A quick answer<br />might be here.</h2><Accordion type="single" collapsible className="border-t border-border">{faqs.map((faq, i) => <AccordionItem key={faq.question} value={`faq-${i}`}><AccordionTrigger className="text-left font-medium"><BrandText text={faq.question} /></AccordionTrigger><AccordionContent className="text-muted-foreground"><BrandText text={faq.answer} /></AccordionContent></AccordionItem>)}</Accordion></div></section>
     </Layout>
   );
 };

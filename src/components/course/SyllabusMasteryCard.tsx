@@ -10,6 +10,7 @@ import {
 import { summarisePractice, classifyAreas } from "@/lib/practiceStats";
 import { MIN_ANSWERS_FOR_PERCENT, masteryStatus } from "@/lib/practiceSession";
 import { Target, TrendingUp, Brain, BarChart3 } from "lucide-react";
+import { BrandText } from "@/components/BrandName";
 
 interface SyllabusMasteryCardProps {
   courseId: string;
@@ -53,7 +54,7 @@ const SyllabusMasteryCard = ({ courseId, syllabusAreas = [] }: SyllabusMasteryCa
         <p className="text-sm text-foreground">Not enough answers yet</p>
         <p className="text-xs text-muted-foreground mt-1">
           Answer at least 10 practice questions in this course to see which syllabus areas are strongest and weakest.
-          Mastery reflects your Finatix answers only and is not a prediction of your exam result.
+          <BrandText text="Mastery reflects your Finatix answers only and is not a prediction of your exam result." />
         </p>
       </Card>
     );

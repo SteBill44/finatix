@@ -29,6 +29,7 @@ import {
   formatPrice,
   type CatalogueProduct,
 } from "@/lib/catalogue";
+import { BrandText } from "@/components/BrandName";
 
 const Pricing = () => {
   const navigate = useNavigate();
@@ -263,9 +264,9 @@ const Pricing = () => {
         <div className="grid gap-5 lg:grid-cols-3">{plans.map(({ product, cta, periodLabel }) => {
           const open = product.id === "single_module" || itemOnSale({});
           return <div key={product.id} className="flex flex-col rounded-md border border-border bg-card p-7">
-            <p className="eyebrow">{product.billingType === "subscription" ? "Subscription" : "One-off payment"}</p><h2 className="text-2xl font-medium">{product.name}</h2><p className="mt-3 text-sm text-muted-foreground">{product.description}</p>
+            <p className="eyebrow">{product.billingType === "subscription" ? "Subscription" : "One-off payment"}</p><h2 className="text-2xl font-medium">{product.name}</h2><p className="mt-3 text-sm text-muted-foreground"><BrandText text={product.description} /></p>
             <div className="my-7"><span className="font-display text-4xl font-medium">{product.price != null ? formatPrice(product.price) : "—"}</span><span className="ml-2 text-sm text-muted-foreground">{periodLabel}</span><p className="mt-2 text-xs text-muted-foreground">{open ? billingSummary(product) : "Indicative price. No charge when registering interest."}</p></div>
-            <ul className="mb-8 flex-1 space-y-3">{product.features.map((feature, i) => <li key={i} className="flex items-start gap-3 text-sm"><CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span className="text-foreground">{feature.text}</span></li>)}</ul>
+            <ul className="mb-8 flex-1 space-y-3">{product.features.map((feature, i) => <li key={i} className="flex items-start gap-3 text-sm"><CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span className="text-foreground"><BrandText text={feature.text} /></span></li>)}</ul>
             <Button trace variant={product.id === "membership_monthly" ? "default" : "outline"} size="lg" onClick={() => handlePlanCta(product)}>{product.id === "single_module" ? "Choose an exam" : open ? cta : "Register interest"}</Button>
           </div>;
         })}</div>
