@@ -9,12 +9,12 @@ import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { CheckCircle } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
-import { useCourses, useEnrollments, useEnrollInCourse, useEnrollInMultipleCourses } from "@/hooks/useStudentProgress";
+import { useCourses, useEnrollInCourse, useEnrollInMultipleCourses } from "@/hooks/useStudentProgress";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 import { useHasCIMAProfile } from "@/hooks/useCIMAProfile";
 import CIMAProfileModal from "@/components/CIMAProfileModal";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errorHandling";
-import useSubscription from "@/hooks/useSubscription";
 import { QualificationDisclosure } from "@/components/credibility/QualificationDisclosure";
 import {
   PLAN_PRODUCTS,
@@ -35,11 +35,10 @@ const Pricing = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: courses } = useCourses();
-  const { data: enrollments } = useEnrollments();
+  const { hasAccess, hasCurrentRight } = useCourseAccess();
   const enrollMutation = useEnrollInCourse();
   const enrollMultipleMutation = useEnrollInMultipleCourses();
   const { hasCompleteProfile, isLoading: isLoadingProfile } = useHasCIMAProfile();
-  const { isActive: hasMembership } = useSubscription();
   const [showCIMAModal, setShowCIMAModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => Promise<void>) | null>(null);
 
@@ -77,8 +76,8 @@ const Pricing = () => {
     navigate(`/checkout/pay?${q.toString()}`);
   };
 
-  const isEnrolled = (courseId: string) => {
-    return enrollments?.some((e) => e.course_id === courseId);
+  const isEnrolled = (courseId: string, price?: number) => {
+    return hasAccess(courseId, price);
   };
 
   const checkCIMAAndExecute = async (action: () => Promise<void>) => {
@@ -96,7 +95,7 @@ const Pricing = () => {
     courseSlug?: string,
     coursePrice?: number,
   ) => {
-    if (user && isEnrolled(courseId)) {
+    if (user && isEnrolled(courseId, coursePrice)) {
       toast.info("You're already enrolled in this course");
       navigate("/dashboard");
       return;
@@ -104,7 +103,7 @@ const Pricing = () => {
 
     // Paid courses go straight to payment - no sign-in needed
     const priceId = getCoursePriceId(courseSlug);
-    if (priceId && (coursePrice ?? 0) > 0 && !hasMembership) {
+    if (priceId && (coursePrice ?? 0) > 0 && !hasCurrentRight(courseId, coursePrice)) {
       goToCheckout({
         priceId,
         title: `Buy ${courseName}`,
@@ -278,8 +277,8 @@ const Pricing = () => {
           const paid = level !== "certificate";
           const onSale = itemOnSale({ courseIds: levelCourses.map((course) => course.id) });
           return <div key={level} className="mb-10 last:mb-0"><div className="mb-2 flex flex-col justify-between gap-4 border-t border-foreground py-5 sm:flex-row sm:items-center"><h3 className="text-2xl font-medium">{LEVEL_NAMES[level]}</h3>{paid && <div className="flex items-center gap-4"><span className="text-sm text-muted-foreground">Level bundle {formatPrice(LEVEL_BUNDLE_PRICE)}</span><Button trace variant="outline" size="sm" onClick={() => handleBuyLevelBundle(level, levelCourses)}>{onSale ? "Buy level bundle" : "Register interest"}</Button></div>}</div>
-            <div className="divide-y divide-border">{levelCourses.map((course) => { const enrolled = isEnrolled(course.id); const free = Number(course.price) === 0; const ready = itemOnSale({ courseId: course.id });
-              return <div key={course.id} className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"><Link to={`/courses/${course.slug}`} className="min-w-0 flex-1 font-medium hover:text-primary">{course.title}</Link><div className="flex items-center gap-4"><span className="w-16 text-sm font-semibold">{free ? "Free" : formatPrice(Number(course.price))}</span><Button size="sm" variant={free ? "default" : "outline"} disabled={enrollMutation.isPending} onClick={() => handleEnroll(course.id, course.title, course.slug, Number(course.price))}>{enrolled ? "Enrolled" : free ? "Start free" : ready || hasMembership ? "Access exam" : "Register interest"}</Button></div></div>;
+            <div className="divide-y divide-border">{levelCourses.map((course) => { const enrolled = isEnrolled(course.id, Number(course.price)); const free = Number(course.price) === 0; const ready = itemOnSale({ courseId: course.id });
+              return <div key={course.id} className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"><Link to={`/courses/${course.slug}`} className="min-w-0 flex-1 font-medium hover:text-primary">{course.title}</Link><div className="flex items-center gap-4"><span className="w-16 text-sm font-semibold">{free ? "Free" : formatPrice(Number(course.price))}</span><Button size="sm" variant={free ? "default" : "outline"} disabled={enrollMutation.isPending} onClick={() => handleEnroll(course.id, course.title, course.slug, Number(course.price))}>{enrolled ? "Enrolled" : free ? "Start free" : ready || hasCurrentRight(course.id, Number(course.price)) ? "Access exam" : "Register interest"}</Button></div></div>;
             })}</div>
           </div>;
         })}

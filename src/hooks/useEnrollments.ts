@@ -7,12 +7,14 @@ export interface Enrollment {
   course_id: string;
   enrolled_at: string;
   completed_at: string | null;
+  granted_by_admin?: boolean;
   courses: {
     id: string;
     title: string;
     slug: string;
     level: string;
     duration_hours: number;
+    price?: number | null;
   };
 }
 
@@ -30,12 +32,14 @@ export const useEnrollments = () => {
           course_id,
           enrolled_at,
           completed_at,
+          granted_by_admin,
           courses (
             id,
             title,
             slug,
             level,
-            duration_hours
+            duration_hours,
+            price
           )
         `)
         .eq("user_id", user.id);

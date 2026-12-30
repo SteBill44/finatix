@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
 import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
+import { membershipIsActive } from "@/lib/membership";
 import { toast } from "sonner";
 
 export interface SubscriptionRow {
@@ -11,8 +12,6 @@ export interface SubscriptionRow {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
 }
-
-const ACTIVE_STATUSES = ["active", "trialing", "past_due"];
 
 export const useSubscription = () => {
   const { user } = useAuth();
@@ -37,16 +36,8 @@ export const useSubscription = () => {
   });
 
   const sub = query.data ?? null;
-  const periodInFuture = !sub?.current_period_end ||
-    new Date(sub.current_period_end).getTime() > Date.now();
-
-  // Cancelled members keep access until the end of the period they paid for
-  const isActive = Boolean(
-    sub &&
-      ((ACTIVE_STATUSES.includes(sub.status) && periodInFuture) ||
-        (sub.status === "canceled" && sub.current_period_end &&
-          new Date(sub.current_period_end).getTime() > Date.now())),
-  );
+  // Keep the website on the same in-date rule as has_in_date_membership.
+  const isActive = membershipIsActive(sub);
 
   const portal = useMutation({
     mutationFn: async () => {

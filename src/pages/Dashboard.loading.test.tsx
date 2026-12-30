@@ -4,7 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "./Dashboard";
 
 const state = vi.hoisted(() => ({ loading: true, lastLesson: null as null | { course_id: string; lesson_id: string } }));
+vi.mock("@/hooks/useCourseAccess", () => ({
+  useCourseAccess: () => ({ hasAccess: () => true, isLoading: false }),
+}));
 vi.mock("@/hooks/useStudentProgress", () => ({
+  useCourses: () => ({ data: [
+    { id: "cert", price: 0 },
+    { id: "mgmt", price: 199 },
+  ] }),
   useEnrollments: () => ({ isLoading: false, data: [
     { id: "a", course_id: "cert", courses: { title: "BA1 Economics", level: "certificate" } },
     { id: "b", course_id: "mgmt", courses: { title: "E2 Managing Performance", level: "management" } },

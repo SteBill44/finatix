@@ -20,7 +20,8 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
-import { useEnrollments, useEnrollInCourse, useUnenrollFromCourse } from "@/hooks/useStudentProgress";
+import { useEnrollInCourse, useUnenrollFromCourse } from "@/hooks/useStudentProgress";
+import { useCourseAccess } from "@/hooks/useCourseAccess";
 import { useHasCIMAProfile } from "@/hooks/useCIMAProfile";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useAdminView } from "@/contexts/admin-view";
@@ -101,7 +102,7 @@ const CourseDetail = () => {
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const purchaseBarRef = useBottomBar("action");
-  const { data: enrollments, refetch: refetchEnrollments } = useEnrollments();
+  const { hasAccess, hasCurrentRight } = useCourseAccess();
   const enrollMutation = useEnrollInCourse();
   const unenrollMutation = useUnenrollFromCourse();
   const { hasCompleteProfile, isLoading: isLoadingProfile } = useHasCIMAProfile();
@@ -206,18 +207,15 @@ const CourseDetail = () => {
     enabled: !!course?.id && !!user?.id,
   });
 
-  const isEnrolled = useMemo(
-    () => enrollments?.some((e) => e.course_id === course?.id) ?? false,
-    [enrollments, course?.id]
-  );
-
   const coursePriceId = getCoursePriceId(course?.slug);
   const coursePrice = Number(course?.price ?? 0);
+  const isEnrolled = hasAccess(course?.id, coursePrice);
   const isPaidCourse = coursePrice > 0 && !!coursePriceId;
   const paymentsReady = isPaymentsConfigured();
-  // An active all-access membership unlocks every paid course
+  // Membership, a purchase, or the Unlimited Bundle gives the right to enrol.
   const { isActive: hasMembership } = useSubscription();
-  const requiresPayment = isPaidCourse && !hasMembership;
+  const coveredByRight = hasCurrentRight(course?.id, coursePrice);
+  const requiresPayment = isPaidCourse && !coveredByRight;
   const { data: contentStatusMap } = useCourseContentStatus();
   const contentStatus = course ? contentStatusMap?.get(course.id) : undefined;
   // Paid courses stay closed until editorially approved and complete. Existing
@@ -718,11 +716,11 @@ const CourseDetail = () => {
           {syllabusData && <Accordion type="single" collapsible className="mt-6 border-b border-border"><AccordionItem value="syllabus"><AccordionTrigger className="text-left">Exam objectives & syllabus</AccordionTrigger><AccordionContent><p className="mb-4 text-sm text-muted-foreground">{syllabusData.objective}</p><ul className="space-y-2">{parsedSyllabusAreas.map((area) => <li key={area.title} className="text-sm"><span className="font-medium">{area.title}</span>{area.weight && <span className="ml-2 text-muted-foreground">{area.weight}</span>}</li>)}</ul></AccordionContent></AccordionItem></Accordion>}
         </div>
         <aside className="rounded-lg border border-border bg-card p-6 lg:p-8"><p className="eyebrow">{isEnrolled ? "Your course" : "Price and access"}</p>
-          {isEnrolled ? <div className="mb-6"><p className="text-2xl font-semibold">You are enrolled</p><p className="mt-2 text-sm text-muted-foreground">{completedLessonIds.size} of {totalLessons} lessons complete. Continue from your next lesson.</p></div> : <div className="mb-6"><p className="font-display text-4xl font-medium">{requiresPayment ? `£${coursePrice.toFixed(0)}` : isPaidCourse && hasMembership ? "Included" : "Free"}</p><p className="mt-2 text-sm text-muted-foreground">{notOnSale ? "Indicative price. Purchasing is currently unavailable." : requiresPayment ? "One-time purchase · lifetime course access" : isPaidCourse && hasMembership ? "Covered by your membership" : <BrandText text="With a Finatix account. No payment needed." />}</p></div>}
+          {isEnrolled ? <div className="mb-6"><p className="text-2xl font-semibold">You are enrolled</p><p className="mt-2 text-sm text-muted-foreground">{completedLessonIds.size} of {totalLessons} lessons complete. Continue from your next lesson.</p></div> : <div className="mb-6"><p className="font-display text-4xl font-medium">{requiresPayment ? `£${coursePrice.toFixed(0)}` : isPaidCourse && coveredByRight ? "Included" : "Free"}</p><p className="mt-2 text-sm text-muted-foreground">{notOnSale ? "Indicative price. Purchasing is currently unavailable." : requiresPayment ? "One-time purchase · lifetime course access" : isPaidCourse && coveredByRight ? (hasMembership ? "Covered by your membership" : "Covered by your purchase") : <BrandText text="With a Finatix account. No payment needed." />}</p></div>}
           <Button size="lg" className="w-full" onClick={isEnrolled ? handleStartLearning : handleEnroll} disabled={enrollMutation.isPending}>{enrollMutation.isPending ? "Please wait…" : isEnrolled ? "Continue learning" : notOnSale ? "Register interest" : requiresPayment ? "Buy this course" : "Start this course"}<ArrowRight className="h-4 w-4" /></Button>
           {notOnSale && <p className="mt-3 text-xs text-muted-foreground">No payment is taken when you register interest. Existing purchases keep their access.</p>}
           {requiresPayment && !notOnSale && <p className="mt-3 text-xs text-muted-foreground">VAT included. CIMA exam fees are separate.{!user && " You can create an account after payment."}</p>}
-          {hasMembership && !isEnrolled && <p className="mt-3 text-xs text-muted-foreground">Your membership covers this exam. Enrol to begin studying.</p>}
+          {coveredByRight && !isEnrolled && isPaidCourse && <p className="mt-3 text-xs text-muted-foreground">{hasMembership ? "Your membership covers this exam. Enrol to begin studying." : "Your purchase covers this exam. Enrol to begin studying."}</p>}
           {!isEnrolled && <>{features.length > 0 && <ul className="mt-6 space-y-3 border-t border-border pt-5">{features.slice(0, 5).map((feature) => <li key={feature} className="flex gap-2 text-sm text-muted-foreground"><CheckCircle className="h-4 w-4 shrink-0 text-primary" />{feature}</li>)}</ul>}
           <Link to="/pricing" className="mt-6 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Compare all pricing options</Link></>}
         </aside></div>
@@ -744,7 +742,7 @@ const CourseDetail = () => {
               price={isPaidCourse ? coursePrice : null}
               isFree={!isPaidCourse}
               purchaseAvailable={!notOnSale}
-              coveredByMembership={isPaidCourse && hasMembership}
+              coveredByMembership={isPaidCourse && coveredByRight}
               isAdmin={isEffectiveAdmin}
               onBuy={handleEnroll}
             />

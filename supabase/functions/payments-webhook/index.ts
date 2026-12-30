@@ -139,6 +139,28 @@ async function revokeAccess(env: StripeEnv, status: "refunded" | "disputed", pay
   console.log(`${status}: updated ${affected} purchase row(s)`);
 }
 
+async function revokeMembershipAccess(env: StripeEnv, charge: any) {
+  const invoiceId = stringId(charge?.invoice);
+  if (!invoiceId) return;
+
+  const stripe = createStripeClient(env);
+  const invoice = await stripe.invoices.retrieve(invoiceId);
+  const subscriptionId = stringId((invoice as { subscription?: unknown }).subscription);
+  if (!subscriptionId) {
+    console.log("Refunded charge is not a membership invoice - no subscription to end");
+    return;
+  }
+
+  const affected = must(
+    await getSupabase().rpc("revoke_membership_access", {
+      p_environment: env,
+      p_subscription_id: subscriptionId,
+    }),
+    "Failed to end refunded membership",
+  );
+  console.log(`membership refund: ended ${affected} subscription row(s)`);
+}
+
 async function restoreAccess(env: StripeEnv, paymentIntentId: string | null) {
   if (!paymentIntentId) return;
   const affected = must(
@@ -266,20 +288,41 @@ async function processEvent(event: { type: string; data: { object: any } }, env:
       // Partial refunds keep access; a full refund removes it.
       if (charge.refunded || charge.amount_refunded >= charge.amount) {
         await revokeAccess(env, "refunded", stringId(charge.payment_intent));
+        await revokeMembershipAccess(env, charge);
       } else {
         console.log("Partial refund - access kept");
       }
       break;
     }
-    case "charge.dispute.created":
-      await revokeAccess(env, "disputed", stringId(event.data.object.payment_intent));
+    case "charge.dispute.created": {
+      const dispute = event.data.object;
+      await revokeAccess(env, "disputed", stringId(dispute.payment_intent));
+      if (dispute.payment_intent) {
+        const stripe = createStripeClient(env);
+        const paymentIntent = await stripe.paymentIntents.retrieve(stringId(dispute.payment_intent)!);
+        const chargeId = stringId(paymentIntent.latest_charge);
+        if (chargeId) {
+          const charge = await stripe.charges.retrieve(chargeId);
+          await revokeMembershipAccess(env, charge);
+        }
+      }
       break;
+    }
     case "charge.dispute.closed": {
       const dispute = event.data.object;
       if (dispute.status === "won") {
         await restoreAccess(env, stringId(dispute.payment_intent));
       } else {
         await revokeAccess(env, "refunded", stringId(dispute.payment_intent));
+        if (dispute.payment_intent) {
+          const stripe = createStripeClient(env);
+          const paymentIntent = await stripe.paymentIntents.retrieve(stringId(dispute.payment_intent)!);
+          const chargeId = stringId(paymentIntent.latest_charge);
+          if (chargeId) {
+            const charge = await stripe.charges.retrieve(chargeId);
+            await revokeMembershipAccess(env, charge);
+          }
+        }
       }
       break;
     }

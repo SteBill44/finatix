@@ -120,6 +120,13 @@
       "when": 1798646500000,
       "tag": "0017_certificate_issue_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798647600000,
+      "tag": "0018_course_access_requires_enrollment",
+      "breakpoints": true
     }
   ]
 }

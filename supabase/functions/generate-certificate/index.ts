@@ -75,6 +75,14 @@ serve(async (req) => {
       throw new Error("Enrollment not found");
     }
 
+    const { data: hasAccess, error: accessError } = await supabase.rpc("has_course_access", {
+      _user_id: user.id,
+      _course_id: courseId,
+    });
+    if (accessError || !hasAccess) {
+      throw new Error("Enrollment not found");
+    }
+
     // Existing certificates stay valid even if the course later gains a final exam.
     const { data: existingCert } = await supabase
       .from("certificates")
