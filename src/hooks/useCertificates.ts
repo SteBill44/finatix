@@ -11,6 +11,10 @@ export interface Certificate {
   issued_at: string;
   pdf_url: string | null;
   created_at: string;
+  holder_name?: string | null;
+  course_title?: string | null;
+  template_version?: string | null;
+  passed_final_exam?: boolean | null;
 }
 
 export const useCertificates = () => {
