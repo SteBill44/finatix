@@ -13,6 +13,10 @@ import { funnel } from "@/lib/analytics";
 import { peekReturnTo } from "@/lib/returnTo";
 import { BrandText } from "@/components/BrandName";
 import PasswordRequirements from "./PasswordRequirements";
+import MarketingConsentCheckbox from "./MarketingConsentCheckbox";
+import SocialSignInButtons from "./SocialSignInButtons";
+import { signupConsentMetadata } from "@/lib/marketingConsent";
+import { recordMarketingConsent } from "@/lib/marketingConsentApi";
 
 interface Props {
   onLogin: () => void;
@@ -32,6 +36,7 @@ const SignupForm = ({ onLogin, initialReferralCode = "" }: Props) => {
   const [loading, setLoading] = useState(false);
   const [emailExistsError, setEmailExistsError] = useState(false);
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
 
   const { signUp } = useAuth();
   const { toast } = useToast();
@@ -59,10 +64,12 @@ const SignupForm = ({ onLogin, initialReferralCode = "" }: Props) => {
     const returnTo = peekReturnTo();
     try {
       const fullName = `${firstName.trim()} ${lastName.trim()}`;
+      const consent = signupConsentMetadata(marketingOptIn, "signup_email");
       const { error } = await signUp(email, password, fullName, {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         cima_id: cimaId.trim() || undefined,
+        ...consent,
       });
 
       if (error) {
@@ -75,6 +82,14 @@ const SignupForm = ({ onLogin, initialReferralCode = "" }: Props) => {
       }
 
       const { data: { session } } = await supabase.auth.getSession();
+
+      if (session) {
+        try {
+          await recordMarketingConsent(marketingOptIn, "signup_email");
+        } catch {
+          // The new-user trigger already stored the choice from signup metadata.
+        }
+      }
 
       if (!session) {
         // Email confirmation is required - ask the user to verify their inbox
@@ -271,10 +286,31 @@ const SignupForm = ({ onLogin, initialReferralCode = "" }: Props) => {
           </p>
         </div>
 
+        <MarketingConsentCheckbox
+          checked={marketingOptIn}
+          onCheckedChange={setMarketingOptIn}
+          disabled={loading}
+        />
+
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Please wait..." : "Create Account"}
         </Button>
       </form>
+
+      <div className="relative my-4">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+        </div>
+      </div>
+
+      <SocialSignInButtons
+        disabled={loading}
+        marketingOptIn={marketingOptIn}
+        captureMarketingChoice
+      />
 
       <div className="mt-6 text-center">
         <p className="text-sm text-muted-foreground">

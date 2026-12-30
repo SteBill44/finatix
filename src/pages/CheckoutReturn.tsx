@@ -54,7 +54,8 @@ const CheckoutReturn = () => {
                   <>
                     <p className="text-muted-foreground mb-6">
                       Thanks for your order. Create your account now using the same email address
-                      you paid with and your course will be waiting for you.
+                      you paid with and your course will be waiting for you. You can choose
+                      marketing emails then; that choice is optional.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
                       <Button asChild size="lg">

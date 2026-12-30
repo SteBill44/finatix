@@ -1036,6 +1036,74 @@ export type Database = {
           },
         ]
       }
+      marketing_email_consent: {
+        Row: {
+          created_at: string
+          decided_at: string
+          opted_in: boolean
+          source: string
+          unsubscribe_token: string | null
+          updated_at: string
+          user_id: string
+          wording: string
+          wording_version: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string
+          opted_in?: boolean
+          source: string
+          unsubscribe_token?: string | null
+          updated_at?: string
+          user_id: string
+          wording: string
+          wording_version: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string
+          opted_in?: boolean
+          source?: string
+          unsubscribe_token?: string | null
+          updated_at?: string
+          user_id?: string
+          wording?: string
+          wording_version?: string
+        }
+        Relationships: []
+      }
+      marketing_email_consent_events: {
+        Row: {
+          created_at: string
+          id: string
+          opted_in: boolean
+          source: string
+          user_id: string
+          wording: string
+          wording_version: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          opted_in: boolean
+          source: string
+          user_id: string
+          wording: string
+          wording_version: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          opted_in?: boolean
+          source?: string
+          user_id?: string
+          wording?: string
+          wording_version?: string
+        }
+        Relationships: []
+      }
       notification_preferences: {
         Row: {
           course_completion: boolean | null
@@ -2275,6 +2343,10 @@ export type Database = {
         Args: { p_object_name: string }
         Returns: boolean
       }
+      can_send_marketing_email: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           p_action_type: string
@@ -2483,6 +2555,10 @@ export type Database = {
           syllabus_area_index: number
         }[]
       }
+      get_my_marketing_email_consent: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_referral_stats: { Args: { p_user_id: string }; Returns: Json }
       get_user_profile_with_audit: {
         Args: { p_user_id: string }
@@ -2528,6 +2604,14 @@ export type Database = {
       log_profile_access: {
         Args: { p_access_type?: string; p_profile_user_id: string }
         Returns: undefined
+      }
+      marketing_consent_wording: {
+        Args: { p_version: string }
+        Returns: string
+      }
+      marketing_unsubscribe_token_for_user: {
+        Args: { p_user_id: string }
+        Returns: string
       }
       practice_area_mastery: {
         Args: { p_course_id: string; p_user_id: string }
@@ -2598,6 +2682,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_marketing_email_consent: {
+        Args: {
+          p_opted_in: boolean
+          p_source: string
+          p_wording_version: string
+        }
+        Returns: Json
+      }
       record_practice_answer: {
         Args: {
           p_area_title?: string
@@ -2661,6 +2753,10 @@ export type Database = {
       }
       strip_drag_item_answers: { Args: { p_items: Json }; Returns: Json }
       strip_hotspot_answers: { Args: { p_regions: Json }; Returns: Json }
+      unsubscribe_marketing_email: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       update_syllabus_mastery: {
         Args: {
           p_course_id: string

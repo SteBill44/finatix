@@ -170,6 +170,8 @@ const CheckoutPay = () => {
                           <p className="text-xs text-muted-foreground">
                             If this email already has an account, your courses are added to it -
                             otherwise you'll be invited to create one right after payment.
+                            Creating an account is when you can opt in to marketing emails from
+                            Finatix. That choice is optional and is not required to buy.
                           </p>
                         </div>
                       )}

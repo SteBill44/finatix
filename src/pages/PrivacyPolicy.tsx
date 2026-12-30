@@ -41,7 +41,7 @@ const PrivacyPolicy = () => {
         </Breadcrumb>
 
         <h1 className="mb-8 text-4xl font-bold">Privacy policy</h1>
-        <p className="text-muted-foreground mb-8">Last updated: January 2025</p>
+        <p className="text-muted-foreground mb-8">Last updated: 29 December 2026</p>
 
         <div className="prose prose-lg dark:prose-invert max-w-none space-y-8">
           <section>
@@ -59,6 +59,7 @@ const PrivacyPolicy = () => {
               <li>CIMA registration details if provided</li>
               <li>Payment information for course purchases</li>
               <li>Profile information you choose to share</li>
+              <li>Your marketing email choice, including whether you opted in, when you chose, the wording shown, and where you gave or withdrew consent</li>
             </ul>
             <h3 className="text-xl font-medium mb-2 mt-4">Usage Information</h3>
             <ul className="list-disc pl-6 text-muted-foreground space-y-2">
@@ -79,6 +80,10 @@ const PrivacyPolicy = () => {
               <li>To respond to your comments and questions</li>
               <li>To improve our platform and develop new features</li>
             </ul>
+            <h3 className="text-xl font-medium mb-2 mt-4">Marketing emails</h3>
+            <p className="text-muted-foreground">
+              <BrandText text="Finatix will only send marketing emails about courses, offers and study tips if you opt in. The opt-in is optional, unticked by default, and is not a condition of creating an account or buying a course. We rely on your consent for this marketing. You can withdraw consent at any time in your account settings or by using the unsubscribe link in a marketing email. Unsubscribing does not stop account, purchase, security or study emails that we need to send to provide the service. If you do not opt in, we keep a record that marketing consent was not given so we do not email you for marketing." />
+            </p>
           </section>
 
           <section>
@@ -108,6 +113,7 @@ const PrivacyPolicy = () => {
               <li>Correct inaccurate data</li>
               <li>Request deletion of your data</li>
               <li>Object to processing of your data</li>
+              <li>Withdraw marketing consent at any time, without affecting your account</li>
               <li>Data portability</li>
             </ul>
           </section>

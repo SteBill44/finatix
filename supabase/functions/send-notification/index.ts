@@ -1,6 +1,7 @@
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { canSendEmailOfType } from "../_shared/marketingEmail.ts";
 
 const NOTIFICATION_TYPES = ["enrollment", "completion", "progress_reminder", "badge_earned"] as const;
 type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -73,6 +74,13 @@ serve(async (req) => {
     const column = PREFERENCE_COLUMN[notificationType];
     if (preferences && column && (preferences as Record<string, unknown>)[column] === false) {
       return json({ success: true, delivered: false, status: "skipped", reason: "disabled_by_user_preference" });
+    }
+
+    // Marketing mail needs a recorded opt-in. Current types are transactional
+    // or service messages, so this only bites if a promotional type is added.
+    const { data: optedIn } = await supabase.rpc("can_send_marketing_email", { p_user_id: userId });
+    if (!canSendEmailOfType(notificationType, optedIn === true)) {
+      return json({ success: true, delivered: false, status: "skipped", reason: "marketing_consent_required" });
     }
 
     // No email provider is connected to this function, so nothing is sent.

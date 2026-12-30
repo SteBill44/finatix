@@ -19,6 +19,7 @@ import {
   loadLearningContext,
 } from "@/lib/learningContext";
 import { awaitingMfaCode, peekReturnTo } from "@/lib/returnTo";
+import { applyPendingMarketingConsent, fetchMyMarketingConsent } from "@/lib/marketingConsentApi";
 
 import PageTransition from "@/components/PageTransition";
 import AnalyticsProvider from "@/components/AnalyticsProvider";
@@ -63,6 +64,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const Flashcards = lazy(() => import("./pages/Flashcards"));
 const FlashcardStudy = lazy(() => import("./pages/FlashcardStudy"));
 const CompleteProfile = lazy(() => import("./pages/CompleteProfile"));
+const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const PaperLanding = lazy(() => import("./pages/PaperLanding"));
 const CourseDashboardSample = lazy(() => import("./pages/CourseDashboardSample"));
 
@@ -171,6 +173,7 @@ const AnimatedRoutes = () => {
           <Route path="/flashcards" element={<Protected feature="Flashcards"><Flashcards /></Protected>} />
           <Route path="/flashcards/:deckId" element={<Protected feature="Flashcard Study"><FlashcardStudy /></Protected>} />
           <Route path="/complete-profile" element={<Protected feature="Complete Profile"><CompleteProfile /></Protected>} />
+          <Route path="/unsubscribe" element={<Public feature="Unsubscribe"><Unsubscribe /></Public>} />
           
           
           <Route path="/checkout" element={<Public feature="Checkout"><Checkout /></Public>} />
@@ -221,6 +224,11 @@ const PostSignInRedirect = () => {
           // Link any course bought before this account existed
           claimGuestPurchase("claim_guest_purchases");
           claimGuestPurchase("claim_guest_membership");
+          try {
+            await applyPendingMarketingConsent();
+          } catch {
+            // Consent can still be set on complete-profile or in account settings.
+          }
         }
         // An authenticator code is still owed: the sign-in form finishes the
         // job and sends the user on once the code is accepted.
@@ -235,7 +243,20 @@ const PostSignInRedirect = () => {
           // them on and let the enrolment gate ask later. The chosen learning
           // destination is kept for /complete-profile to consume.
           const needsProfile = !profileError && !isProfileComplete(profile);
-          if (needsProfile) {
+          let needsMarketingChoice = false;
+          if (!profileError && session?.user?.created_at) {
+            const createdAt = new Date(session.user.created_at).getTime();
+            const accountIsNew = createdAt > 0 && Date.now() - createdAt < 24 * 60 * 60 * 1000;
+            if (accountIsNew) {
+              try {
+                const consent = await fetchMyMarketingConsent();
+                needsMarketingChoice = !consent.recorded;
+              } catch {
+                needsMarketingChoice = false;
+              }
+            }
+          }
+          if (needsProfile || needsMarketingChoice) {
             navigate("/complete-profile", { replace: true });
             return;
           }

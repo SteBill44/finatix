@@ -35,3 +35,6 @@ verify_jwt = true
 
 [functions.generate-sitemap]
 verify_jwt = false
+
+[functions.unsubscribe-marketing]
+verify_jwt = false

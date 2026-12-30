@@ -8,6 +8,9 @@ interface CIMAData {
   first_name?: string;
   last_name?: string;
   cima_id?: string;
+  marketing_emails_opt_in?: boolean;
+  marketing_consent_wording_version?: string;
+  marketing_consent_source?: string;
 }
 
 interface AuthError {
@@ -129,6 +132,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             first_name: cimaData?.first_name,
             last_name: cimaData?.last_name,
             cima_id: cimaData?.cima_id,
+            marketing_emails_opt_in: cimaData?.marketing_emails_opt_in === true,
+            marketing_consent_wording_version: cimaData?.marketing_consent_wording_version,
+            marketing_consent_source: cimaData?.marketing_consent_source,
           },
         },
       });

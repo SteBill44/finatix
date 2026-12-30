@@ -10,6 +10,7 @@ const PRIVATE_PREFIXES = [
   "/certificates",
   "/certificate-preview",
   "/complete-profile",
+  "/unsubscribe",
   "/checkout",
   "/discussions",
   "/flashcards",
