@@ -79,19 +79,16 @@ describe("wrapSubtitle", () => {
 // getScoreColor
 // ---------------------------------------------------------------------------
 describe("getScoreColor", () => {
-  it("returns accent for score ≥ 75", () => {
-    expect(getScoreColor(75)).toBe("text-accent");
-    expect(getScoreColor(100)).toBe("text-accent");
+  it("returns success for score ≥ 75", () => {
+    expect(getScoreColor(75)).toBe("text-success");
+    expect(getScoreColor(100)).toBe("text-success");
   });
 
-  it("returns primary for 50–74", () => {
-    expect(getScoreColor(50)).toBe("text-primary");
-    expect(getScoreColor(74)).toBe("text-primary");
-  });
-
-  it("returns yellow for 25–49", () => {
-    expect(getScoreColor(25)).toBe("text-yellow-500");
-    expect(getScoreColor(49)).toBe("text-yellow-500");
+  it("returns warning for 25–74", () => {
+    expect(getScoreColor(50)).toBe("text-warning");
+    expect(getScoreColor(74)).toBe("text-warning");
+    expect(getScoreColor(25)).toBe("text-warning");
+    expect(getScoreColor(49)).toBe("text-warning");
   });
 
   it("returns destructive for < 25", () => {
@@ -104,22 +101,21 @@ describe("getScoreColor", () => {
 // getReadinessLabel
 // ---------------------------------------------------------------------------
 describe("getReadinessLabel", () => {
-  it("returns 'Exam Ready' for score ≥ 75", () => {
-    expect(getReadinessLabel(75).label).toBe("Exam Ready");
-    expect(getReadinessLabel(90).label).toBe("Exam Ready");
+  it("returns 'Exam Ready' only when the readiness hook marks the course ready", () => {
+    expect(getReadinessLabel("ready").label).toBe("Exam Ready");
+    expect(getReadinessLabel("proficient").label).toBe("Proficient");
   });
 
-  it("returns 'Developing' for 50–74", () => {
-    expect(getReadinessLabel(50).label).toBe("Developing");
+  it("returns 'Developing' for the developing level", () => {
+    expect(getReadinessLabel("developing").label).toBe("Developing");
   });
 
-  it("returns 'Building' for 25–49", () => {
-    expect(getReadinessLabel(30).label).toBe("Building");
+  it("returns 'Building' for the beginning level", () => {
+    expect(getReadinessLabel("beginning").label).toBe("Building");
   });
 
-  it("returns 'Getting Started' below 25", () => {
-    expect(getReadinessLabel(0).label).toBe("Getting Started");
-    expect(getReadinessLabel(10).label).toBe("Getting Started");
+  it("returns 'Getting Started' before study begins", () => {
+    expect(getReadinessLabel("not-started").label).toBe("Getting Started");
   });
 });
 

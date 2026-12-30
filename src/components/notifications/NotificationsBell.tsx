@@ -29,19 +29,25 @@ const typeColors: Record<string, string> = {
 
 export default function NotificationsBell() {
   const [open, setOpen] = useState(false);
-  const { data: notifications = [] } = useNotificationsInbox();
-  const { data: unreadCount = 0 } = useUnreadNotificationCount();
+  const { data: notifications = [], isLoading, isFetching } = useNotificationsInbox({ enabled: open });
+  const { data: unreadCount = 0, refetch: refetchUnread } = useUnreadNotificationCount();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
 
   const recent = notifications.slice(0, 8);
+  const listPending = open && (isLoading || (isFetching && recent.length === 0));
+
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) void refetchUnread();
+  };
 
   const handleMarkRead = (id: string) => {
     markRead.mutate(id);
   };
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu open={open} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           className="relative p-2 rounded-full hover:bg-secondary transition-colors"
@@ -72,7 +78,11 @@ export default function NotificationsBell() {
         </div>
         <DropdownMenuSeparator />
 
-        {recent.length === 0 ? (
+        {listPending ? (
+          <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+            Loading notifications…
+          </div>
+        ) : recent.length === 0 ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
             No notifications yet
           </div>

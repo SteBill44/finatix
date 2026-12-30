@@ -8,14 +8,12 @@ import ScrollProgressBar from "../ScrollProgressBar";
 import BackToTop from "../BackToTop";
 import { NetworkStatusIndicator, OfflineBanner } from "../NetworkStatusIndicator";
 import AnnouncementBanner from "@/components/announcements/AnnouncementBanner";
-import { useTrackUserPresence } from "@/hooks/useActiveUsers";
 
 interface LayoutProps {
   children: ReactNode;
 }
 
 const Layout = ({ children }: LayoutProps) => {
-  useTrackUserPresence();
   const { pathname } = useLocation();
   const study = /^\/(dashboard|account|flashcards|quiz|practice|exam|mock-exam|achievements|discussions|certificates|notifications|referrals|admin)(\/|$)/.test(pathname) || pathname.includes("/lesson/");
 

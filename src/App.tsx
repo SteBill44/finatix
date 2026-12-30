@@ -64,6 +64,7 @@ const Flashcards = lazy(() => import("./pages/Flashcards"));
 const FlashcardStudy = lazy(() => import("./pages/FlashcardStudy"));
 const CompleteProfile = lazy(() => import("./pages/CompleteProfile"));
 const PaperLanding = lazy(() => import("./pages/PaperLanding"));
+const CourseDashboardSample = lazy(() => import("./pages/CourseDashboardSample"));
 
 
 
@@ -127,6 +128,9 @@ const AnimatedRoutes = () => {
         <Routes location={location} key={location.pathname}>
           {/* Public routes */}
           <Route path="/" element={<Public feature="Home"><Index /></Public>} />
+          {import.meta.env.DEV && (
+            <Route path="/preview/course-dashboard" element={<Public feature="Course dashboard sample"><CourseDashboardSample /></Public>} />
+          )}
           <Route path="/cima-journey" element={<Public feature="Where to start"><CimaJourney /></Public>} />
           <Route path="/why-cima" element={<Public feature="Why CIMA"><WhyCIMA /></Public>} />
           {/* Former entry pages: one catalogue and one beginner guide replace them */}

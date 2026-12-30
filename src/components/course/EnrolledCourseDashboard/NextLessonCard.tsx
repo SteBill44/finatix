@@ -21,7 +21,7 @@ export const NextLessonCard = ({ courseId, nextLesson, nextLessonIndex, totalLes
           <Zap className="w-3.5 h-3.5" />
           UP NEXT - Chapter {nextLessonIndex}
         </div>
-        <h4 className="font-semibold text-foreground mb-1 leading-snug">{nextLesson.title}</h4>
+        <h4 className="font-semibold text-foreground mb-1 leading-snug break-words">{nextLesson.title}</h4>
         {nextLesson.duration_minutes && (
           <p className="text-xs text-muted-foreground flex items-center gap-1 mb-4">
             <Clock className="w-3 h-3" /> {nextLesson.duration_minutes} min

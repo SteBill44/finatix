@@ -10,6 +10,7 @@ import {
   useNotificationsInbox,
   useMarkNotificationRead,
   useMarkAllNotificationsRead,
+  NOTIFICATION_INBOX_POLL_MS,
 } from "@/hooks/useNotificationsInbox";
 import { formatDistanceToNow } from "date-fns";
 
@@ -22,7 +23,9 @@ const typeIcon: Record<string, React.ReactNode> = {
 };
 
 export default function Notifications() {
-  const { data: notifications = [], isLoading } = useNotificationsInbox();
+  const { data: notifications = [], isLoading } = useNotificationsInbox({
+    refetchInterval: NOTIFICATION_INBOX_POLL_MS,
+  });
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
 

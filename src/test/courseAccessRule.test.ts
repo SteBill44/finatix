@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
-const migration = read("drizzle/migrations/0016_course_access_requires_enrollment.sql");
+const migration = read("drizzle/migrations/0017_course_access_requires_enrollment.sql");
 const submitQuiz = read("supabase/functions/submit-quiz/index.ts");
 const certificate = read("supabase/functions/generate-certificate/index.ts");
 const webhook = read("supabase/functions/payments-webhook/index.ts");

@@ -92,7 +92,7 @@ async def main():
                 if path=="/" :
                     # hero
                     await page.evaluate("window.scrollTo(0,0)")
-                    hero = await page.evaluate("""() => { const h=document.getElementById('hero-title'); const p=h.parentElement.querySelector('p'); const lh=parseFloat(getComputedStyle(h).lineHeight); return {lines: Math.round(h.offsetHeight/lh), hf: parseFloat(getComputedStyle(h).fontSize), pf: parseFloat(getComputedStyle(p).fontSize), over: h.scrollWidth>h.clientWidth+1 || [...h.children].some(s=>s.getBoundingClientRect().right>document.documentElement.clientWidth)} }""")
+                    hero = await page.evaluate("""() => { const h=document.getElementById('hero-title'); const p=h.parentElement.querySelector('p'); const lh=parseFloat(getComputedStyle(h).lineHeight); const textRight = (el) => { const range=document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect().right; }; const copy=h.parentElement.getBoundingClientRect(); const dash=document.querySelector('[aria-label="Example course dashboard"]'); const maxRight=Math.max(...[...h.children].map(textRight)); const twoCol=dash && dash.getBoundingClientRect().left > copy.left + 10; return {lines: Math.round(h.offsetHeight/lh), hf: parseFloat(getComputedStyle(h).fontSize), pf: parseFloat(getComputedStyle(p).fontSize), over: maxRight>copy.right+1 || maxRight>document.documentElement.clientWidth-1 || (twoCol && maxRight>dash.getBoundingClientRect().left-16)} }""")
                     hok = hero["lines"]<=2 and hero["hf"]>hero["pf"] and not hero["over"]
                     if not hok: bad+=1
                     print(("ok  " if hok else "BAD ")+f"{w}x{h} hero {hero}")

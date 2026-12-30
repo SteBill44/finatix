@@ -75,7 +75,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import MockExamHistory from "@/components/course/MockExamHistory";
 import { useLearnerQuizzes } from "@/hooks/useLearnerQuizzes";
 import { CertificateStatusCard } from "@/components/certificate/CertificateStatusCard";
-import ReadinessScoreCard from "@/components/course/ReadinessScoreCard";
 import StudyRecommendations from "@/components/course/StudyRecommendations";
 import { useReadinessScore } from "@/hooks/useReadinessScore";
 import { useCourseRating } from "@/hooks/useReviews";
@@ -173,7 +172,7 @@ const CourseDetail = () => {
   const { quizzes: learnerQuizzes } = useLearnerQuizzes(quizzes);
   const learnerMocks = learnerQuizzes.filter((q) => q.quiz_type === "mock_exam");
 
-  const { data: syllabusData } = useQuery({
+  const { data: syllabusData, isLoading: syllabusLoading, isError: syllabusError, refetch: refetchSyllabus } = useQuery({
     queryKey: ["course-syllabus", course?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -189,7 +188,7 @@ const CourseDetail = () => {
 
   const isLoading = courseLoading || detailLoading;
   const { data: ratingData } = useCourseRating(course?.id || "");
-  const { data: readinessScore } = useReadinessScore(course?.id || "");
+  const { data: readinessScore, isLoading: readinessLoading, isError: readinessError, refetch: refetchReadiness } = useReadinessScore(course?.id || "");
 
   const { data: quizAttempts } = useQuery({
     queryKey: ["quiz-attempts", course?.id, user?.id],
@@ -445,7 +444,7 @@ const CourseDetail = () => {
       )}
       {isEnrolled && !(isAdmin && isStudentView) && readinessScore?.weakAreas && readinessScore.weakAreas.length > 0 && (
         <div className="mb-8">
-          <StudyRecommendations courseSlug={course.slug} weakAreas={readinessScore.weakAreas} overallScore={readinessScore.overall} />
+          <StudyRecommendations courseId={course.id} courseSlug={course.slug} weakAreas={readinessScore.weakAreas} overallScore={readinessScore.overall} />
         </div>
       )}
     </div>
@@ -607,43 +606,6 @@ const CourseDetail = () => {
     ? (syllabusData.syllabus_areas as Array<{ title: string; weight: string; topics?: string[] }>)
     : [];
 
-  // ── Enrolled admins (not in student view) see the dashboard ──
-  if (isEnrolled && isEffectiveAdmin) {
-    return (
-      <Layout>
-        <section className="pt-[4rem] pb-6 lg:pt-[4.5rem] lg:pb-9">
-          <div className="container mx-auto px-4">
-            <div className="mb-6">
-              <CertificateStatusCard courseId={course.id} courseSlug={course.slug} courseTitle={course.title} />
-            </div>
-            <EnrolledCourseDashboard
-              course={course}
-              lessons={lessons || []}
-              lessonProgress={lessonProgress || null}
-              readinessScore={readinessScore}
-              syllabusAreas={parsedSyllabusAreas}
-              quizAttempts={quizAttempts || null}
-              quizzes={learnerQuizzes || null}
-              levelColor={levelColor}
-              levelBgColor={levelBgColor}
-              onUnenroll={handleUnenroll}
-              unenrollPending={unenrollMutation.isPending}
-            />
-          </div>
-        </section>
-
-        <CIMAProfileModal
-          open={showCIMAModal}
-          onClose={() => {
-            setShowCIMAModal(false);
-            setPendingEnrollment(false);
-          }}
-          onSuccess={handleCIMAModalSuccess}
-        />
-      </Layout>
-    );
-  }
-
   const courseSchema = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -668,6 +630,75 @@ const CourseDetail = () => {
       },
     }),
   };
+
+  // Every enrolled student sees the course dashboard, including admins in student view.
+  if (isEnrolled) {
+    return (
+      <Layout>
+        <SEOHead
+          title={course.title}
+          description={courseSummary}
+          keywords={`CIMA ${course.slug?.toUpperCase()}, ${course.title}, CIMA exam prep, management accounting`}
+          canonicalUrl={`https://finatix.io/courses/${course.slug}`}
+        />
+        <JsonLd schema={courseSchema} id={`course-schema-${course.slug}`} />
+        <section className="pt-[4rem] pb-6 lg:pt-[4.5rem] lg:pb-9">
+          <div className="container mx-auto px-4">
+            <div className="mb-6">
+              <CertificateStatusCard courseId={course.id} courseSlug={course.slug} courseTitle={course.title} />
+            </div>
+            <EnrolledCourseDashboard
+              course={course}
+              lessons={lessons || []}
+              lessonProgress={lessonProgress || null}
+              readinessScore={readinessScore}
+              syllabusAreas={parsedSyllabusAreas}
+              quizAttempts={quizAttempts || null}
+              quizzes={learnerQuizzes || null}
+              levelColor={levelColor}
+              levelBgColor={levelBgColor}
+              onUnenroll={handleUnenroll}
+              unenrollPending={unenrollMutation.isPending}
+              syllabusLoading={syllabusLoading}
+              syllabusError={syllabusError}
+              onRetrySyllabus={() => { void refetchSyllabus(); }}
+              readinessLoading={readinessLoading}
+              readinessError={readinessError}
+              onRetryReadiness={() => { void refetchReadiness(); }}
+            />
+            {readinessScore?.weakAreas && readinessScore.weakAreas.length > 0 && (
+              <div className="mt-8">
+                <StudyRecommendations
+                  courseId={course.id}
+                  courseSlug={course.slug}
+                  weakAreas={readinessScore.weakAreas}
+                  overallScore={readinessScore.overall}
+                />
+              </div>
+            )}
+            {quizAttempts && quizAttempts.length > 0 && (
+              <div className="mt-8">
+                <h2 className="mb-4 text-lg font-semibold text-foreground">Mock Exam History</h2>
+                <MockExamHistory attempts={quizAttempts} quizzes={learnerQuizzes} courseSlug={course.slug} />
+              </div>
+            )}
+            <div id="reviews" className="mt-8">
+              <CourseReviews courseId={course.id} isEnrolled={isEnrolled} />
+            </div>
+          </div>
+        </section>
+
+        <CIMAProfileModal
+          open={showCIMAModal}
+          onClose={() => {
+            setShowCIMAModal(false);
+            setPendingEnrollment(false);
+          }}
+          onSuccess={handleCIMAModalSuccess}
+        />
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
